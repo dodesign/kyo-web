@@ -123,7 +123,7 @@
 								<ul>
 									<li><a href="<?php echo $kn_u( '/service/workshop/' ); ?>">数珠ブレス作り体験</a></li>
 									<li><a href="<?php echo $kn_u( '/service/fix/' ); ?>">京念珠の修理</a></li>
-									<li><a href="<?php echo $kn_u( '/case/461/' ); ?>">オーダーメイド</a></li>
+									<li><a href="<?php echo $kn_u( kaon_ordermade_path() ); ?>">オーダーメイド</a></li>
 									<li><a href="<?php echo $kn_u( '/hitotsubu-color/' ); ?>">Hitotsubu Color</a></li>
 								</ul>
 							</div>

@@ -39,7 +39,7 @@ function kaon_home_features() {
 			'copy'    => "珠の色や材質、ご予算、込められた想いまで。\nご相談からお仕立てします。",
 			'facts'   => 'お見積りは無料です',
 			'cta'     => '制作の流れを見る',
-			'url'     => '/case/461/',
+			'url'     => kaon_ordermade_path(),
 			'img'     => 6026, // 2025/01/0049-scaled.jpg
 		),
 		array(
@@ -185,7 +185,7 @@ function kaon_body_class_arc( $classes ) {
 		$classes[] = 'kn-wide-page';
 		$classes[] = 'kn-contact-page'; // ページ内に相談窓口があるので、フッターの帯は出さない
 	}
-	if ( is_single( 461 ) ) { // オーダーメイド（template-parts/kaon-ordermade.php）
+	if ( is_page( 'ordermade' ) || is_single( 461 ) ) { // オーダーメイド（page-ordermade.php／以前のURLは single.php）
 		$classes[] = 'kn-wide-page';
 		$classes[] = 'kn-contact-page';
 	}
@@ -225,7 +225,7 @@ function kaon_cat_tiles_section( $extra_class = '', $help = false ) {
 			<div class="kn-cats__help">
 				<p>ぴったりのお品が見つからないときは、<b>お好みの色や石でお仕立てする</b>こともできます。</p>
 				<div class="kn-cats__links">
-					<a href="<?php echo esc_url( home_url( '/case/461/' ) ); ?>">オーダーメイドについて</a>
+					<a href="<?php echo esc_url( home_url( kaon_ordermade_path() ) ); ?>">オーダーメイドについて</a>
 					<a href="tel:0757216600">お電話で相談 075-721-6600</a>
 				</div>
 			</div>
@@ -257,6 +257,38 @@ function kaon_img( $img, $size = 'large', $alt = '', $attr = array() ) {
 function kaon_url( $url ) {
 	return ( 0 === strpos( $url, 'http' ) ) ? $url : home_url( $url );
 }
+
+/**
+ * オーダーメイドのページの場所。2026-12-13：/case/461/ から /service/ordermade/ へ移した。
+ * ・固定ページ（スラッグ ordermade・親 service）が公開されていれば /service/ordermade/
+ * ・その固定ページが無い（下書きに戻した・消した）ときは、以前の /case/461/ を返す
+ * サイト内のリンクは、URLを直に書かずにこれを使うこと。
+ */
+function kaon_ordermade_path() {
+	static $path = null;
+	if ( null === $path ) {
+		$p    = get_page_by_path( 'service/ordermade' );
+		$path = ( $p && 'publish' === $p->post_status ) ? '/service/ordermade/' : '/case/461/';
+	}
+	return $path;
+}
+
+/**
+ * 以前のURL（/case/461/）に来た人を、新しいURLへ 301（恒久的な転送）で送る。
+ * 301 なので、検索エンジンの評価も新しいURLへ引き継がれる。
+ * ・?om=old を付けたときだけは転送せず、以前の版を表示する（single.php）
+ */
+function kaon_ordermade_redirect() {
+	if ( ! is_single( 461 ) || '/case/461/' === kaon_ordermade_path() ) {
+		return;
+	}
+	if ( isset( $_GET['om'] ) && 'old' === $_GET['om'] ) {
+		return;
+	}
+	wp_safe_redirect( home_url( kaon_ordermade_path() ), 301 );
+	exit;
+}
+add_action( 'template_redirect', 'kaon_ordermade_redirect', 1 );
 
 /** facts（<b><i>だけ許可）を安全に出す */
 function kaon_facts( $html ) {

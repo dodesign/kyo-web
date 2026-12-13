@@ -68,7 +68,7 @@ function kaon_is_plain_page( $id = 0 ) {
 		return false; // uscescart.php / uscesmember.php / elementor_header_footer など
 	}
 	$slug = get_post_field( 'post_name', $id );
-	if ( in_array( $slug, array( 'contact', 'kihou-koubou', 'fix', 'usces-cart', 'usces-member' ), true ) ) {
+	if ( in_array( $slug, array( 'contact', 'kihou-koubou', 'fix', 'ordermade', 'usces-cart', 'usces-member' ), true ) ) {
 		return false; // 専用テンプレートがあるページ
 	}
 	return true;

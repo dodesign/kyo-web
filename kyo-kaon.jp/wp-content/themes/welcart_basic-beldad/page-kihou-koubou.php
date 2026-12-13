@@ -160,7 +160,7 @@ $kn_tech = array(
 						<p>紐が切れた、房が傷んだ。そんなときも職人が丁寧にお直しします。喜芳工房のお念珠でなくてもご相談いただけます。</p>
 						<span class="kn-trust__more">念珠の修理</span>
 					</a>
-					<a class="kn-trust__item" href="<?php echo esc_url( home_url( '/case/461/' ) ); ?>" data-rv>
+					<a class="kn-trust__item" href="<?php echo esc_url( home_url( kaon_ordermade_path() ) ); ?>" data-rv>
 						<span class="kn-trust__no">03</span>
 						<h3>色や珠の変更、オーダーメイドも</h3>
 						<p>宗派の本式・略式、ご希望の色や石、ご予算。「こんなことは難しいかな」と思うこだわりも、職人がかたちにします。</p>
@@ -197,7 +197,7 @@ $kn_tech = array(
 				<h2>職人の手から、あなたの手へ。</h2>
 				<div class="kn-craft__btns">
 					<a class="kn-btn kn-btn--light" href="<?php echo esc_url( home_url( '/category/item/' ) ); ?>">喜芳工房の念珠を見る</a>
-					<a class="kn-btn kn-btn--line" href="<?php echo esc_url( home_url( '/case/461/' ) ); ?>">オーダーメイドのご相談</a>
+					<a class="kn-btn kn-btn--line" href="<?php echo esc_url( home_url( kaon_ordermade_path() ) ); ?>">オーダーメイドのご相談</a>
 				</div>
 			</div>
 		</section>

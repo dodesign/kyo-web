@@ -179,7 +179,7 @@ get_header(); ?>
 											<li><span>03</span>制作</li>
 											<li><span>04</span>納品</li>
 										</ol>
-										<a class="kn-om__btn" href="<?php echo esc_url( home_url( '/case/461/' ) ); ?>">制作の流れを見る</a>
+										<a class="kn-om__btn" href="<?php echo esc_url( home_url( kaon_ordermade_path() ) ); ?>">制作の流れを見る</a>
 									</div>
 									<?php if ( $kn_works->have_posts() ) : ?>
 									<div class="kn-om__works">
