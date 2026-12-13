@@ -9,7 +9,13 @@
  */
 get_header();
 if ( 461 === get_queried_object_id() ) {
-	get_template_part( 'template-parts/kaon-ordermade' );
+	// ★2026-12-13：新しい版（kaon-ordermade-v3.php）は確認中。/case/461/?om=v3 のときだけ出る。
+	//   公開するときは、この if を外して v3 だけを呼ぶ。
+	if ( isset( $_GET['om'] ) && 'v3' === $_GET['om'] ) {
+		get_template_part( 'template-parts/kaon-ordermade-v3' );
+	} else {
+		get_template_part( 'template-parts/kaon-ordermade' );
+	}
 } else {
 	get_template_part( 'template-parts/kaon-single' );
 }
