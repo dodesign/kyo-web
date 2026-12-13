@@ -7,21 +7,17 @@
  *   公開するときは single.php の切り替え条件を外す。
  * ★写真は assets/images/om/ に置いてある（ローカルの撮影データを縮小したもの）。
  *   お話を伺う人の肩書き・資格は、ワークショップ（Elementor・固定ページ 6000）と合わせること。
- * ★水彩風のイラスト（事例のブレスレット om-case.svg、ヒントの小さな絵 om-hint1〜6.svg）は
- *   assets/images/om/ にある SVG をそのままページに書き出している。写真ではなく、こちらで描いた絵。
- *   事例の石の並びは文面から想像して描いたもの。実物の写真が用意できたら $kn_case_photo に入れる。
+ * ★ヒーローの動画（om-hero.mp4＝PC、om-hero-sp.mp4＝スマホ。音なし・約15秒のループ）は、
+ *   2018年のブランド映像（06.画像素材/181229_動画）と、ご縁珠動画の素材（光の輪）から切り出してつないだもの。
+ *   動画が再生できないときは、うしろの写真（om-hero.jpg）がそのまま見える。
+ * ★事例の写真（om-case1.jpg・om-case2.jpg）と辰尾の言葉は、
+ *   05,インスタ運用/up用/★済/2604_オーダーメイド にある完成品の写真と、お客様へお送りしたメールから。
+ *   お客様のお名前は出さないこと。
+ * ★ヒントの小さな絵（om-hint1〜6.svg）は、こちらで描いた水彩風の絵。SVG をそのままページに書き出している。
  */
-
-$kn_case_photo = 0; // 完成品の写真が用意できたらメディアIDを入れる
 
 $kn_ask = home_url( '/contact/?title=' . rawurlencode( 'オーダーメイドのご相談' ) );
 $kn_dir = get_stylesheet_directory_uri() . '/assets/images/om/';
-
-// 旧本文の制作風景動画（[video …][/video]）
-$kn_video = '';
-if ( preg_match( '/\[video[^\]]*\]\s*\[\/video\]/', get_post_field( 'post_content', 461 ), $m ) ) {
-	$kn_video = $m[0];
-}
 
 $kn_promises = array(
 	array(
@@ -61,7 +57,7 @@ $kn_steps = array(
 	array(
 		't'   => '制作',
 		'p'   => '試作をお写真でご確認いただき、ご意見をもとに修正します。',
-		'img' => 0, // 動画を出す
+		'img' => $kn_dir . 'om-make.jpg', // 手もとの写真（以前は旧本文の動画を出していた）
 	),
 	array(
 		't'   => '納品',
@@ -99,6 +95,7 @@ $kn_works = new WP_Query( array(
 		<?php /* ---------- ヒーロー ---------- ★<header> にしないこと（親テーマの #content header 指定に負ける） */ ?>
 		<div class="kn-pghero kn-om3__hero kn-full">
 			<?php echo kaon_img( $kn_dir . 'om-hero.jpg', 'full', '', array( 'class' => 'kn-pghero__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
+			<video class="kn-om3__herov" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-pc="<?php echo esc_url( $kn_dir . 'om-hero.mp4' ); ?>" data-sp="<?php echo esc_url( $kn_dir . 'om-hero-sp.mp4' ); ?>"></video>
 			<div class="kn-pghero__body">
 				<p class="kn-pghero__eyebrow">ORDER MADE</p>
 				<h1 class="kn-om3__h1"><small>京念珠・数珠ブレスレットのオーダーメイド</small><span class="kn-ib">あなたの話から、</span><br><span class="kn-ib">お守りになる一本が</span><span class="kn-ib">生まれる。</span></h1>
@@ -106,6 +103,14 @@ $kn_works = new WP_Query( array(
 				<a class="kn-om3__btn" href="#kn-om3-contact">まずは話してみる</a>
 			</div>
 		</div>
+		<script>
+		/* ヒーローの動画：画面の幅に合うほうだけ読み込む。「動きを減らす」設定の人には出さない */
+		(function(){var v=document.querySelector('.kn-om3__herov');if(!v||!window.matchMedia)return;
+		if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+		v.addEventListener('playing',function(){v.classList.add('is-on');});
+		v.src=matchMedia('(max-width:768px)').matches?v.getAttribute('data-sp'):v.getAttribute('data-pc');
+		var p=v.play();if(p&&p.catch){p.catch(function(){});}})();
+		</script>
 
 		<?php /* ---------- 宣言 ---------- */ ?>
 		<section class="kn-om3__mani kn-full">
@@ -217,20 +222,15 @@ $kn_works = new WP_Query( array(
 				<p class="kn-om3__arrow" aria-hidden="true"><span>お話を伺って</span></p>
 
 				<div class="kn-om3__case">
-					<figure class="kn-om3__illust" data-rv>
-						<?php
-						if ( $kn_case_photo ) {
-							echo kaon_img( $kn_case_photo, 'large', '完成した男性用 数珠ブレスレット' );
-						} else {
-							echo $kn_svg( 'om-case.svg' ); // phpcs:ignore -- テーマ内の SVG
-						}
-						?>
-						<?php if ( ! $kn_case_photo ) : ?><figcaption>石の配置イメージ（イラスト）</figcaption><?php endif; ?>
+					<figure class="kn-om3__caseph" data-rv>
+						<?php echo kaon_img( $kn_dir . 'om-case1.jpg', 'full', '完成した男性用 数珠ブレスレット', array( 'class' => 'kn-om3__caseph1' ) ); ?>
+						<?php echo kaon_img( $kn_dir . 'om-case2.jpg', 'full', '桐箱に納めたところ', array( 'class' => 'kn-om3__caseph2' ) ); ?>
+						<figcaption>完成した一本。桐箱に納めてお届けしました。</figcaption>
 					</figure>
 
 					<div class="kn-om2__ans" data-rv>
 						<p class="kn-om2__label">喜芳工房からのご提案</p>
-						<p class="kn-om2__concept">「守りを整え、運を引き上げる一本」</p>
+						<p class="kn-om2__concept"><span class="kn-ib">「守りを整え、</span><span class="kn-ib">運を引き上げる一本」</span></p>
 						<p class="kn-om2__ansp">ご希望の願いに、できる限り添えるように石を選び、デザインしました。</p>
 						<ul class="kn-om2__stones">
 							<li><b>中心</b><span>甲府で丁寧に手研磨された<em>シルバーオブシディアン</em></span><small>守りと、本来の判断力を</small></li>
@@ -240,6 +240,14 @@ $kn_works = new WP_Query( array(
 						<p class="kn-om2__price">このときのお見積り<b>30,000円</b><small>（税別）</small></p>
 					</div>
 				</div>
+
+				<?php /* 辰尾の言葉。1つめはお客様へお送りしたメールから、2つめはお渡しのあとに書いた文章から（どちらも原文のまま） */ ?>
+				<blockquote class="kn-om3__voice" data-rv>
+					<p class="kn-om3__en">辰尾より</p>
+					<p class="kn-om3__voicet"><span class="kn-ib">「派手さではなく、</span><span class="kn-ib">確かな積み重ねで</span><span class="kn-ib">運を育てていくための</span><span class="kn-ib">一本です。」</span></p>
+					<p class="kn-om3__voicep">完成したブレスレットをご覧いただいた瞬間、とても喜んでくださったことが印象に残っています。ただ身につけるものではなく、今のご自身に寄り添う存在として。想いをかたちにするお手伝いができたこと、心より嬉しく思います。</p>
+					<footer>京念珠師・カラーセラピスト　辰尾 由佳</footer>
+				</blockquote>
 			</div>
 		</section>
 
@@ -254,13 +262,7 @@ $kn_works = new WP_Query( array(
 					<?php foreach ( $kn_steps as $i => $s ) : ?>
 					<li data-rv>
 						<div class="kn-om3__flowimg">
-							<?php
-							if ( $s['img'] ) {
-								echo kaon_img( $s['img'], 'medium_large', $s['t'] );
-							} elseif ( $kn_video ) {
-								echo do_shortcode( $kn_video );
-							}
-							?>
+							<?php echo kaon_img( $s['img'], 'medium_large', $s['t'] ); ?>
 						</div>
 						<p class="kn-om3__flowno">0<?php echo (int) $i + 1; ?></p>
 						<h3 class="kn-om3__flowt"><?php echo esc_html( $s['t'] ); ?></h3>
