@@ -876,6 +876,19 @@ a.kn-contact__card:hover{border-color:var(--kn-gold);box-shadow:0 14px 30px rgba
 .kn-om2__hints{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .kn-om2__hints li{margin:0;padding:18px 20px;border:1px solid var(--kn-line);font-size:15px;line-height:1.85;color:#4a4038}
 .kn-om2__hints b{display:block;font-weight:500;font-size:17px;color:var(--kn-ink);letter-spacing:.06em;margin-bottom:4px}
+/* お話を伺う人（2026-12-13 追加。冒頭の白い帯の続きなので上の余白は詰める） */
+.kn-om2 .kn-om2__who{padding-top:0}
+.kn-om2__person{display:grid;grid-template-columns:38fr 62fr;gap:56px;align-items:center}
+.kn-om2__personph{margin:0}
+.kn-om2__personph img{display:block;width:100%;height:auto}
+.kn-om2__persont{font-family:var(--kn-M);font-size:28px;font-weight:500;letter-spacing:.1em;line-height:1.7;margin:0 0 22px;padding:0;border:0;background:none;color:var(--kn-ink)}
+.kn-om2__persont::before,.kn-om2__persont::after{display:none}
+.kn-om2__personp{font-size:15.5px;line-height:2.1;color:#4a4038;margin:0 0 22px}
+.kn-om2__promise{font-size:17px;line-height:1.9;letter-spacing:.06em;margin:0 0 22px;padding:12px 18px;border-left:2px solid var(--kn-gold);background:var(--kn-paper)}
+.kn-om2__sign{font-size:13px;letter-spacing:.1em;color:var(--kn-sub);margin:0 0 16px}
+.kn-om2__sign b{font-weight:500;font-size:22px;letter-spacing:.14em;color:var(--kn-ink);margin-left:14px}
+.kn-om2__creds{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.kn-om2__creds li{margin:0;font-size:13px;letter-spacing:.04em;border:1px solid var(--kn-line);background:#fff;padding:5px 14px;border-radius:999px}
 @media (max-width:900px){
 	.kn-flow{grid-template-columns:1fr 1fr}
 	.kn-flow__step:nth-child(2)::after{display:none}
@@ -902,6 +915,10 @@ a.kn-contact__card:hover{border-color:var(--kn-gold);box-shadow:0 14px 30px rgba
 	.kn-om2__flow{grid-template-columns:1fr;gap:36px}
 	.kn-om2__works{grid-template-columns:1fr 1fr;gap:14px}
 	.kn-om2__hints{grid-template-columns:1fr}
+	.kn-om2__person{grid-template-columns:1fr;gap:26px}
+	.kn-om2__personph{max-width:320px;margin:0 auto}
+	.kn-om2__persont{font-size:21px}
+	.kn-om2__promise{font-size:15.5px}
 }
 
 /* ---------- 修理・オーダーメイドの相談帯に写真（真っ黒だったため） ---------- */

@@ -79,6 +79,29 @@ $kn_works = new WP_Query( array(
 			</div>
 		</section>
 
+		<?php /* ---------- お話を伺う人（2026-12-13 追加）----------
+		   ワークショップ（/service/workshop/）の講師紹介と同じ方・同じ写真（メディアID 6143）。
+		   肩書きや資格を直すときは、ワークショップ側（Elementor）も合わせて直すこと。 */ ?>
+		<section class="kn-sec kn-full kn-om2__who">
+			<div class="kn-wrap">
+				<div class="kn-om2__person" data-rv>
+					<figure class="kn-om2__personph"><?php echo kaon_img( 6143, 'large', '辰尾由佳' ); ?></figure>
+					<div class="kn-om2__personbd">
+						<p class="kn-om2__label">お話を伺う人</p>
+						<h2 class="kn-om2__persont">石を選ぶ前に、<br>まずお話を聞かせてください。</h2>
+						<p class="kn-om2__personp">「この石を使いたい」というご希望はもちろん、いま抱えていること、これからどうありたいかも、よければお聞かせください。色の知識と、祖母から受け継いだ念珠の技術をもとに、「あなたにはこれが合うのでは」という一本をご提案します。</p>
+						<p class="kn-om2__promise">ご相談から石選び、デザインのご提案まで、辰尾が担当します。</p>
+						<p class="kn-om2__sign">京念珠師・カラーセラピスト<b>辰尾 由佳</b></p>
+						<ul class="kn-om2__creds">
+							<li>色彩検定2級</li>
+							<li>色彩心理診断士</li>
+							<li>センセーショントリコロール認定講師</li>
+						</ul>
+					</div>
+				</div>
+			</div>
+		</section>
+
 		<?php /* ---------- ご相談の実例 ---------- */ ?>
 		<section class="kn-sec kn-sec--tint kn-full">
 			<div class="kn-wrap">
