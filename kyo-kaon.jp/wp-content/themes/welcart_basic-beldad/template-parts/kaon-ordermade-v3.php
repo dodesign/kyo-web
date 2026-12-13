@@ -7,7 +7,9 @@
  *   公開するときは single.php の切り替え条件を外す。
  * ★写真は assets/images/om/ に置いてある（ローカルの撮影データを縮小したもの）。
  *   お話を伺う人の肩書き・資格は、ワークショップ（Elementor・固定ページ 6000）と合わせること。
- * ★「ご相談の実例」以降（実例・流れ・制作事例・ヒント）は kaon-ordermade.php と同じ内容。
+ * ★水彩風のイラスト（事例のブレスレット om-case.svg、ヒントの小さな絵 om-hint1〜6.svg）は
+ *   assets/images/om/ にある SVG をそのままページに書き出している。写真ではなく、こちらで描いた絵。
+ *   事例の石の並びは文面から想像して描いたもの。実物の写真が用意できたら $kn_case_photo に入れる。
  */
 
 $kn_case_photo = 0; // 完成品の写真が用意できたらメディアIDを入れる
@@ -48,25 +50,40 @@ $kn_promises = array(
 $kn_steps = array(
 	array(
 		't'   => 'ご相談・お見積り',
-		'p'   => 'ご希望のお色の珠や、お探しの材質や色目、ご予算、込められた想いなど、「こんなことは難しいかな……」と思われるようなこだわりも、ご遠慮なくご相談ください。<b>お見積りは無料です。</b>',
+		'p'   => '何も決まっていなくて大丈夫です。お見積りは無料です。',
 		'img' => 477,
 	),
 	array(
 		't'   => '打ち合わせ',
-		'p'   => 'ご来店、Zoomミーティング、お電話、メールなどで、制作のイメージを共有させていただきます。',
+		'p'   => 'ご来店・Zoom・お電話・メールで、イメージを共有します。',
 		'img' => 480,
 	),
 	array(
 		't'   => '制作',
-		'p'   => '喜芳直伝の技術を受け継いだ職人が試作品を製作し、お写真でご確認いただきます。ご意見をいただいた場合は、修正して再度ご確認いただきます。',
+		'p'   => '試作をお写真でご確認いただき、ご意見をもとに修正します。',
 		'img' => 0, // 動画を出す
 	),
 	array(
 		't'   => '納品',
-		'p'   => '郵送にてお品物をお送りするか、ご来店いただいてお渡しいたします。',
+		'p'   => '郵送、またはご来店でお渡しします。',
 		'img' => 479,
 	),
 );
+
+$kn_hints = array(
+	array( '何をつくりたいか', '宗派の念珠、ブレスレット など' ),
+	array( 'お使いになる方', '男性・女性、手首まわり' ),
+	array( 'お好きな色や石', '近いイメージの写真があれば' ),
+	array( '込めたい想い・願い', '贈り物なら、贈る方のことも' ),
+	array( 'ご予算', 'おおよその目安で大丈夫です' ),
+	array( 'ご希望の時期', '法事やお祝いなど、お使いになる日' ),
+);
+
+// assets/images/om/ の SVG を、そのままページに書き出す
+$kn_svg = function ( $name ) {
+	$f = get_stylesheet_directory() . '/assets/images/om/' . $name;
+	return is_readable( $f ) ? file_get_contents( $f ) : '';
+};
 
 $kn_works = new WP_Query( array(
 	'cat'                 => 16, // 制作事例
@@ -84,7 +101,7 @@ $kn_works = new WP_Query( array(
 			<?php echo kaon_img( $kn_dir . 'om-hero.jpg', 'full', '', array( 'class' => 'kn-pghero__img', 'loading' => 'eager', 'fetchpriority' => 'high' ) ); ?>
 			<div class="kn-pghero__body">
 				<p class="kn-pghero__eyebrow">ORDER MADE</p>
-				<h1 class="kn-om3__h1"><small>京念珠・数珠ブレスレットのオーダーメイド</small>あなたの話から、<br>たった一本が生まれる。</h1>
+				<h1 class="kn-om3__h1"><small>京念珠・数珠ブレスレットのオーダーメイド</small><span class="kn-ib">あなたの話から、</span><br><span class="kn-ib">お守りになる一本が</span><span class="kn-ib">生まれる。</span></h1>
 				<p class="kn-om3__herolead"><span class="kn-ib">石を選ぶ前に、まず、</span><span class="kn-ib">あなたのことを聞かせてください。</span></p>
 				<a class="kn-om3__btn" href="#kn-om3-contact">まずは話してみる</a>
 			</div>
@@ -97,7 +114,7 @@ $kn_works = new WP_Query( array(
 				<p class="kn-om3__manip" data-rv><span class="kn-ib">いま、どんな毎日を</span><span class="kn-ib">過ごしていますか。</span><br><span class="kn-ib">何に迷い、何を願い、</span><span class="kn-ib">どんな自分でありたいですか。</span></p>
 				<p class="kn-om3__manip" data-rv><span class="kn-ib">喜芳工房のオーダーメイドは、</span><span class="kn-ib">石選びより先に、</span><br><span class="kn-ib"><strong>あなたのお話を伺うところ</strong>から</span><span class="kn-ib">始まります。</span></p>
 				<p class="kn-om3__manip" data-rv><span class="kn-ib">ご希望どおりに組むだけなら、</span><span class="kn-ib">どこでもできる。</span><br><span class="kn-ib">私たちは、</span><span class="kn-ib">あなたの話のなかから</span></p>
-				<p class="kn-om3__maniend" data-rv><span class="kn-ib">「あなたのための一本」を、</span><span class="kn-ib">見つけます。</span></p>
+				<p class="kn-om3__maniend" data-rv><span class="kn-ib">「あなたのための一本」を</span><span class="kn-ib">見つけ出し、</span><span class="kn-ib">つくり上げます。</span></p>
 			</div>
 		</section>
 
@@ -112,7 +129,7 @@ $kn_works = new WP_Query( array(
 			<div class="kn-wrap">
 				<div class="kn-om3__proshead" data-rv>
 					<p class="kn-om3__en">OUR PROMISE</p>
-					<h2 class="kn-om3__sect"><span class="kn-ib">一本ができるまでの、</span><span class="kn-ib">三つの約束。</span></h2>
+					<h2 class="kn-om3__sect"><span class="kn-ib">私たちの、</span><span class="kn-ib">三つの約束。</span></h2>
 				</div>
 			</div>
 			<?php /* 写真は画面の端まで。左右を交互に入れ替える（CSS の nth-of-type） */ ?>
@@ -157,50 +174,59 @@ $kn_works = new WP_Query( array(
 		</section>
 
 		<?php /* ---------- こんなご相談を ---------- */ ?>
-		<section class="kn-sec kn-full">
-			<div class="kn-wrap kn-wrap--narrow">
-				<div class="kn-head kn-head--solo"><h2><small>REQUEST</small><span class="kn-ib">こんなご相談を、</span><span class="kn-ib">お受けしています</span></h2></div>
-				<p class="kn-fix__lead" data-rv>各宗派の本式や略式はもちろん、ご希望のお色の珠で、世界にひとつの念珠をお仕立てします。数珠ブレスレットやペンダントのご依頼もお受けしています。<strong>何も決まっていなくても、大丈夫です。</strong></p>
-				<ul class="kn-om2__asks" data-rv>
-					<li>宗派の本式・略式を、好きな色で</li>
-					<li>探している石・材質で</li>
-					<li>込めたい想い・願いから</li>
-					<li>ご予算に合わせて</li>
-					<li>毎日つけるブレスレットを</li>
-				</ul>
+		<section class="kn-om3__ask kn-full">
+			<div class="kn-om3__askin">
+				<div class="kn-om3__askbd" data-rv>
+					<p class="kn-om3__en">REQUEST</p>
+					<h2 class="kn-om3__sect"><span class="kn-ib">何も決まって</span><span class="kn-ib">いなくても、</span><br><span class="kn-ib">大丈夫です。</span></h2>
+					<p class="kn-om3__askp">各宗派の本式・略式の念珠から、数珠ブレスレット、ペンダントまで。お茶を飲みながらのおしゃべりから、始めましょう。</p>
+					<ul class="kn-om2__asks">
+						<li>宗派の本式・略式を、好きな色で</li>
+						<li>探している石・材質で</li>
+						<li>込めたい想い・願いから</li>
+						<li>ご予算に合わせて</li>
+						<li>毎日つけるブレスレットを</li>
+					</ul>
+				</div>
+				<figure class="kn-om3__askph"><?php echo kaon_img( $kn_dir . 'om-salon.jpg', 'full', 'サロンでお茶を点てる辰尾' ); ?></figure>
 			</div>
 		</section>
 
-		<?php /* ---------- ご相談の実例 ---------- */ ?>
-		<section class="kn-sec kn-sec--tint kn-full">
+		<?php /* ---------- ご相談の実例 ---------- ★「いつ・何日後」の流れは、下の「流れ」にまとめた（重なっていたため） */ ?>
+		<section class="kn-sec kn-sec--tint kn-full kn-om3__casesec">
 			<div class="kn-wrap">
-				<div class="kn-head"><h2><small>CASE</small>ご相談から完成まで<span class="kn-om2__headsub">― 男性用 数珠ブレスレットの例</span></h2></div>
+				<div class="kn-om3__center" data-rv>
+					<p class="kn-om3__en">CASE</p>
+					<h2 class="kn-om3__sect"><span class="kn-ib">たとえば、</span><span class="kn-ib">こんな一本が</span><span class="kn-ib">生まれました。</span></h2>
+					<p class="kn-om3__sub">男性用 数珠ブレスレットのご相談</p>
+				</div>
 
-				<div class="kn-om2__case<?php echo $kn_case_photo ? ' has-photo' : ''; ?>">
-					<?php if ( $kn_case_photo ) : ?>
-						<div class="kn-om2__photo" data-rv><?php echo kaon_img( $kn_case_photo, 'large', '完成した男性用 数珠ブレスレット' ); ?></div>
-					<?php endif; ?>
+				<div class="kn-om3__req" data-rv>
+					<p class="kn-om2__label">いただいたご相談</p>
+					<p class="kn-om3__reqq"><span class="kn-ib">「毎日身につけられる、</span><span class="kn-ib">男性用の数珠ブレスレットを</span><span class="kn-ib">つくりたい」</span></p>
+					<dl class="kn-om2__spec">
+						<dt>願い</dt><dd>運気の向上／災いや不要な縁からの守護／仕事運・金運</dd>
+						<dt>雰囲気</dt><dd>派手すぎない、落ち着いた高級感。長く愛用できるもの</dd>
+						<dt>石</dt><dd>黒曜石をベースに、モリオンとタイガーアイを</dd>
+						<dt>使い方</dt><dd>毎日着けるので、丈夫さ・着け心地を重視</dd>
+						<dt>玉の大きさ</dt><dd>12mmほど</dd>
+						<dt>ご予算</dt><dd>3〜5万円ほど</dd>
+					</dl>
+				</div>
 
-					<div class="kn-om2__req" data-rv>
-						<p class="kn-om2__label">いただいたご相談</p>
-						<p class="kn-om2__quote">毎日身につけることを前提にした、男性用の数珠ブレスレットをつくりたい。</p>
-						<dl class="kn-om2__spec">
-							<dt>願い</dt><dd>運気の向上／災いや不要な縁からの守護／仕事運・金運</dd>
-							<dt>雰囲気</dt><dd>派手すぎない、落ち着いた高級感。長く愛用できるもの</dd>
-							<dt>石</dt><dd>黒曜石をベースに、モリオンとタイガーアイを。最適な配置を提案してほしい</dd>
-							<dt>使い方</dt><dd>毎日着けるので、丈夫さ・汗への強さ・着け心地を重視</dd>
-							<dt>玉の大きさ</dt><dd>12mmほど</dd>
-							<dt>ご予算</dt><dd>3〜5万円ほど</dd>
-						</dl>
-						<p class="kn-om2__note">イメージに近い写真も添えていただきました。</p>
-					</div>
+				<p class="kn-om3__arrow" aria-hidden="true"><span>お話を伺って</span></p>
 
-					<ol class="kn-om2__time">
-						<li data-rv><span>ご相談</span>お問い合わせフォームから</li>
-						<li data-rv><span>2日後</span>ご返信・ご希望のお伺い</li>
-						<li data-rv><span>約3週間後</span>デザイン案を写真でご提案</li>
-						<li data-rv><span>ご了承</span>石の意味のご説明とお見積り</li>
-					</ol>
+				<div class="kn-om3__case">
+					<figure class="kn-om3__illust" data-rv>
+						<?php
+						if ( $kn_case_photo ) {
+							echo kaon_img( $kn_case_photo, 'large', '完成した男性用 数珠ブレスレット' );
+						} else {
+							echo $kn_svg( 'om-case.svg' ); // phpcs:ignore -- テーマ内の SVG
+						}
+						?>
+						<?php if ( ! $kn_case_photo ) : ?><figcaption>石の配置イメージ（イラスト）</figcaption><?php endif; ?>
+					</figure>
 
 					<div class="kn-om2__ans" data-rv>
 						<p class="kn-om2__label">喜芳工房からのご提案</p>
@@ -218,13 +244,16 @@ $kn_works = new WP_Query( array(
 		</section>
 
 		<?php /* ---------- 制作の流れ ---------- */ ?>
-		<section class="kn-sec kn-full">
+		<section class="kn-sec kn-full kn-om3__flowsec">
 			<div class="kn-wrap">
-				<div class="kn-head"><h2><small>FLOW</small>オーダーメイドの流れ</h2></div>
-				<div class="kn-om2__flow">
+				<div class="kn-om3__center" data-rv>
+					<p class="kn-om3__en">FLOW</p>
+					<h2 class="kn-om3__sect"><span class="kn-ib">ご相談から、</span><span class="kn-ib">お手元に届くまで。</span></h2>
+				</div>
+				<ol class="kn-om3__flow">
 					<?php foreach ( $kn_steps as $i => $s ) : ?>
-					<article class="kn-om2__step" data-rv>
-						<div class="kn-om2__stepimg">
+					<li data-rv>
+						<div class="kn-om3__flowimg">
 							<?php
 							if ( $s['img'] ) {
 								echo kaon_img( $s['img'], 'medium_large', $s['t'] );
@@ -233,12 +262,13 @@ $kn_works = new WP_Query( array(
 							}
 							?>
 						</div>
-						<p class="kn-om2__no">STEP <?php echo (int) $i + 1; ?></p>
-						<h3><?php echo esc_html( $s['t'] ); ?></h3>
-						<p><?php echo wp_kses( $s['p'], array( 'b' => array() ) ); ?></p>
-					</article>
+						<p class="kn-om3__flowno">0<?php echo (int) $i + 1; ?></p>
+						<h3 class="kn-om3__flowt"><?php echo esc_html( $s['t'] ); ?></h3>
+						<p class="kn-om3__flowp"><?php echo esc_html( $s['p'] ); ?></p>
+					</li>
 					<?php endforeach; ?>
-				</div>
+				</ol>
+				<p class="kn-om3__flownote" data-rv><span class="kn-ib">上の事例では、ご相談の<b>2日後</b>にご返信、</span><span class="kn-ib"><b>約3週間後</b>にデザイン案をお届けしました。</span></p>
 			</div>
 		</section>
 
@@ -260,16 +290,21 @@ $kn_works = new WP_Query( array(
 		<?php endif; ?>
 
 		<?php /* ---------- ご相談のときに ---------- */ ?>
-		<section class="kn-sec kn-full">
-			<div class="kn-wrap kn-wrap--narrow">
-				<div class="kn-head kn-head--solo"><h2><small>HINT</small>ご相談のときに、お知らせいただくとスムーズなこと</h2></div>
-				<ul class="kn-om2__hints" data-rv>
-					<li><b>何をつくりたいか</b>宗派の念珠（本式・略式）、ブレスレット など</li>
-					<li><b>お使いになる方</b>男性・女性、ブレスレットなら手首まわり</li>
-					<li><b>お好きな色や石</b>イメージに近い写真があれば、添えてください</li>
-					<li><b>込めたい想い・願い</b>贈り物なら、贈る方のことも</li>
-					<li><b>ご予算</b>おおよその目安で大丈夫です</li>
-					<li><b>ご希望の時期</b>法事やお祝いなど、お使いになる日があれば</li>
+		<section class="kn-sec kn-full kn-om3__hintsec">
+			<div class="kn-wrap">
+				<div class="kn-om3__center" data-rv>
+					<p class="kn-om3__en">HINT</p>
+					<h2 class="kn-om3__sect"><span class="kn-ib">こんなことを、</span><span class="kn-ib">聞かせてください。</span></h2>
+					<p class="kn-om3__sub">わかる範囲で大丈夫です。お話ししながら、一緒に決めていきましょう。</p>
+				</div>
+				<ul class="kn-om3__hints">
+					<?php foreach ( $kn_hints as $i => $h ) : ?>
+					<li data-rv>
+						<?php echo $kn_svg( 'om-hint' . ( (int) $i + 1 ) . '.svg' ); // phpcs:ignore -- テーマ内の SVG ?>
+						<b><?php echo esc_html( $h[0] ); ?></b>
+						<span><?php echo esc_html( $h[1] ); ?></span>
+					</li>
+					<?php endforeach; ?>
 				</ul>
 			</div>
 		</section>
