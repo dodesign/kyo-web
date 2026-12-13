@@ -85,7 +85,7 @@ $kn_works = new WP_Query( array(
 			<div class="kn-pghero__body">
 				<p class="kn-pghero__eyebrow">ORDER MADE</p>
 				<h1 class="kn-om3__h1"><small>京念珠・数珠ブレスレットのオーダーメイド</small>あなたの話から、<br>たった一本が生まれる。</h1>
-				<p class="kn-om3__herolead">石を選ぶ前に、まず、<br class="kn-om3__sp">あなたのことを聞かせてください。</p>
+				<p class="kn-om3__herolead"><span class="kn-ib">石を選ぶ前に、まず、</span><span class="kn-ib">あなたのことを聞かせてください。</span></p>
 				<a class="kn-om3__btn" href="#kn-om3-contact">まずは話してみる</a>
 			</div>
 		</div>
@@ -93,11 +93,11 @@ $kn_works = new WP_Query( array(
 		<?php /* ---------- 宣言 ---------- */ ?>
 		<section class="kn-om3__mani kn-full">
 			<div class="kn-wrap kn-wrap--narrow">
-				<h2 class="kn-om3__manit" data-rv>「どの石にしますか？」とは、<br>最初に聞きません。</h2>
-				<p class="kn-om3__manip" data-rv>いま、どんな毎日を過ごしていますか。<br>何に迷い、何を願い、<br class="kn-om3__sp">どんな自分でありたいですか。</p>
-				<p class="kn-om3__manip" data-rv>喜芳工房のオーダーメイドは、石選びより先に、<br><strong>あなたのお話を伺うところ</strong>から始まります。</p>
-				<p class="kn-om3__manip" data-rv>ご希望どおりに組むだけなら、どこでもできる。<br>私たちは、あなたの話のなかから</p>
-				<p class="kn-om3__maniend" data-rv>「あなたのための一本」を、見つけます。</p>
+				<h2 class="kn-om3__manit" data-rv><span class="kn-ib">「どの石にしますか？」とは、</span><br><span class="kn-ib">最初に聞きません。</span></h2>
+				<p class="kn-om3__manip" data-rv><span class="kn-ib">いま、どんな毎日を</span><span class="kn-ib">過ごしていますか。</span><br><span class="kn-ib">何に迷い、何を願い、</span><span class="kn-ib">どんな自分でありたいですか。</span></p>
+				<p class="kn-om3__manip" data-rv><span class="kn-ib">喜芳工房のオーダーメイドは、</span><span class="kn-ib">石選びより先に、</span><br><span class="kn-ib"><strong>あなたのお話を伺うところ</strong>から</span><span class="kn-ib">始まります。</span></p>
+				<p class="kn-om3__manip" data-rv><span class="kn-ib">ご希望どおりに組むだけなら、</span><span class="kn-ib">どこでもできる。</span><br><span class="kn-ib">私たちは、</span><span class="kn-ib">あなたの話のなかから</span></p>
+				<p class="kn-om3__maniend" data-rv><span class="kn-ib">「あなたのための一本」を、</span><span class="kn-ib">見つけます。</span></p>
 			</div>
 		</section>
 
@@ -109,22 +109,23 @@ $kn_works = new WP_Query( array(
 
 		<?php /* ---------- 3つの約束 ---------- */ ?>
 		<section class="kn-om3__pros kn-full">
-			<div class="kn-wrap kn-om3__wide">
+			<div class="kn-wrap">
 				<div class="kn-om3__proshead" data-rv>
 					<p class="kn-om3__en">OUR PROMISE</p>
-					<h2 class="kn-om3__sect">一本ができるまでの、三つの約束。</h2>
+					<h2 class="kn-om3__sect"><span class="kn-ib">一本ができるまでの、</span><span class="kn-ib">三つの約束。</span></h2>
 				</div>
-				<?php foreach ( $kn_promises as $i => $p ) : ?>
-				<div class="kn-om3__pro">
-					<figure class="kn-om3__proimg" data-rv><?php echo kaon_img( $kn_dir . $p['img'], 'full', $p['alt'] ); ?></figure>
-					<div class="kn-om3__probd" data-rv>
-						<p class="kn-om3__prono"><b>0<?php echo (int) $i + 1; ?></b><?php echo esc_html( $p['en'] ); ?></p>
-						<h3 class="kn-om3__prot"><?php echo wp_kses( $p['t'], array( 'br' => array() ) ); ?></h3>
-						<p class="kn-om3__prop"><?php echo esc_html( $p['p'] ); ?></p>
-					</div>
-				</div>
-				<?php endforeach; ?>
 			</div>
+			<?php /* 写真は画面の端まで。左右を交互に入れ替える（CSS の nth-of-type） */ ?>
+			<?php foreach ( $kn_promises as $i => $p ) : ?>
+			<div class="kn-om3__pro">
+				<figure class="kn-om3__proimg"><?php echo kaon_img( $kn_dir . $p['img'], 'full', $p['alt'] ); ?></figure>
+				<div class="kn-om3__probd" data-rv>
+					<p class="kn-om3__prono"><b>0<?php echo (int) $i + 1; ?></b><?php echo esc_html( $p['en'] ); ?></p>
+					<h3 class="kn-om3__prot"><?php echo wp_kses( $p['t'], array( 'br' => array() ) ); ?></h3>
+					<p class="kn-om3__prop"><?php echo esc_html( $p['p'] ); ?></p>
+				</div>
+			</div>
+			<?php endforeach; ?>
 		</section>
 
 		<?php /* ---------- お話を伺う人 ---------- */ ?>
@@ -133,7 +134,7 @@ $kn_works = new WP_Query( array(
 				<figure class="kn-om3__whoph"><?php echo kaon_img( $kn_dir . 'om-person.jpg', 'full', '辰尾由佳' ); ?></figure>
 				<div class="kn-om3__whobd" data-rv>
 					<p class="kn-om3__en">お話を伺う人</p>
-					<h2 class="kn-om3__sect">「この人に話してよかった」と、<br>思っていただける時間を。</h2>
+					<h2 class="kn-om3__sect"><span class="kn-ib">「話してよかった」と、</span><br><span class="kn-ib">思っていただける</span><span class="kn-ib">時間を。</span></h2>
 					<p class="kn-om3__whoq">石を選ぶ前に、まずお話を聞かせてください。「この石を使いたい」というご希望はもちろん、いま抱えていること、これからどうありたいかも。色の知識と、祖母から受け継いだ念珠の技術で、「あなたにはこれが合うのでは」という一本を、私がご提案します。</p>
 					<p class="kn-om2__promise">ご相談から石選び、デザインのご提案まで、辰尾が担当します。</p>
 					<p class="kn-om2__sign">京念珠師・カラーセラピスト<b>辰尾 由佳</b></p>
@@ -150,15 +151,15 @@ $kn_works = new WP_Query( array(
 		<section class="kn-om3__band kn-full">
 			<?php echo kaon_img( $kn_dir . 'om-hands.jpg', 'full', '', array( 'class' => 'kn-om3__bandimg' ) ); ?>
 			<div class="kn-wrap kn-wrap--narrow" data-rv>
-				<h2 class="kn-om3__bandt">身につけるたび、<br>背中を押してくれる一本を。</h2>
-				<p class="kn-om3__bandp">お守りのように、そっと持っているだけでいい。<br>迷ったとき、踏み出したいとき、<br class="kn-om3__sp">手首のその一本が、<br>あなたの味方でありますように。</p>
+				<h2 class="kn-om3__bandt"><span class="kn-ib">身につけるたび、</span><br><span class="kn-ib">背中を押してくれる</span><span class="kn-ib">一本を。</span></h2>
+				<p class="kn-om3__bandp"><span class="kn-ib">お守りのように、</span><span class="kn-ib">そっと持っているだけでいい。</span><br><span class="kn-ib">迷ったとき、踏み出したいとき、</span><span class="kn-ib">手首のその一本が、</span><br><span class="kn-ib">あなたの味方でありますように。</span></p>
 			</div>
 		</section>
 
 		<?php /* ---------- こんなご相談を ---------- */ ?>
 		<section class="kn-sec kn-full">
 			<div class="kn-wrap kn-wrap--narrow">
-				<div class="kn-head kn-head--solo"><h2><small>REQUEST</small>こんなご相談を、お受けしています</h2></div>
+				<div class="kn-head kn-head--solo"><h2><small>REQUEST</small><span class="kn-ib">こんなご相談を、</span><span class="kn-ib">お受けしています</span></h2></div>
 				<p class="kn-fix__lead" data-rv>各宗派の本式や略式はもちろん、ご希望のお色の珠で、世界にひとつの念珠をお仕立てします。数珠ブレスレットやペンダントのご依頼もお受けしています。<strong>何も決まっていなくても、大丈夫です。</strong></p>
 				<ul class="kn-om2__asks" data-rv>
 					<li>宗派の本式・略式を、好きな色で</li>
@@ -278,7 +279,7 @@ $kn_works = new WP_Query( array(
 			<div class="kn-wrap kn-wrap--narrow" data-rv>
 				<p class="kn-pghero__eyebrow">CONTACT</p>
 				<h2>まずは、お話だけでも。</h2>
-				<p class="kn-fix__ctalead">お見積りは無料です。何も決まっていなくて大丈夫。<br>「こんなことは難しいかな」というご希望も、まずはお聞かせください。</p>
+				<p class="kn-fix__ctalead"><span class="kn-ib">お見積りは無料です。</span><span class="kn-ib">何も決まっていなくて大丈夫。</span><br><span class="kn-ib">「こんなことは難しいかな」という</span><span class="kn-ib">ご希望も、まずはお聞かせください。</span></p>
 				<div class="kn-fix__ctas">
 					<a class="kn-fix__tel" href="tel:0757216600"><small>お電話（受付 9:00–18:00）</small>075-721-6600</a>
 					<a class="kn-fix__mail" href="<?php echo esc_url( $kn_ask ); ?>"><small>メール（24時間受付）</small>フォームで相談する</a>

@@ -1229,6 +1229,7 @@ body.kn-cart-flow div.cart_navi li.current::before{background:var(--kn-ink) !imp
 .kn-om3 h1,.kn-om3 h2,.kn-om3 h3{padding:0;border:0;background:none}
 .kn-om3__h1::before,.kn-om3__h1::after,.kn-om3__manit::before,.kn-om3__manit::after,.kn-om3__sect::before,.kn-om3__sect::after,.kn-om3__prot::before,.kn-om3__prot::after,.kn-om3__bandt::before,.kn-om3__bandt::after{display:none}
 .kn-om3__sp{display:none}
+.kn-om3 .kn-ib{display:inline-block}
 .kn-om3__wide{max-width:1240px}
 .kn-om3__en{font-size:12px;letter-spacing:.34em;color:var(--kn-gold);margin:0 0 16px}
 .kn-om3__sect{font-family:var(--kn-M);font-size:clamp(24px,2.7vw,38px);font-weight:500;line-height:1.7;letter-spacing:.1em;margin:0 0 28px;color:var(--kn-ink)}
@@ -1257,13 +1258,16 @@ body.kn-cart-flow div.cart_navi li.current::before{background:var(--kn-ink) !imp
 .kn-om3__strip img{display:block;width:100%;height:100%;aspect-ratio:3/2;object-fit:cover}
 
 /* 3つの約束 */
-.kn-om3__pros{padding:130px 0 20px}
+.kn-om3__pros{padding:130px 0 0}
 .kn-om3__proshead{text-align:center;margin:0 0 90px}
 .kn-om3__proshead .kn-om3__sect{margin:0}
-.kn-om3__pro{display:grid;grid-template-columns:1.15fr 1fr;gap:76px;align-items:center;margin:0 0 120px}
+/* 写真は画面の端まで。2番目だけ写真を右に（section 直下の div は 見出しの .kn-wrap → 約束1 → 2 → 3 の順） */
+.kn-om3__pro{display:grid;grid-template-columns:56% 44%;align-items:stretch;margin:0}
+.kn-om3__pro:nth-of-type(odd){grid-template-columns:44% 56%}
 .kn-om3__pro:nth-of-type(odd) .kn-om3__proimg{order:2}
-.kn-om3__proimg{margin:0}
-.kn-om3__proimg img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.kn-om3__proimg{margin:0;position:relative;min-height:clamp(440px,44vw,760px);overflow:hidden}
+.kn-om3__proimg img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover}
+.kn-om3__probd{display:flex;flex-direction:column;justify-content:center;padding:70px clamp(32px,7vw,130px)}
 .kn-om3__prono{font-family:var(--kn-M);font-size:13px;letter-spacing:.34em;color:var(--kn-gold);margin:0 0 22px;display:flex;align-items:baseline;gap:18px}
 .kn-om3__prono b{font-weight:400;font-size:68px;line-height:1;letter-spacing:.02em}
 .kn-om3__prot{font-family:var(--kn-M);font-size:clamp(24px,2.7vw,38px);font-weight:500;line-height:1.7;letter-spacing:.1em;margin:0 0 26px;color:var(--kn-ink)}
@@ -1291,21 +1295,22 @@ body.kn-cart-flow div.cart_navi li.current::before{background:var(--kn-ink) !imp
 	.kn-om3__hero{min-height:640px;align-items:flex-end}
 	.kn-om3__hero::after{background:linear-gradient(180deg,rgba(10,8,6,.2) 0%,rgba(10,8,6,.45) 45%,rgba(10,8,6,.88) 100%)}
 	.kn-om3__hero .kn-pghero__body{padding:0 22px 56px}
-	.kn-om3__h1{font-size:33px;letter-spacing:.08em}
+	.kn-om3__h1{font-size:clamp(24px,7.4vw,33px);letter-spacing:.04em}
 	.kn-om3__h1 small{font-size:11px;letter-spacing:.2em;margin-bottom:16px}
 	.kn-om3__herolead{font-size:14.5px;margin-bottom:30px}
 	.kn-om3__btn{width:100%;justify-content:center;padding:17px 0}
 	.kn-om3__mani{padding:84px 0 72px}
-	.kn-om3__manit{font-size:25px;letter-spacing:.08em;margin-bottom:40px}
+	.kn-om3__manit{font-size:clamp(19px,5.6vw,25px);letter-spacing:.06em;margin-bottom:40px}
 	.kn-om3__manip{font-size:15px;line-height:2.4;letter-spacing:.06em}
 	.kn-om3__maniend{font-size:19px;letter-spacing:.08em}
 	.kn-om3__strip img{aspect-ratio:1/1}
-	.kn-om3__pros{padding:80px 0 4px}
+	.kn-om3__pros{padding:80px 0 0}
 	.kn-om3__proshead{margin-bottom:52px}
 	.kn-om3__sect{font-size:23px;letter-spacing:.06em}
-	.kn-om3__pro{grid-template-columns:1fr;gap:24px;margin-bottom:76px}
+	.kn-om3__pro,.kn-om3__pro:nth-of-type(odd){grid-template-columns:1fr}
 	.kn-om3__pro:nth-of-type(odd) .kn-om3__proimg{order:0}
-	.kn-om3__proimg{margin:0 -18px}
+	.kn-om3__proimg{min-height:0;aspect-ratio:4/3}
+	.kn-om3__probd{padding:34px 22px 68px}
 	.kn-om3__prono b{font-size:52px}
 	.kn-om3__prot{font-size:23px;letter-spacing:.06em;margin-bottom:18px}
 	.kn-om3__prop{font-size:15px;line-height:2.15}
@@ -1314,6 +1319,6 @@ body.kn-cart-flow div.cart_navi li.current::before{background:var(--kn-ink) !imp
 	.kn-om3__whobd{padding:52px 22px 64px}
 	.kn-om3__whoq{font-size:15px;line-height:2.15}
 	.kn-om3__band{padding:110px 0}
-	.kn-om3__bandt{font-size:25px;letter-spacing:.08em}
+	.kn-om3__bandt{font-size:clamp(20px,6vw,25px);letter-spacing:.06em}
 	.kn-om3__bandp{font-size:14.5px;letter-spacing:.08em;line-height:2.3}
 }
