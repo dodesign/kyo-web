@@ -69,36 +69,56 @@ get_header(); ?>
 							</div>
 						</section>
 
-						<?php /* ---------- オーダーメイド（ヒーロー直下の帯）2026-12-13 追加 ----------
-						     動画は、帯が画面に入ってから読み込む（PC＝om-hero.mp4／スマホ＝om-hero-sp.mp4）。
-						     再生できないとき・「動きを減らす」設定のときは、写真のまま。 */ ?>
+						<?php /* ---------- ヒーロー直下の帯：ワークショップ → オーダーメイド（2026-12-13 追加） ----------
+						     背景は写真3枚がゆっくり切り替わる（CSS だけ。動画ではない）。写真は assets/images/om/home-*.jpg。
+						     一番上の動画（header.php）と同じ映像にならないよう、ここは写真にしている。
+						     ※同じ内容になるので、特集スライド（inc/kaon-home.php）からは「体験」「オーダーメイド」を外してある。 */ ?>
 						<?php
 						$kn_omdir = get_stylesheet_directory_uri() . '/assets/images/om/';
 						$kn_omurl = home_url( kaon_ordermade_path() );
 						?>
-						<section class="kn-omtop kn-full">
-							<?php echo kaon_img( $kn_omdir . 'om-hero.jpg', 'full', '', array( 'class' => 'kn-omtop__bg' ) ); ?>
-							<video class="kn-omtop__v" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-pc="<?php echo esc_url( $kn_omdir . 'om-hero.mp4' ); ?>" data-sp="<?php echo esc_url( $kn_omdir . 'om-hero-sp.mp4' ); ?>"></video>
-							<div class="kn-omtop__in">
-								<p class="kn-omtop__en">ORDER MADE</p>
-								<h2 class="kn-omtop__t"><span class="kn-ib">あなたの話から、</span><br><span class="kn-ib">お守りになる一本が</span><span class="kn-ib">生まれる。</span></h2>
-								<p class="kn-omtop__p"><span class="kn-ib">石を選ぶ前に、まず、</span><span class="kn-ib">あなたのことを聞かせてください。</span></p>
-								<ul class="kn-omtop__pts">
-									<li>とことん、聴きます</li>
-									<li>本質を見つめて、石を選びます</li>
-									<li>あなただけの色を、ご提案します</li>
-								</ul>
-								<a class="kn-omtop__btn" href="<?php echo esc_url( $kn_omurl ); ?>">オーダーメイドを見る</a>
+						<section class="kn-band kn-band--ws kn-full">
+							<div class="kn-band__bg">
+								<?php echo kaon_img( $kn_omdir . 'home-ws1.jpg', 'full', '' ); ?>
+								<?php echo kaon_img( $kn_omdir . 'home-ws2.jpg', 'full', '', array( 'style' => 'object-position:32% 50%' ) ); ?>
+								<?php echo kaon_img( $kn_omdir . 'home-ws3.jpg', 'full', '' ); ?>
+							</div>
+							<div class="kn-band__in">
+								<div class="kn-band__bd">
+									<p class="kn-band__en">WORKSHOP</p>
+									<p class="kn-band__sm">京念珠の美術館で、数珠ブレスレット作り体験</p>
+									<h2 class="kn-band__t"><span class="kn-ib">世界にひとつを、</span><span class="kn-ib">自分の手で。</span></h2>
+									<p class="kn-band__p"><span class="kn-ib">天然石をひと粒ずつ選んで、</span><span class="kn-ib">あなただけの一本を仕立てます。</span><br><span class="kn-ib">おひとりでも、</span><span class="kn-ib">大切な方とでも。</span></p>
+									<ul class="kn-band__pts">
+										<li>約90分</li>
+										<li>1名様から</li>
+										<li>9,900円（税込）</li>
+									</ul>
+									<a class="kn-band__btn" href="<?php echo esc_url( home_url( '/service/workshop/' ) ); ?>">体験を予約する</a>
+								</div>
 							</div>
 						</section>
-						<script>
-						(function(){var v=document.querySelector('.kn-omtop__v');if(!v||!window.matchMedia||!('IntersectionObserver' in window))return;
-						if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-						v.addEventListener('playing',function(){v.classList.add('is-on');});
-						new IntersectionObserver(function(es){es.forEach(function(e){
-						if(e.isIntersecting){if(!v.getAttribute('src')){v.src=matchMedia('(max-width:768px)').matches?v.getAttribute('data-sp'):v.getAttribute('data-pc');}var p=v.play();if(p&&p.catch){p.catch(function(){});}}
-						else if(v.getAttribute('src')){v.pause();}});},{rootMargin:'200px'}).observe(v);})();
-						</script>
+						<section class="kn-band kn-band--om kn-band--r kn-full">
+							<div class="kn-band__bg">
+								<?php echo kaon_img( $kn_omdir . 'home-om1.jpg', 'full', '', array( 'style' => 'object-position:58% 50%' ) ); ?>
+								<?php echo kaon_img( $kn_omdir . 'home-om2.jpg', 'full', '' ); ?>
+								<?php echo kaon_img( $kn_omdir . 'home-om3.jpg', 'full', '', array( 'style' => 'object-position:64% 50%' ) ); ?>
+							</div>
+							<div class="kn-band__in">
+								<div class="kn-band__bd">
+									<p class="kn-band__en">ORDER MADE</p>
+									<p class="kn-band__sm">京念珠・数珠ブレスレットのオーダーメイド</p>
+									<h2 class="kn-band__t"><span class="kn-ib">あなたの話から、</span><br><span class="kn-ib">お守りになる一本が</span><span class="kn-ib">生まれる。</span></h2>
+									<p class="kn-band__p"><span class="kn-ib">石を選ぶ前に、まず、</span><span class="kn-ib">あなたのことを聞かせてください。</span></p>
+									<ul class="kn-band__pts">
+										<li>とことん、聴きます</li>
+										<li>本質を見つめて、石を選びます</li>
+										<li>あなただけの色を、ご提案します</li>
+									</ul>
+									<a class="kn-band__btn" href="<?php echo esc_url( $kn_omurl ); ?>">オーダーメイドを見る</a>
+								</div>
+							</div>
+						</section>
 
 						<?php /* ---------- ② お知らせ ---------- */ ?>
 						<?php
