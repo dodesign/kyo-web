@@ -46,22 +46,22 @@ $kn_promises = array(
 $kn_steps = array(
 	array(
 		't'   => 'ご相談・お見積り',
-		'p'   => '何も決まっていなくて大丈夫です。お見積りは無料です。',
+		'p'   => '何も決まっていなくて｜大丈夫です。｜お見積りは無料です。',
 		'img' => 477,
 	),
 	array(
 		't'   => '打ち合わせ',
-		'p'   => 'ご来店・Zoom・お電話・メールで、イメージを共有します。',
+		'p'   => 'ご来店・Zoom・｜お電話・メールで、｜イメージを共有します。',
 		'img' => 480,
 	),
 	array(
 		't'   => '制作',
-		'p'   => '試作をお写真でご確認いただき、ご意見をもとに修正します。',
+		'p'   => '試作をお写真で｜ご確認いただき、｜ご意見をもとに｜修正します。',
 		'img' => $kn_dir . 'om-make.jpg', // 手もとの写真（以前は旧本文の動画を出していた）
 	),
 	array(
 		't'   => '納品',
-		'p'   => '郵送、またはご来店でお渡しします。',
+		'p'   => '郵送、または｜ご来店で｜お渡しします。',
 		'img' => 479,
 	),
 );
@@ -76,6 +76,10 @@ $kn_hints = array(
 );
 
 // assets/images/om/ の SVG を、そのままページに書き出す
+// 「｜」で区切った文を、区切りごとにまとまって折り返すようにする（1文字だけ次の行に落ちるのを防ぐ）
+$kn_ib = function ( $t ) {
+	return '<span class="kn-ib">' . implode( '</span><span class="kn-ib">', array_map( 'esc_html', explode( '｜', $t ) ) ) . '</span>';
+};
 $kn_svg = function ( $name ) {
 	$f = get_stylesheet_directory() . '/assets/images/om/' . $name;
 	return is_readable( $f ) ? file_get_contents( $f ) : '';
@@ -242,12 +246,12 @@ $kn_works = new WP_Query( array(
 				</div>
 
 				<?php /* 辰尾の言葉。1つめはお客様へお送りしたメールから、2つめはお渡しのあとに書いた文章から（どちらも原文のまま） */ ?>
-				<blockquote class="kn-om3__voice" data-rv>
+				<div class="kn-om3__voice" data-rv>
 					<p class="kn-om3__en">辰尾より</p>
 					<p class="kn-om3__voicet"><span class="kn-ib">「派手さではなく、</span><span class="kn-ib">確かな積み重ねで</span><span class="kn-ib">運を育てていくための</span><span class="kn-ib">一本です。」</span></p>
-					<p class="kn-om3__voicep">完成したブレスレットをご覧いただいた瞬間、とても喜んでくださったことが印象に残っています。ただ身につけるものではなく、今のご自身に寄り添う存在として。想いをかたちにするお手伝いができたこと、心より嬉しく思います。</p>
-					<footer>京念珠師・カラーセラピスト　辰尾 由佳</footer>
-				</blockquote>
+					<p class="kn-om3__voicep">完成したブレスレットをご覧いただいた瞬間、とても喜んでくださったことが印象に残っています。<br>ただ身につけるものではなく、今のご自身に寄り添う存在として。<br>想いをかたちにするお手伝いができたこと、心より嬉しく思います。</p>
+					<p class="kn-om3__voiceby">京念珠師・カラーセラピスト　辰尾 由佳</p>
+				</div>
 			</div>
 		</section>
 
@@ -266,11 +270,11 @@ $kn_works = new WP_Query( array(
 						</div>
 						<p class="kn-om3__flowno">0<?php echo (int) $i + 1; ?></p>
 						<h3 class="kn-om3__flowt"><?php echo esc_html( $s['t'] ); ?></h3>
-						<p class="kn-om3__flowp"><?php echo esc_html( $s['p'] ); ?></p>
+						<p class="kn-om3__flowp"><?php echo $kn_ib( $s['p'] ); // phpcs:ignore -- 中で esc_html 済み ?></p>
 					</li>
 					<?php endforeach; ?>
 				</ol>
-				<p class="kn-om3__flownote" data-rv><span class="kn-ib">上の事例では、ご相談の<b>2日後</b>にご返信、</span><span class="kn-ib"><b>約3週間後</b>にデザイン案をお届けしました。</span></p>
+				<p class="kn-om3__flownote" data-rv><span class="kn-ib">上の事例では、ご相談の<b>2日後</b>にご返信、</span><span class="kn-ib"><b>約3週間後</b>に</span><span class="kn-ib">デザイン案を</span><span class="kn-ib">お届けしました。</span></p>
 			</div>
 		</section>
 
