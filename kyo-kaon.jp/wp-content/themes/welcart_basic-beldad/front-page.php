@@ -69,6 +69,37 @@ get_header(); ?>
 							</div>
 						</section>
 
+						<?php /* ---------- オーダーメイド（ヒーロー直下の帯）2026-12-13 追加 ----------
+						     動画は、帯が画面に入ってから読み込む（PC＝om-hero.mp4／スマホ＝om-hero-sp.mp4）。
+						     再生できないとき・「動きを減らす」設定のときは、写真のまま。 */ ?>
+						<?php
+						$kn_omdir = get_stylesheet_directory_uri() . '/assets/images/om/';
+						$kn_omurl = home_url( kaon_ordermade_path() );
+						?>
+						<section class="kn-omtop kn-full">
+							<?php echo kaon_img( $kn_omdir . 'om-hero.jpg', 'full', '', array( 'class' => 'kn-omtop__bg' ) ); ?>
+							<video class="kn-omtop__v" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-pc="<?php echo esc_url( $kn_omdir . 'om-hero.mp4' ); ?>" data-sp="<?php echo esc_url( $kn_omdir . 'om-hero-sp.mp4' ); ?>"></video>
+							<div class="kn-omtop__in">
+								<p class="kn-omtop__en">ORDER MADE</p>
+								<h2 class="kn-omtop__t"><span class="kn-ib">あなたの話から、</span><br><span class="kn-ib">お守りになる一本が</span><span class="kn-ib">生まれる。</span></h2>
+								<p class="kn-omtop__p"><span class="kn-ib">石を選ぶ前に、まず、</span><span class="kn-ib">あなたのことを聞かせてください。</span></p>
+								<ul class="kn-omtop__pts">
+									<li>とことん、聴きます</li>
+									<li>本質を見つめて、石を選びます</li>
+									<li>あなただけの色を、ご提案します</li>
+								</ul>
+								<a class="kn-omtop__btn" href="<?php echo esc_url( $kn_omurl ); ?>">オーダーメイドを見る</a>
+							</div>
+						</section>
+						<script>
+						(function(){var v=document.querySelector('.kn-omtop__v');if(!v||!window.matchMedia||!('IntersectionObserver' in window))return;
+						if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+						v.addEventListener('playing',function(){v.classList.add('is-on');});
+						new IntersectionObserver(function(es){es.forEach(function(e){
+						if(e.isIntersecting){if(!v.getAttribute('src')){v.src=matchMedia('(max-width:768px)').matches?v.getAttribute('data-sp'):v.getAttribute('data-pc');}var p=v.play();if(p&&p.catch){p.catch(function(){});}}
+						else if(v.getAttribute('src')){v.pause();}});},{rootMargin:'200px'}).observe(v);})();
+						</script>
+
 						<?php /* ---------- ② お知らせ ---------- */ ?>
 						<?php
 						$kn_news = new WP_Query( array(
@@ -167,19 +198,33 @@ get_header(); ?>
 							'no_found_rows'       => true,
 						) );
 						?>
-						<section class="kn-sec kn-full">
+						<?php /* 2026-12-13：写真を大きく使う形に作り直した（三つの約束のタイル ＋ 制作事例）。CSS は .kn-omx */ ?>
+						<section class="kn-omx kn-full">
+							<div class="kn-omx__head">
+								<p class="kn-omx__en">ORDER MADE</p>
+								<h2 class="kn-omx__t"><span class="kn-ib">「どの石にしますか？」とは、</span><span class="kn-ib">最初に聞きません。</span></h2>
+								<p class="kn-omx__p"><span class="kn-ib">喜芳工房のオーダーメイドは、</span><span class="kn-ib">石選びより先に、</span><span class="kn-ib">あなたのお話を伺うところから</span><span class="kn-ib">始まります。</span></p>
+							</div>
+							<div class="kn-omx__tiles">
+								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
+									<?php echo kaon_img( $kn_omdir . 'om-listen.jpg', 'full', '' ); ?>
+									<span class="kn-omx__tilebd"><span class="kn-omx__no">01<small>LISTEN</small></span><span class="kn-omx__tilet">とことん、<br>聴きます。</span></span>
+								</a>
+								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
+									<?php echo kaon_img( $kn_omdir . 'om-stone.jpg', 'full', '' ); ?>
+									<span class="kn-omx__tilebd"><span class="kn-omx__no">02<small>CHOOSE</small></span><span class="kn-omx__tilet">あなたの本質を見つめて、<br>石を選びます。</span></span>
+								</a>
+								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
+									<?php echo kaon_img( $kn_omdir . 'om-color.jpg', 'full', '' ); ?>
+									<span class="kn-omx__tilebd"><span class="kn-omx__no">03<small>COLOR</small></span><span class="kn-omx__tilet">あなただけの色を、<br>ご提案します。</span></span>
+								</a>
+							</div>
 							<div class="kn-wrap">
 								<div class="kn-om">
 									<div class="kn-om__text">
-										<div class="kn-head kn-head--solo"><h2><small>ORDER MADE</small>オーダーメイド</h2></div>
-										<p class="kn-om__lead">ご希望の珠の色や材質、ご予算、込められた想いまで。「こんなことは難しいかな」と思われることも、ご遠慮なくご相談ください。<strong>お見積りは無料</strong>です。</p>
-										<ol class="kn-om__steps">
-											<li><span>01</span>お見積り</li>
-											<li><span>02</span>打ち合わせ</li>
-											<li><span>03</span>制作</li>
-											<li><span>04</span>納品</li>
-										</ol>
-										<a class="kn-om__btn" href="<?php echo esc_url( home_url( kaon_ordermade_path() ) ); ?>">制作の流れを見る</a>
+										<p class="kn-omx__ft"><span class="kn-ib">何も決まっていなくても、</span><span class="kn-ib">大丈夫です。</span></p>
+										<p class="kn-om__lead">宗派の本式・略式のお念珠から、数珠ブレスレット、ペンダントまで。お茶を飲みながらのおしゃべりから、始めましょう。<strong>お見積りは無料</strong>です。</p>
+										<a class="kn-om__btn" href="<?php echo esc_url( $kn_omurl ); ?>">オーダーメイドを見る</a>
 									</div>
 									<?php if ( $kn_works->have_posts() ) : ?>
 									<div class="kn-om__works">

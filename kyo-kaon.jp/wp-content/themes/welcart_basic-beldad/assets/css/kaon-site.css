@@ -1410,3 +1410,59 @@ body.kn-cart-flow div.cart_navi li.current::before{background:var(--kn-ink) !imp
 	.kn-om3__hints b{font-size:16px;letter-spacing:.06em}
 	.kn-om3__hints span{font-size:13px}
 }
+
+/* ---------- 2026-12-13 トップページ：オーダーメイド
+   .kn-omtop＝ヒーロー直下の帯（動画）／.kn-omx＝下の枠（三つの約束のタイル＋制作事例） ---------- */
+.kn-omtop .kn-ib,.kn-omx .kn-ib{display:inline-block}
+.kn-omtop{position:relative;overflow:hidden;background:#14100c;color:#fff;min-height:min(74vh,660px);display:flex;align-items:center}
+.kn-omtop__bg,.kn-omtop__v{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.kn-omtop__v{opacity:0;transition:opacity 1.2s;pointer-events:none}
+.kn-omtop__v.is-on{opacity:1}
+.kn-omtop::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,8,6,.84) 0%,rgba(10,8,6,.56) 45%,rgba(10,8,6,.14) 100%)}
+.kn-omtop__in{position:relative;z-index:1;width:100%;max-width:1080px;margin:0 auto;padding:96px 28px}
+.kn-omtop__en{font-size:11.5px;letter-spacing:.4em;color:#e4d4b4;margin:0 0 22px;display:flex;align-items:center;gap:12px}
+.kn-omtop__en::before{content:"";width:28px;height:1px;background:#e4d4b4}
+.kn-omtop__t{font-family:var(--kn-M);font-size:clamp(28px,4vw,56px);font-weight:500;line-height:1.6;letter-spacing:.1em;color:#fff;margin:0 0 22px;padding:0;border:0;background:none}
+.kn-omtop__t::before,.kn-omtop__t::after{display:none}
+.kn-omtop__p{font-size:clamp(14.5px,1.4vw,18px);line-height:2.1;letter-spacing:.12em;color:#f1e9dc;margin:0 0 30px}
+.kn-omtop__pts{list-style:none;margin:0 0 40px;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+.kn-omtop__pts li{margin:0;padding:9px 18px;border:1px solid rgba(228,212,180,.55);border-radius:999px;font-size:13.5px;line-height:1.6;letter-spacing:.1em;color:#f4ead6;background:rgba(20,16,12,.38)}
+.kn-omtop__pts li::before{display:none}
+.kn-omtop__btn{display:inline-flex;align-items:center;gap:14px;font-family:var(--kn-M);font-size:15px;letter-spacing:.2em;color:#1e1915 !important;background:#fff;padding:18px 40px;transition:background .3s}
+.kn-omtop__btn::after{content:"→";font-family:sans-serif;font-size:13px}
+.kn-omtop__btn:hover{background:var(--kn-paper)}
+.kn-omx{padding:100px 0 92px;background:#fff}
+.kn-omx__head{max-width:900px;margin:0 auto 56px;padding:0 28px;text-align:center}
+.kn-omx__en{font-size:11.5px;letter-spacing:.36em;color:var(--kn-gold);margin:0 0 18px}
+.kn-omx__t{font-family:var(--kn-M);font-size:clamp(24px,3vw,40px);font-weight:500;line-height:1.7;letter-spacing:.1em;color:var(--kn-ink);margin:0 0 22px;padding:0;border:0;background:none}
+.kn-omx__t::before,.kn-omx__t::after{display:none}
+.kn-omx__p{font-size:16px;line-height:2.2;letter-spacing:.06em;color:#4a4038;margin:0}
+.kn-omx__tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.kn-omx__tile{position:relative;display:block;aspect-ratio:4/5;overflow:hidden;color:#fff !important;background:#1e1915}
+.kn-omx__tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1.6s ease}
+.kn-omx__tile:hover img{transform:scale(1.05)}
+.kn-omx__tile::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,10,6,0) 38%,rgba(14,10,6,.8) 100%)}
+.kn-omx__tilebd{position:absolute;left:0;right:0;bottom:0;z-index:1;padding:0 36px 40px;display:block}
+.kn-omx__no{display:block;font-family:Georgia,serif;font-size:36px;line-height:1;color:#e4d4b4;margin-bottom:14px}
+.kn-omx__no small{font-size:11px;letter-spacing:.3em;margin-left:12px}
+.kn-omx__tilet{display:block;font-family:var(--kn-M);font-size:clamp(17px,1.9vw,26px);line-height:1.65;letter-spacing:.1em}
+.kn-omx .kn-om{margin-top:72px}
+.kn-omx__ft{font-family:var(--kn-M);font-size:clamp(20px,2.1vw,28px);line-height:1.7;letter-spacing:.1em;color:var(--kn-ink);margin:0 0 18px}
+@media (max-width:768px){
+	.kn-omtop{min-height:580px;align-items:flex-end}
+	.kn-omtop::after{background:linear-gradient(180deg,rgba(10,8,6,.22) 0%,rgba(10,8,6,.6) 42%,rgba(10,8,6,.9) 100%)}
+	.kn-omtop__in{padding:0 22px 52px}
+	.kn-omtop__t{font-size:clamp(24px,7.2vw,32px);letter-spacing:.06em}
+	.kn-omtop__pts{gap:8px;margin-bottom:28px}
+	.kn-omtop__pts li{font-size:12.5px;padding:7px 13px;letter-spacing:.06em}
+	.kn-omtop__btn{display:flex;justify-content:center}
+	.kn-omx{padding:64px 0 60px}
+	.kn-omx__head{margin-bottom:34px;padding:0 22px}
+	.kn-omx__p{font-size:14.5px;line-height:2.1}
+	.kn-omx__tiles{grid-template-columns:1fr;gap:3px}
+	.kn-omx__tile{aspect-ratio:16/10}
+	.kn-omx__tilebd{padding:0 22px 22px}
+	.kn-omx__no{font-size:26px;margin-bottom:8px}
+	.kn-omx__tilet{font-size:19px}
+	.kn-omx .kn-om{margin-top:40px}
+}
