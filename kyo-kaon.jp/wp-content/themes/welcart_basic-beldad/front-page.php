@@ -168,7 +168,7 @@ get_header(); ?>
 								<p class="kn-hc__en">OUR CRAFT</p>
 								<p class="kn-hc__sm">喜芳工房のこだわり</p>
 								<h2 class="kn-hc__t"><span class="kn-ib">名工の技を、</span><span class="kn-ib">いまも、手で。</span></h2>
-								<p class="kn-hc__p">京都・上賀茂。名工・喜芳が一生をかけて磨いた念珠の技を、いまも工房の職人たちが、一つひとつ手で受け継いでいます。</p>
+								<p class="kn-hc__p"><span class="kn-ib">京都・上賀茂。</span><span class="kn-ib">名工・喜芳が</span><span class="kn-ib">一生をかけて磨いた</span><span class="kn-ib">念珠の技を、</span><span class="kn-ib">いまも工房の職人たちが、</span><span class="kn-ib">一つひとつ手で</span><span class="kn-ib">受け継いでいます。</span></p>
 								<ul class="kn-hc__facts">
 									<li><b>13<small>歳</small></b><span><span class="kn-ib">喜芳が念珠の道に</span><span class="kn-ib">入った年齢</span></span></li>
 									<li><b>初</b><span><span class="kn-ib">念珠師として初の</span><span class="kn-ib">京都府伝統産業</span><span class="kn-ib">優秀技術賞</span></span></li>
