@@ -152,6 +152,32 @@ get_header(); ?>
 						</section>
 						<?php endif; ?>
 
+						<?php /* ---------- 喜芳工房のこだわり（2026-12-14 追加） ----------
+						     「誰が作っているのか」を、商品を見る前に短く伝える枠。くわしくは /kihou-koubou/ へ。
+						     文と数字は「喜芳工房のこだわり」ページ（page-kihou-koubou.php）から引いている。あちらを直したら、ここも合わせること。
+						     写真：8051＝工房の職人たち、8059＝喜芳の肖像（どちらもメディアライブラリ）。CSS は .kn-hc */ ?>
+						<section class="kn-hc kn-full">
+							<div class="kn-hc__ph">
+								<?php echo kaon_img( 8051, '1536x1536', '喜芳工房で念珠を仕立てる職人たち' ); ?>
+								<figure class="kn-hc__por">
+									<?php echo kaon_img( 8059, 'full', '念珠師 喜芳' ); ?>
+									<figcaption>念珠師 喜芳</figcaption>
+								</figure>
+							</div>
+							<div class="kn-hc__bd">
+								<p class="kn-hc__en">OUR CRAFT</p>
+								<p class="kn-hc__sm">喜芳工房のこだわり</p>
+								<h2 class="kn-hc__t"><span class="kn-ib">名工の技を、</span><span class="kn-ib">いまも、手で。</span></h2>
+								<p class="kn-hc__p">京都・上賀茂。名工・喜芳が一生をかけて磨いた念珠の技を、いまも工房の職人たちが、一つひとつ手で受け継いでいます。</p>
+								<ul class="kn-hc__facts">
+									<li><b>13<small>歳</small></b><span><span class="kn-ib">喜芳が念珠の道に</span><span class="kn-ib">入った年齢</span></span></li>
+									<li><b>初</b><span><span class="kn-ib">念珠師として初の</span><span class="kn-ib">京都府伝統産業</span><span class="kn-ib">優秀技術賞</span></span></li>
+									<li><b>2<small>つ</small></b><span><span class="kn-ib">意匠登録済みの</span><span class="kn-ib">独自技術</span></span></li>
+								</ul>
+								<a class="kn-hc__btn" href="<?php echo esc_url( home_url( '/kihou-koubou/' ) ); ?>">喜芳工房のこだわりを見る</a>
+							</div>
+						</section>
+
 						<?php /* ---------- ④ 新着の念珠（カテゴリー「新商品」の新しい順） ---------- */ ?>
 						<?php
 						$kn_new_ids = array();
@@ -208,57 +234,8 @@ get_header(); ?>
 						</section>
 						<?php endif; ?>
 
-						<?php /* ---------- ⑦ オーダーメイド（制作事例） ---------- */ ?>
-						<?php
-						$kn_works = new WP_Query( array(
-							'category_name'       => 'case',
-							'posts_per_page'      => $kn_cnt['works'],
-							'post__not_in'        => array( 461 ), // 「制作の流れ」の説明ページは実例ではないので除く
-							'ignore_sticky_posts' => true,
-							'no_found_rows'       => true,
-						) );
-						?>
-						<?php /* 2026-12-13：写真を大きく使う形に作り直した（三つの約束のタイル ＋ 制作事例）。CSS は .kn-omx */ ?>
-						<section class="kn-omx kn-full">
-							<div class="kn-omx__head">
-								<p class="kn-omx__en">ORDER MADE</p>
-								<h2 class="kn-omx__t"><span class="kn-ib">「どの石にしますか？」とは、</span><span class="kn-ib">最初に聞きません。</span></h2>
-								<p class="kn-omx__p"><span class="kn-ib">喜芳工房のオーダーメイドは、</span><span class="kn-ib">石選びより先に、</span><span class="kn-ib">あなたのお話を伺うところから</span><span class="kn-ib">始まります。</span></p>
-							</div>
-							<div class="kn-omx__tiles">
-								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
-									<?php echo kaon_img( $kn_omdir . 'om-listen.jpg', 'full', '' ); ?>
-									<span class="kn-omx__tilebd"><span class="kn-omx__no">01<small>LISTEN</small></span><span class="kn-omx__tilet">とことん、<br>聴きます。</span></span>
-								</a>
-								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
-									<?php echo kaon_img( $kn_omdir . 'om-stone.jpg', 'full', '' ); ?>
-									<span class="kn-omx__tilebd"><span class="kn-omx__no">02<small>CHOOSE</small></span><span class="kn-omx__tilet">あなたの本質を見つめて、<br>石を選びます。</span></span>
-								</a>
-								<a class="kn-omx__tile" href="<?php echo esc_url( $kn_omurl ); ?>">
-									<?php echo kaon_img( $kn_omdir . 'om-color.jpg', 'full', '' ); ?>
-									<span class="kn-omx__tilebd"><span class="kn-omx__no">03<small>COLOR</small></span><span class="kn-omx__tilet">あなただけの色を、<br>ご提案します。</span></span>
-								</a>
-							</div>
-							<div class="kn-wrap">
-								<div class="kn-om">
-									<div class="kn-om__text">
-										<p class="kn-omx__ft"><span class="kn-ib">何も決まっていなくても、</span><span class="kn-ib">大丈夫です。</span></p>
-										<p class="kn-om__lead">宗派の本式・略式のお念珠から、数珠ブレスレット、ペンダントまで。お茶を飲みながらのおしゃべりから、始めましょう。<strong>お見積りは無料</strong>です。</p>
-										<a class="kn-om__btn" href="<?php echo esc_url( $kn_omurl ); ?>">オーダーメイドを見る</a>
-									</div>
-									<?php if ( $kn_works->have_posts() ) : ?>
-									<div class="kn-om__works">
-										<?php while ( $kn_works->have_posts() ) : $kn_works->the_post(); ?>
-										<a href="<?php the_permalink(); ?>">
-											<span class="kn-om__im"><?php the_post_thumbnail( 'medium_large', array( 'loading' => 'lazy', 'alt' => '' ) ); ?></span>
-											<span class="kn-om__cap"><small>制作事例</small><?php echo esc_html( preg_replace( '/^【[^】]*】\s*/u', '', get_the_title() ) ); ?></span>
-										</a>
-										<?php endwhile; wp_reset_postdata(); ?>
-									</div>
-									<?php endif; ?>
-								</div>
-							</div>
-						</section>
+						<?php /* ⑦ オーダーメイドの枠（.kn-omx）は 2026-12-14 に外した。ヒーロー直下の帯と内容が重なるため。
+						     制作事例は /category/case/ とオーダーメイドのページから見られる。 */ ?>
 
 						<?php /* ---------- ③ ブログ ---------- */ ?>
 						<?php
@@ -270,7 +247,7 @@ get_header(); ?>
 						) );
 						if ( $kn_blog->have_posts() ) :
 						?>
-						<section class="kn-sec kn-sec--tint kn-full">
+						<section class="kn-sec kn-full">
 							<div class="kn-wrap">
 								<div class="kn-head">
 									<h2><small>JOURNAL</small>ブログ</h2>
