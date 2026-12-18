@@ -132,3 +132,10 @@ desktop.ini
 #   171028_3.pdf … 1.2GB / movie/ … 動画 34〜76MB（GitHub は 100MB/ファイルが上限）
 kyo-itakura.com/wp-content/themes/onepress/common/171028_3.pdf
 kyo-itakura.com/wp-content/themes/onepress/common/movie/
+
+# ==========================================================
+# 体験作品の画像 : 元画像（大きいPNG）は入れない。
+# 切り分けた後の webp はテーマの assets/images/ws-made/ にあり、そちらを管理する。
+# ==========================================================
+体験作品の画像/ここに画像を入れる/*
+体験作品の画像/取り込み済み/*
