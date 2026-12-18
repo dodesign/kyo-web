@@ -72,7 +72,8 @@ get_header(); ?>
 						<?php /* ---------- ヒーロー直下の帯：ワークショップ → オーダーメイド（2026-12-13 追加） ----------
 						     背景は写真3枚がゆっくり切り替わる（CSS だけ。動画ではない）。写真は assets/images/om/home-*.jpg。
 						     一番上の動画（header.php）と同じ映像にならないよう、ここは写真にしている。
-						     ※同じ内容になるので、特集スライド（inc/kaon-home.php）からは「体験」「オーダーメイド」を外してある。 */ ?>
+						     ※同じ内容になるので、特集スライド（inc/kaon-home.php）からは「体験」「オーダーメイド」を外してある。
+						     ※帯のどこを押しても飛べるよう、帯全体に透明なリンク（.kn-band__link）を重ねてある（2026-12-18）。 */ ?>
 						<?php
 						$kn_omdir = get_stylesheet_directory_uri() . '/assets/images/om/';
 						$kn_omurl = home_url( kaon_ordermade_path() );
@@ -83,6 +84,7 @@ get_header(); ?>
 								<?php echo kaon_img( $kn_omdir . 'home-ws2.jpg', 'full', '', array( 'style' => 'object-position:32% 50%' ) ); ?>
 								<?php echo kaon_img( $kn_omdir . 'home-ws3.jpg', 'full', '' ); ?>
 							</div>
+							<a class="kn-band__link" href="<?php echo esc_url( home_url( '/service/workshop/' ) ); ?>" tabindex="-1" aria-hidden="true"></a>
 							<div class="kn-band__in">
 								<div class="kn-band__bd">
 									<p class="kn-band__en">WORKSHOP</p>
@@ -92,7 +94,7 @@ get_header(); ?>
 									<ul class="kn-band__pts">
 										<li>約90分</li>
 										<li>1名様から</li>
-										<li>9,900円（税込）</li>
+										<li>8,800円（税込）</li>
 									</ul>
 									<a class="kn-band__btn" href="<?php echo esc_url( home_url( '/service/workshop/' ) ); ?>">体験を予約する</a>
 								</div>
@@ -104,6 +106,7 @@ get_header(); ?>
 								<?php echo kaon_img( $kn_omdir . 'home-om2.jpg', 'full', '' ); ?>
 								<?php echo kaon_img( $kn_omdir . 'home-om3.jpg', 'full', '', array( 'style' => 'object-position:64% 50%' ) ); ?>
 							</div>
+							<a class="kn-band__link" href="<?php echo esc_url( $kn_omurl ); ?>" tabindex="-1" aria-hidden="true"></a>
 							<div class="kn-band__in">
 								<div class="kn-band__bd">
 									<p class="kn-band__en">ORDER MADE</p>
@@ -155,10 +158,11 @@ get_header(); ?>
 						<?php /* ---------- 喜芳工房のこだわり（2026-12-14 追加） ----------
 						     「誰が作っているのか」を、商品を見る前に短く伝える枠。くわしくは /kihou-koubou/ へ。
 						     文と数字は「喜芳工房のこだわり」ページ（page-kihou-koubou.php）から引いている。あちらを直したら、ここも合わせること。
-						     写真：8051＝工房の職人たち、8059＝喜芳の肖像（どちらもメディアライブラリ）。CSS は .kn-hc */ ?>
+						     写真：assets/images/om/home-craft.jpg＝職人の手もと（2026-12-18 に差し替え。前の写真は、退職した方が手前に写っていたため）、
+						     8059＝喜芳の肖像（メディアライブラリ）。CSS は .kn-hc */ ?>
 						<section class="kn-hc kn-full">
 							<div class="kn-hc__ph">
-								<?php echo kaon_img( 8051, '1536x1536', '喜芳工房で念珠を仕立てる職人たち' ); ?>
+								<?php echo kaon_img( $kn_omdir . 'home-craft.jpg', 'full', '喜芳工房の職人の手もと' ); ?>
 								<figure class="kn-hc__por">
 									<?php echo kaon_img( 8059, 'full', '念珠師 喜芳' ); ?>
 									<figcaption>念珠師 喜芳</figcaption>
