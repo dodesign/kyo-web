@@ -212,7 +212,7 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-buddy.is-left .mm-buddy__flip{transform:scaleX(-1)}
 .mm-buddy__in{display:block;line-height:0;transform-origin:50% 100%;transition:transform .16s}
 .mm-buddy svg{display:block;width:auto;fill:currentColor;overflow:visible}
-.mm-buddy .is-sit svg{height:44px}.mm-buddy .is-walk svg{height:36px}.mm-buddy .is-sleep svg{height:23px}.mm-buddy .is-back svg{height:28px}.mm-buddy .is-hiss svg{height:35px}
+.mm-buddy .is-reach svg,.mm-buddy .is-sit svg{height:44px}.mm-buddy .is-walk svg{height:36px}.mm-buddy .is-sleep svg{height:23px}.mm-buddy .is-back svg{height:28px}.mm-buddy .is-hiss svg{height:35px}
 .mm-buddy path,.mm-buddy g,.mm-buddy ellipse,.mm-buddy circle{transform-box:fill-box}
 
 /* 座る：しっぽをパタパタ、耳、前足（肩とひじで曲がる） */
@@ -227,11 +227,13 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-buddy .is-poke .c-fore{animation:mmFlick 1.9s ease-in-out 1}
 .mm-buddy .is-poke .c-head{animation:mmTilt 1.9s ease-in-out 1}
 .mm-buddy .is-stare .c-tail{animation:mmPata 3.6s ease-in-out infinite}
-.mm-buddy .is-stare .c-head{animation:mmTilt 2.6s ease-in-out 1}
+.mm-buddy .is-stare .c-head{animation:mmWatch 1.5s ease-in-out both}
+.mm-buddy .is-curious .c-head{animation:mmTilt 2.1s ease-in-out 1}
+@keyframes mmWatch{0%{transform:none}28%{transform:translateY(-1px) rotate(-17deg)}55%,100%{transform:translateY(-1px) rotate(-12deg)}}
 .mm-buddy .is-startle .c-ear{animation:mmEar 1s ease-in-out 2}
 .mm-buddy .is-startle{animation:mmJolt .4s ease-out 1}
 /* 横姿の関節と足先は移動距離に合わせて cats.js で描き直す。 */
-.mm-buddy .is-walk g,.mm-buddy .is-walk .c-leg{transform-box:view-box}
+.mm-buddy .is-reach g,.mm-buddy .is-walk g,.mm-buddy .is-walk .c-leg{transform-box:view-box}
 .mm-buddy .is-rub{animation:mmRub 1.1s ease-in-out 2}
 /* 前足をなめて耳の横から頬へ。肩・手首・首を同じ周期で動かす。 */
 .mm-buddy .is-groom .c-arm{transform-box:view-box;transform-origin:45px 46px;animation:mmWashArm 3.3s ease-in-out 2}
@@ -280,7 +282,7 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-peek{position:fixed;bottom:0;left:50%;width:58px;margin-left:-29px;line-height:0;color:#40222A;pointer-events:none;z-index:70;transform:translateY(105%);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .mm-peek svg{width:100%;height:auto;display:block;fill:currentColor}
 .mm-peek.is-up{transform:translateY(8%)}
-@media (max-width:760px){.mm-mark{width:36px;height:36px;vertical-align:-7px;margin-right:8px}.mm-buddy .is-sit svg{height:36px}.mm-buddy .is-walk svg{height:30px}.mm-buddy .is-sleep svg{height:19px}.mm-buddy .is-back svg{height:23px}.mm-buddy .is-hiss svg{height:29px}.mm-peek{width:48px;margin-left:-24px}}
+@media (max-width:760px){.mm-mark{width:36px;height:36px;vertical-align:-7px;margin-right:8px}.mm-buddy .is-reach svg,.mm-buddy .is-sit svg{height:36px}.mm-buddy .is-walk svg{height:30px}.mm-buddy .is-sleep svg{height:19px}.mm-buddy .is-back svg{height:23px}.mm-buddy .is-hiss svg{height:29px}.mm-peek{width:48px;margin-left:-24px}}
 
 /* しっぽ・耳のバリエーション（cats.js が数秒ごとに入れ替える） */
 .mm-buddy .is-sit.v-pata .c-tail{animation:mmPata 2.2s ease-in-out infinite}

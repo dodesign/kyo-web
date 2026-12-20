@@ -2,7 +2,7 @@
  * 1) 商品ページ：スクロールしてもついてくる「カートに入れる／ほかのお店」の帯
  * 2) ロゴの猫が1匹だけ、ページの中をついてくる
  *    上ではヘッダーのロゴマーク（耳をパタパタ・手を振る）。スクロールすると横向きの猫になって、
- *    区切りの線・写真・帯の上へ飛び降りる。座る・歩く・伸び・毛づくろい・匂いをかぐ・ちょいちょい・振り向く・
+ *    区切りの線・写真・帯の上へ飛び降りる。座る・歩く・急に駆け出す・伸び・毛づくろい・匂いをかぐ・文字や写真にちょいちょい・振り向く・
  *    丸まって寝る→へそ天。しっぽや耳の動きは数秒ごとにランダムに入れ替わる。
  *    マウスやタップには、すりすり・猫パンチ・シャー・逃げる・へそ天。
  *    追いかける前に画面の下から覗くこともある。フッターのロゴが見えたら白いマークに戻る。
@@ -51,7 +51,12 @@
 	var HEAD = '<ellipse cx="48" cy="18" rx="10" ry="8.5"/><path class="c-ear2" d="M41 13 L40 1 L48 9 Z"/><path class="c-ear" d="M50 9 L57 1 L57 13 Z"/><path d="M56 17 L61 21 L56 23 Z"/>';
 	var SVG = {
 		sit: '<svg viewBox="0 0 70 84"><path class="c-tail" d="M18 79 C6 81 -4 76 -8 64" ' + K + '"4.2"/><path d="M16 81 C9 66 15 46 29 36 C33 30 38 26 42 24 L50 28 C50 40 47 52 47 81 Z"/><ellipse cx="24" cy="70" rx="12" ry="11"/><path d="M39 46 L41 80" ' + K + '"4.5"/><g class="c-arm"><path d="M45 46 L46 63" ' + K + '"4.5"/><g class="c-fore"><path d="M46 63 L47 78" ' + K + '"4.5"/><ellipse cx="48.5" cy="80" rx="4.2" ry="2.6"/></g></g><g class="c-head">' + HEAD + '</g></svg>',
-		/* 横姿は同じ骨格で歩行・伸び・跳躍を描く。奥の脚を先に描画。 */
+		reach: '<svg viewBox="0 0 70 84">'
+			+ '<path d="M19 76 Q-8 86 -12 61" ' + K + '"4.8"/>'
+			+ '<path d="M12 62 Q7 69 13 78 Q17 84 32 82 L41 82 Q42 76 33 75 L37 61Z"/>'
+			+ '<path class="c-far" opacity=".8" ' + K + '"6.5"/><path class="c-body"/>'
+			+ '<g class="c-head">' + HEAD + '</g><path class="c-near" ' + K + '"7"/></svg>',
+		/* 横姿は同じ骨格で歩行・走行・伸び・跳躍を描く。 */
 		walk: '<svg viewBox="0 0 142 72"><g class="c-spine">'
 			+ '<path class="c-tail" ' + K + '"5.4"/><g opacity=".82"><path class="c-leg"/><path class="c-leg"/></g>'
 			+ '<path class="c-body"/><path class="c-leg"/><path class="c-leg"/>'
@@ -97,7 +102,7 @@
 	document.body.appendChild(pk);
 	foot.classList.add('is-away');
 
-	var S = { mode: 'home', pose: '', cls: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, naps: [], pending: null, mouse: null };
+	var S = { mode: 'home', pose: '', cls: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, naps: [], pending: null, mouse: null, hovering: false };
 	var TOPS = '.mm-buybar.is-on,.mm-totop.is-on,.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
 	var BOTS = '.mm-head';
 
@@ -128,7 +133,7 @@
 	function hello(el) { el.classList.remove('is-hello'); void el.offsetWidth; el.classList.add('is-hello'); setTimeout(function () { el.classList.remove('is-hello'); }, 1900); }
 
 	/* 足元を y=72 に揃える。距離は SVG の座標、時刻は 0〜1。 */
-	var stride = 56, tau = 2 * Math.PI;
+	var stride = 56, runStride = 104, tau = 2 * Math.PI;
 	function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
 	function mix(a, b, t) { return a + (b - a) * t; }
 	function motion(ms, draw, done) {
@@ -145,13 +150,14 @@
 	}
 
 	/* 接地中は移動した距離だけ足を引き、離地中だけ手首・かかとを畳んで前へ。 */
-	function step(phase, front) {
-		var stance = .59, p = phase % 1;
+	function step(phase, front, running) {
+		var length = running ? runStride : stride;
+		var stance = running ? .31 : .59, p = phase % 1;
 		var swing = clamp((p - stance) / (1 - stance), 0, 1);
 		var lift = Math.sin(Math.PI * swing);
 		return {
-			x: (front ? 92 : 49) + stride * (stance / 2 - p + ease(swing)),
-			y: 69 - (front ? 9 : 7) * lift,
+			x: (front ? 92 : 49) + length * (stance / 2 - p + ease(swing)),
+			y: 69 - (running ? 13 : front ? 9 : 7) * lift,
 			fold: lift
 		};
 	}
@@ -183,17 +189,27 @@
 		var tail = spine.querySelector('.c-tail'), body = spine.querySelector('.c-body');
 		var head = spine.querySelector('.c-head');
 		return function (o) {
-			var phase = o.phase || 0, beat = phase * tau, walking = o.phase !== undefined;
+			var running = o.run !== undefined, walking = o.phase !== undefined;
+			var phase = running ? o.run : o.phase || 0, beat = phase * tau;
 			var bow = o.bow || 0, low = o.low || 0, kick = o.kick || 0, reach = o.reach || 0;
 			var angle = o.angle || 0, sniff = o.sniff || 0;
 			var hip = 48 - bow * 4 - kick * 3 + low * 4;
 			var chest = 92 + bow * 4 + kick * 3 - low * 4;
 			var a = 34 + low * 17 - bow * 5 + (walking ? 1.4 * Math.cos(2 * beat + 2.4) : 0);
 			var b = 35 + low * 15 + bow * 22 + sniff * 10 + (walking ? 1.6 * Math.cos(2 * beat) : 0);
+			if (running) {
+				/* 後足で蹴って背を伸ばし、前足で受けてから腰を引き寄せる。 */
+				var bound = Math.cos(beat - 2.5);
+				hip -= 5 * bound;
+				chest += 5 * bound;
+				a += 3 * Math.sin(beat);
+				b -= 3 * Math.sin(beat);
+			}
 			var nx = chest + 18 - low * 3, ny = b - 14 + bow * 16 + sniff * 20 + low * 7;
 			var arch = (a + b) / 2 - 13 + bow * 7;
+			if (running) { arch += 7 * bound - 4; ny += 6; }
 			var sway = Math.sin(beat - .7) * 4 + (o.sway || 0);
-			var tip = 7 + 23 * kick + sway + (walking ? 4 * Math.cos(beat) : 0);
+			var tip = (running ? 25 : 7) + 23 * kick + sway + (walking ? 4 * Math.cos(beat) : 0);
 			spine.setAttribute('transform', 'rotate(' + angle + ' 70 35)');
 			tail.setAttribute('d', ['M', hip - 9, a - 4,
 				'C', hip - 33, a - 5, 24 + sway, tip - 4, 11 + sway, tip,
@@ -211,6 +227,9 @@
 				var front = i % 2 === 1, far = i < 2, offset = far ? -4 : 3;
 				var paw = walking ? step(phase + (far ? .5 : 0) + (front ? 0 : .2), front) :
 					{ x: (front ? 93 + bow * 43 : 48) + offset, y: 69, fold: 0 };
+				if (running) {
+					paw = step(phase + (front ? .5 : 0) + (far ? .075 : 0), front, true);
+				}
 				if (front) {
 					paw.x += 13 * kick + 24 * reach;
 					paw.y -= 16 * kick + 12 * reach + (far ? 3 * reach : 0);
@@ -230,8 +249,10 @@
 	function ledgeOf(el, bottom) {
 		var r = el.getBoundingClientRect();
 		if (r.width < 50 || r.height === 0) { return null; }
-		var pad = Math.min(34, r.width * 0.35);
-		return { el: el, bottom: bottom, fixed: /mm-buybar|mm-totop/.test(el.className), y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: r.left + window.pageXOffset + pad, x1: r.right + window.pageXOffset - pad };
+		var left = Math.max(0, r.left), right = Math.min(vw(), r.right);
+		if (right - left < 50) { return null; }
+		var pad = Math.min(34, (right - left) * 0.35);
+		return { el: el, bottom: bottom, fixed: /mm-buybar|mm-totop/.test(el.className), y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: left + window.pageXOffset + pad, x1: right + window.pageXOffset - pad };
 	}
 	function ledges() {
 		var out = [], i, l, a = document.querySelectorAll(TOPS), c = document.querySelectorAll(BOTS);
@@ -357,7 +378,7 @@
 	/* その場での過ごし方 */
 	function idle() {
 		stopIdle();
-		S.timer = setTimeout(act, rnd(3000, 7000));
+		S.timer = setTimeout(act, rnd(1600, 3800));
 	}
 	function during(p, cls, ms) {
 		S.busy = true;
@@ -368,43 +389,207 @@
 			motion(ms, function (t) {
 				draw({ sniff: cls === 'is-sniff' ? Math.sin(Math.PI * t) * (.92 + .08 * Math.cos(10 * Math.PI * t)) : 0, sway: 4 * Math.sin(tau * t) });
 			}, finishAction);
-		} else { setTimeout(finishAction, ms); }
+		} else { S.timer = setTimeout(finishAction, ms); }
 	}
 	function nap() {
 		stopIdle();
 		pose('sleep');
-		S.naps.push(setTimeout(function () { pose('back'); }, rnd(8500, 12500)));
-		S.naps.push(setTimeout(function () { if (!S.busy) { stretch(); } }, rnd(17000, 24000)));
+		S.naps.push(setTimeout(function () { pose('back'); }, rnd(4600, 7100)));
+		S.naps.push(setTimeout(function () { if (!S.busy) { stretch(); } }, rnd(9500, 13500)));
 	}
 	function belly(ms) {
 		stopIdle();
 		pose('back', 'is-wiggle');
 		S.naps.push(setTimeout(function () { if (!S.busy) { pose('sit'); idle(); } }, ms));
 	}
+	/* 棚の上で届く文字の端・順位札・写真の角。ページ側の要素は動かさない。 */
+	function curiosity(l) {
+		var rect = l.el.getBoundingClientRect(), best = null;
+		var scale = (window.matchMedia && window.matchMedia('(max-width:760px)').matches ? 36 : 44) / 84;
+		function consider(x, y, d) {
+			var height = l.y - (y + sy());
+			if (height < -2 || height > 114 * scale) { return; }
+			var reach = height < 10 ? 24 : 41;
+			var stand = x - d * reach * scale;
+			var distance = Math.abs(stand + window.pageXOffset - S.x);
+			if (stand < Math.max(rect.left + 10, 29) || stand > Math.min(rect.right - 10, vw() - 29)) { return; }
+			if (distance > 118 || (best && distance >= best.distance)) { return; }
+			best = { x: stand + window.pageXOffset, distance: distance, dir: d, reach: reach, height: height / scale };
+		}
+		if (l.bottom) {
+			/* ブロックの幅ではなく、改行を含むテキストの描画範囲を使う。 */
+			var range = document.createRange();
+			l.el.querySelectorAll('h2,.mm-head__lead,.mm-more,.mm-en').forEach(function (el) {
+				range.selectNodeContents(el);
+				var lines = range.getClientRects();
+				for (var i = 0; i < lines.length; i++) {
+					var r = lines[i];
+					if (r.width < 3) { continue; }
+					consider(r.left, r.bottom - 3, 1);
+					consider(r.right, r.bottom - 3, -1);
+				}
+			});
+		} else if (l.el.matches('.mm-card__img,.mm-gallery__main,.mm-hero__img')) {
+			var rank = l.el.querySelector('.mm-card__rank');
+			consider(rank ? rank.getBoundingClientRect().right : rect.left + 2, rect.top, -1);
+			consider(rect.right - 2, rect.top, 1);
+		}
+		return best;
+	}
+
+	/* 後ろ脚で立ち、片方の前足だけもう少し高く伸ばす。 */
+	function reachUp(target) {
+		S.busy = true;
+		face(target.dir);
+		pose('reach');
+		var trunk = inn.querySelector('.c-body'), head = inn.querySelector('.c-head');
+		var near = inn.querySelector('.c-near'), far = inn.querySelector('.c-far');
+		motion(2450, function (t) {
+			var lift = ease((t - .08) / .29) * (1 - ease((t - .74) / .26));
+			var extra = ease((t - .47) / .12) * (1 - ease((t - .65) / .1));
+			var y = 35 - lift * 22 - extra * 4;
+			trunk.setAttribute('d', ['M13 70 C3 46 25', y + 4, 32, y - 10,
+				'L46', y - 9, 'C54', y + 21, 33, 45, 36, 71, 'Z'].join(' '));
+			head.setAttribute('transform', 'translate(-8 ' + (y - 34) + ') rotate(' + (-14 - 20 * lift) + ' 48 18)');
+			var px = mix(42, 35 + target.reach, lift);
+			var py = mix(78, 84 - target.height + 9, lift) - extra * 9;
+			far.setAttribute('d', ['M34', y + 4, 'Q', px - 8, y + 19, px - 6, py + lift * 12].join(' '));
+			near.setAttribute('d', ['M39', y + 4, 'Q', px, y + 16 - lift * 8, px, py].join(' '));
+		}, finishAction);
+	}
+
+	/* 同じ棚の見えている写真へ。余裕がある時だけ一つ飛ばす。 */
+	function crossShelf(l) {
+		if (!l || !l.el.matches('.mm-card__img')) { return false; }
+		var shelf = l.el.closest('.mm-shelf');
+		if (!shelf) { return false; }
+		var side = [[], []];
+		shelf.querySelectorAll('.mm-card__img').forEach(function (el) {
+			if (el === l.el) { return; }
+			var other = ledgeOf(el, false);
+			if (!other || Math.abs(other.y - l.y) > 4) { return; }
+			other.x0 = Math.max(other.x0, 35);
+			other.x1 = Math.min(other.x1, vw() - 35);
+			if (other.x0 > other.x1) { return; }
+			var d = other.x0 > S.x ? 1 : 0;
+			var x = d ? other.x0 : other.x1;
+			if (Math.abs(x - S.x) <= 420) { side[d].push({ x: x, y: other.y, ledge: other }); }
+		});
+		var options = side[dir() > 0 ? 1 : 0];
+		if (!options.length) { options = side[dir() > 0 ? 0 : 1]; }
+		if (!options.length) { return false; }
+		options.sort(function (p, q) { return Math.abs(p.x - S.x) - Math.abs(q.x - S.x); });
+		var dest = options.length >= 2 && Math.random() < .65 ? options[1] : options[0];
+		hop(dest, function () {
+			S.ledge = dest.ledge;
+			face(-dir());
+			during('sit', 'is-stare', 1300);
+		});
+		return true;
+	}
+
+	function pawAt(target) {
+		if (target.height > 57) { reachUp(target); return; }
+		face(target.dir);
+		S.busy = true;
+		pose('sit', 'is-curious');
+		var arm = inn.querySelector('.c-arm'), original = arm.innerHTML;
+		arm.innerHTML = '<path ' + K + '"5.3"/><ellipse rx="4.3" ry="3.3"/>';
+		var path = arm.querySelector('path'), paw = arm.querySelector('ellipse');
+		motion(2100, function (t) {
+			var lift = ease(t / .24) * (1 - ease((t - .78) / .22));
+			var tap = Math.max(0, 1 - Math.abs(t - .36) / .12, 1 - Math.abs(t - .66) / .12);
+			var x = mix(48, 35 + target.reach - 7 * (1 - tap), lift);
+			var y = mix(80, 84 - target.height - 12 * (1 - ease(tap)), lift);
+			path.setAttribute('d', ['M45 46 Q', 46 + 8 * lift, 64 - 6 * lift, x, y].join(' '));
+			paw.setAttribute('cx', x);
+			paw.setAttribute('cy', y);
+		}, function () {
+			arm.innerHTML = original;
+			finishAction();
+		});
+	}
+
+	function investigate(l) {
+		var target = curiosity(l);
+		if (!target) { return false; }
+		if (target.distance < 1) { pawAt(target); return true; }
+		walkTo(target.x, function () {
+			var current = ledgeOf(l.el, l.bottom);
+			var now = current && inView() && curiosity(current);
+			if (now && now.distance < 2 && Math.abs(current.y - S.y) < 2) { pawAt(now); }
+			else { finishAction(); }
+		});
+		return true;
+	}
+
+	/* お尻を沈めてから数歩で駆け抜け、前脚で止まって見上げる。 */
+	function dashTo(x) {
+		stopIdle();
+		S.busy = true;
+		var from = S.x, distance = Math.abs(x - from);
+		face(x >= from ? 1 : -1);
+		pose('walk', 'is-run');
+		var draw = sideView(), cycle = runStride * inn.querySelector('svg').getBoundingClientRect().height / 72;
+		motion(180, function (t) {
+			draw({ low: .64 * ease(t), sway: 5 * t });
+		}, function () {
+			motion(100 + distance / cycle * 265, function (t) {
+				/* 出だしと止まる直前だけ減速し、足運びは実際の移動量から求める。 */
+				var travel = (t < .12 ? t * t / .24 : t > .8 ? .84 - (1 - t) * (1 - t) / .4 : t - .06) / .84;
+				draw({ run: travel * distance / cycle, low: .64 * (1 - ease(t / .16)) + .45 * ease((t - .85) / .15) });
+				place(mix(from, x, travel), S.y);
+			}, function () {
+				motion(160, function (t) { draw({ low: .45 * (1 - ease(t)) }); }, function () {
+					during('sit', 'is-stare', 1700);
+				});
+			});
+		});
+	}
+
+	function dash(l, away) {
+		if (!l || l.fixed) { return false; }
+		var left = Math.max(l.x0, 35), right = Math.min(l.x1, vw() - 35);
+		if (S.x < left || S.x > right) { return false; }
+		var d = away || (S.x - left > right - S.x ? -1 : 1);
+		var room = d > 0 ? right - S.x : S.x - left;
+		if (room < 90) { return false; }
+		dashTo(S.x + d * Math.min(room, rnd(130, 280)));
+		return true;
+	}
+
 	function act() {
 		if (S.busy || S.mode !== 'out') { return; }
 		resync();
 		var r = Math.random();
-		if (r < 0.26 && S.ledge) {
-			var l = ledgeOf(S.ledge.el, S.ledge.bottom);
-			if (l && l.x1 - l.x0 > 70) {
-				var x = rnd(l.x0, l.x1);
-				if (Math.abs(x - S.x) < 40) { x = (S.x - l.x0 > l.x1 - S.x) ? l.x0 : l.x1; }
-				walkTo(clamp(x, S.x - 240, S.x + 240));
-				return;
-			}
+		var l = S.ledge && ledgeOf(S.ledge.el, S.ledge.bottom);
+		if (!inView()) { check(); idle(); return; }
+		if (S.ledge && (!l || S.x < l.x0 - 26 || S.x > l.x1 + 26)) { follow(); return; }
+		if (r < .15 && crossShelf(l)) { return; }
+		if (r >= .15 && r < .25 && dash(l)) { return; }
+		if (r >= .25 && r < .42 && l && investigate(l)) { return; }
+		if (r < .56 && l && l.x1 - l.x0 > 38 && !l.fixed) {
+			var x = rnd(l.x0, l.x1);
+			if (Math.abs(x - S.x) < 30) { x = (S.x - l.x0 > l.x1 - S.x) ? l.x0 : l.x1; }
+			var limit = rnd(48, 120);
+			walkTo(clamp(x, S.x - limit, S.x + limit));
+			return;
 		}
-		if (r < 0.36) { stretch(); return; }
-		if (r < 0.50) { during('sit', 'is-groom', 6600); return; }
-		if (r < 0.58) { during('walk', 'is-sniff', 2600); return; }
-		if (r < 0.64) { during('sit', 'is-poke', 1900); return; }
-		if (r < 0.70) { face(-dir()); during('sit', 'is-stare', 2800); return; }
-		if (r < 0.73) { during('hiss', '', 1000); return; }
-		if (r < 0.88) { nap(); return; }
-		if (r < 0.95 || (S.ledge && S.ledge.fixed)) { S.busy = true; follow(); return; }
-		idle();
+		if (r < .56) {
+			if (Math.random() < .45) { follow(); return; }
+			r = rnd(.56, 1);
+		}
+		if (r < .62) { stretch(); return; }
+		if (r < .69) { during('sit', 'is-groom', 6600); return; }
+		if (r < .75) { during('walk', 'is-sniff', 2600); return; }
+		if (r < .78) { during('sit', 'is-poke', 1900); return; }
+		if (r < .83) { face(-dir()); during('sit', 'is-stare', rnd(2700, 4200)); return; }
+		if (r < .85) { during('hiss', '', 1000); return; }
+		if (r < .92) { nap(); return; }
+		follow();
 	}
 	function finishAction() {
+		S.hovering = false;
 		S.busy = false;
 		pose('sit');
 		resync();
@@ -421,7 +606,7 @@
 			draw({ bow: bow, sway: 4 * Math.sin(t * tau) });
 		}, finishAction);
 	}
-	function walkTo(x) {
+	function walkTo(x, done) {
 		S.busy = true;
 		face(x >= S.x ? 1 : -1);
 		pose('walk');
@@ -431,7 +616,7 @@
 			var moved = distance * t;
 			draw({ phase: moved / cycle });
 			place(mix(from, x, t), S.y);
-		}, finishAction);
+		}, done || finishAction);
 	}
 	function resync() {
 		if (S.busy || S.mode !== 'out' || !S.ledge) { return; }
@@ -526,7 +711,10 @@
 		if (r < 0.26) { during('walk', 'is-rub', 2200); }
 		else if (r < 0.48) { during('sit', 'is-punch', 950); }
 		else if (r < 0.62) { during('hiss', '', 1100); }
-		else if (r < 0.82) { S.busy = true; stopIdle(); follow(); }
+		else if (r < 0.82) {
+			var l = S.ledge && ledgeOf(S.ledge.el, S.ledge.bottom);
+			if (!dash(l, dx > 0 ? -1 : 1)) { S.busy = true; stopIdle(); follow(); }
+		}
 		else { belly(6000); }
 	}
 	function near(e, d) { var dx = e.pageX - S.x, dy = e.pageY - (S.y - 20); return dx * dx + dy * dy < d * d ? (dx || 1) : 0; }
@@ -534,12 +722,17 @@
 		S.mouse = { x: e.pageX, y: e.pageY, t: Date.now() };
 		if (S.mode !== 'out' || S.busy || Date.now() < S.cool) { return; }
 		var dx = near(e, 70);
-		if (dx) { S.cool = Date.now() + 2600; hover(dx); }
+		if (dx) { S.cool = Date.now() + 2600; hover(dx); S.hovering = S.busy; }
 	}, { passive: true });
 	document.addEventListener('pointerdown', function (e) {
-		if (S.mode !== 'out' || S.busy) { return; }
+		/* 近づいた直後のクリックは短いマウス反応より優先する。 */
+		if (S.mode !== 'out' || (S.busy && !S.hovering)) { return; }
 		var dx = near(e, 62);
-		if (dx) { S.cool = Date.now() + 2600; tap(dx); }
+		if (dx) {
+			S.cool = Date.now() + 2600;
+			if (S.hovering) { stopIdle(); S.hovering = false; S.busy = false; }
+			tap(dx);
+		}
 	}, { passive: true });
 	top.addEventListener('mouseenter', function () { if (S.mode === 'home') { hello(top); } });
 
