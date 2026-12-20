@@ -258,12 +258,12 @@
     var pref = f('pref'), a1 = f('address1'), a2 = f('address2'), a3 = f('address3'), fax = f('fax'), n3 = f('name3'), n4 = f('name4');
     if (fax) hide(fax);
     if (n3 && !n3.value && n4 && !n4.value) hide(n3);
-    if (a3 && !a3.value && a2) { hide(a3); label(a2, MUST + '番地・建物名'); a2.placeholder = '例：1-2-3 モインハイツ 101号室'; }
+    if (a3 && !a3.value && a2) { hide(a3); label(a2, MUST + '番地・建物名'); a2.placeholder = '例：千代田1-2-3 モインハイツ 101号室'; }
     if (pref && a1 && row(pref) !== row(a1)) {
       var old = row(a1); pref.parentNode.appendChild(a1); old.style.display = 'none';
       label(pref, MUST + '都道府県・市区町村'); a1.placeholder = '市区町村（郵便番号から自動で入ります）'; row(pref).className += ' mm-addr-row';
     }
-    zip.placeholder = '例：606-8231'; zip.setAttribute('inputmode', 'numeric'); zip.setAttribute('autocomplete', 'postal-code');
+    zip.placeholder = '例：100-0001'; zip.setAttribute('inputmode', 'numeric'); zip.setAttribute('autocomplete', 'postal-code');
     var last = '';
     function fill() {
       var v = zip.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, '');
@@ -279,6 +279,7 @@
       s.src = 'https://yubinbango.github.io/yubinbango-data/data/' + v.slice(0, 3) + '.js'; s.onerror = function () { window[cb] = prev; };
       document.head.appendChild(s);
     }
+    (function () { var w = document.createTreeWalker(form, NodeFilter.SHOW_TEXT, null, false), n, kill = []; while ((n = w.nextNode())) if (/^\s*(100-1000|3-24-555|1000-10-1000|横浜市上北町|通販ビル4F|新規会員登録する場合にご記入ください。)\s*$/.test(n.nodeValue)) kill.push(n); for (var i = 0; i < kill.length; i++) kill[i].nodeValue = ''; })();
     zip.addEventListener('input', fill); zip.addEventListener('change', fill);
 
     var m1 = f('mailaddress1'), m2 = f('mailaddress2'), p1 = f('password1'), p2 = f('password2');
@@ -294,8 +295,7 @@
         note.innerHTML = '会員登録をすると <b>1%のポイント</b> がたまり、次回から住所の入力が要りません。<br>登録しない方は、空欄のまま「ゲストで購入する」へお進みください。';
         var kids = td.querySelectorAll('span,p'); for (var k = 0; k < kids.length; k++) if (/新規会員登録する場合/.test(kids[k].textContent)) kids[k].style.display = 'none';
         td.appendChild(note);
-        var sync = function () { var on = p1.value.length > 0; reg.className = reg.className.replace(/ ?mm-dim/g, '') + (on ? '' : ' mm-dim'); guest.className = guest.className.replace(/ ?mm-dim/g, '') + (on ? ' mm-dim' : ''); };
-        p1.addEventListener('input', sync); sync();
+        guest.className += ' mm-dim'; /* 会員登録のほうを濃く見せる form-v2 */
         reg.addEventListener('click', function (e) { if (!p1.value) { e.preventDefault(); p1.focus(); note.className = 'mm-regnote is-warn'; note.innerHTML = '会員登録には、パスワード（6文字以上）をご入力ください。'; } });
       }
     }
