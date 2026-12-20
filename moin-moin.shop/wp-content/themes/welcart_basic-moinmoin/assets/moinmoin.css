@@ -655,12 +655,14 @@ html,body{overflow-x:clip}
 .mm-story__flow{margin:34px 0 0;text-align:left}
 /* はじめての方へ。写真と感想の全体から原文を開く。 */
 .mm-voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px;margin:32px 0 48px;text-align:left}
-.mm-voices .mm-voice{--bubble:var(--mm-cream);position:relative;isolation:isolate;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:1fr auto;gap:9px 15px;align-items:center;padding:19px 20px 17px 16px;border-radius:23px;color:var(--mm-ink);background:var(--bubble);text-decoration:none}
+.mm-voices .mm-voice{--bubble:var(--mm-cream);position:relative;isolation:isolate;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:1fr auto auto;gap:9px 15px;align-items:center;padding:19px 20px 17px 16px;border-radius:23px;color:var(--mm-ink);background:var(--bubble);text-decoration:none}
 .mm-voice::after{content:"";position:absolute;left:38px;bottom:-12px;border:13px solid transparent;border-top-color:var(--bubble);border-bottom:0;border-left-width:3px}
 .mm-voices .mm-voice:nth-child(4n+2),.mm-voices .mm-voice:nth-child(4n+3){--bubble:var(--mm-tint)}
 .mm-voice:nth-child(even)::after{left:auto;right:38px;transform:scaleX(-1)}
 .mm-voice__text{font:500 15px/1.85 var(--mm-maru);letter-spacing:.025em;text-wrap:pretty;word-break:auto-phrase}
 .mm-voice__meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;color:var(--mm-sub);font-size:11px;line-height:1.5}
+.mm-voice__reply{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;margin:3px 0 0;padding:11px 0 0;border-top:1px dashed #d9bdb7;font:500 13px/1.75 var(--mm-maru);color:#804b53;text-wrap:pretty;word-break:auto-phrase}
+.mm-voice__from{flex:none;font-size:11px;letter-spacing:.04em;padding:1px 8px;border-radius:12px;background:#fff9}
 .mm-voice__meta time{white-space:nowrap;margin-left:auto}
 .mm-voice__meta svg{flex:none;color:var(--mm-mauve)}
 .mm-voice .mm-voice__photo,.mm-voice__shop{display:block;grid-row:1/3;position:relative;width:100%;height:auto;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
@@ -685,6 +687,8 @@ html,body{overflow-x:clip}
 @media(max-width:380px){
 .mm-voice .mm-voice__photo,.mm-voice__shop{grid-row:1}
 .mm-voice__meta{grid-column:1/-1;padding-left:4px}
+.mm-voice__reply{display:block}
+.mm-voice__from{display:inline-block;margin-right:7px}
 }
 .mm-first-icon{display:block;flex:none;color:var(--mm-mauve)}
 .mm-first-icon__fill{fill:#f2c9ba}

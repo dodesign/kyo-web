@@ -254,7 +254,7 @@ function moinmoin_voices() {
 	}
 	?>
 	<div class="mm-voices">
-		<?php foreach ( $list as list( $text, $source, $date, $url, $sku, $kind ) ) : ?>
+		<?php foreach ( $list as list( $text, $source, $date, $url, $sku, $kind, $reply ) ) : ?>
 			<?php
 			$id    = $photos[ strtolower( $sku ) ] ?? 0;
 			$image = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
@@ -277,6 +277,10 @@ function moinmoin_voices() {
 					<span><?php echo esc_html( $source ); ?>・<?php echo esc_html( $kind ); ?></span>
 					<time datetime="<?php echo esc_attr( $date ); ?>"><?php echo esc_html( str_replace( '-', '.', $date ) ); ?></time>
 					<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H3v13h13v-5M10 10l7-7m-6 0h6v6"/></svg>
+				</span>
+				<span class="mm-voice__reply">
+					<span class="mm-voice__from">お店より</span>
+					<span><?php echo esc_html( $reply ); ?></span>
 				</span>
 			</a>
 		<?php endforeach; ?>
