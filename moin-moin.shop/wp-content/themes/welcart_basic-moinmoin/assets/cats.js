@@ -122,6 +122,91 @@
 	put(q('.mm-footer'), 'walk', { left: '0' });
 	put(q('.mm-footer'), 'back', { right: '10%' });
 
+	/* ロゴマークが猫になって、スクロールに合わせてピョンピョン降りてくる。フッターに着いたら白いマークに戻る */
+	(function () {
+		var top = q('.mm-logo .mm-mark'), foot = q('.mm-footer__logo .mm-mark');
+		if (!top || !foot || still || !document.body.animate) { return; }
+		var b = document.createElement('span');
+		b.className = 'mm-buddy';
+		b.setAttribute('aria-hidden', 'true');
+		b.innerHTML = SVG.sit;
+		document.body.appendChild(b);
+		foot.classList.add('is-away');
+		var state = 'home', pos = null, step = -1, busy = false, queued = false;
+
+		function at(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.offsetWidth / 2, y: r.bottom - b.offsetHeight }; }
+		function gutter(n) {
+			var vw = window.innerWidth, vh = window.innerHeight;
+			var max = Math.max(1, document.documentElement.scrollHeight - vh);
+			var x = Math.min(vw - b.offsetWidth - 10, vw / 2 + 600) + (n % 2 ? -16 : 0);
+			return { x: x, y: vh * (0.2 + 0.56 * Math.min(1, window.pageYOffset / max)) };
+		}
+		function tr(p, r) { return 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + (r || 0) + 'deg)'; }
+		function hop(to, after, big) {
+			busy = true;
+			var from = pos || to;
+			var lift = (big ? 70 : 26) + Math.abs(to.y - from.y) * 0.15;
+			var mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift };
+			if (Math.abs(to.x - from.x) > 3) { b.classList.toggle('is-flip', to.x > from.x); }
+			var a = b.animate(
+				[
+					{ transform: tr(from, 0), easing: 'cubic-bezier(.2,.7,.4,1)' },
+					{ transform: tr(mid, to.x > from.x ? 10 : -10), offset: 0.5, easing: 'cubic-bezier(.5,0,.8,.5)' },
+					{ transform: tr(to, 0) }
+				],
+				{ duration: big ? 620 : 360 }
+			);
+			b.style.transform = tr(to, 0);
+			pos = to;
+			a.onfinish = function () { busy = false; if (after) { after(); } if (queued) { queued = false; tick(); } };
+		}
+		function want() {
+			if (window.pageYOffset < 90) { return 'home'; }
+			var r = foot.getBoundingClientRect();
+			return (r.top < window.innerHeight - 50) ? 'foot' : 'out';
+		}
+		function tick() {
+			if (busy) { queued = true; return; }
+			var w = want();
+			if (w === 'out') {
+				var n = Math.floor(window.pageYOffset / 320);
+				if (state !== 'out') {
+					var src = state === 'home' ? top : foot;
+					pos = at(src);
+					src.classList.add('is-away');
+					b.classList.toggle('is-white', state === 'foot');
+					b.style.transform = tr(pos, 0);
+					b.style.opacity = 1;
+					state = 'out'; step = n;
+					hop(gutter(n), function () { b.classList.remove('is-white'); }, true);
+				} else if (n !== step) {
+					step = n;
+					hop(gutter(n));
+				}
+			} else if (state === 'out') {
+				var dst = w === 'home' ? top : foot;
+				state = w;
+				if (w === 'foot') { b.classList.add('is-white'); }
+				hop(at(dst), function () {
+					if (want() !== state) { state = 'out'; step = -1; b.classList.remove('is-white'); tick(); return; }
+					b.style.opacity = 0;
+					b.classList.remove('is-white');
+					dst.classList.remove('is-away');
+				}, true);
+			} else if (w !== state) {
+				/* 上から下へ一気に飛んだとき */
+				(state === 'home' ? top : foot).classList.add('is-away');
+				(w === 'home' ? top : foot).classList.remove('is-away');
+				state = w;
+			}
+		}
+		var raf = null;
+		function onScroll() { if (raf) { return; } raf = requestAnimationFrame(function () { raf = null; tick(); }); }
+		window.addEventListener('scroll', onScroll, { passive: true });
+		window.addEventListener('resize', function () { if (state === 'out' && !busy) { pos = gutter(step); b.style.transform = tr(pos, 0); } });
+		tick();
+	})();
+
 	/* スクロール中にときどき顔を出す */
 	if (!still) {
 		var pk = document.createElement('span');

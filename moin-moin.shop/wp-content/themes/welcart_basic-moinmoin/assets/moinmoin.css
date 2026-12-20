@@ -215,3 +215,15 @@ body:not(.home):not(.category):not(.single) #main.wrapper{max-width:1160px;margi
 .mm-cat--jump.is-landed{opacity:1}
 .mm-bump{animation:mmBump .45s ease-out}
 @keyframes mmBump{0%{transform:translateY(0)}30%{transform:translateY(3px)}100%{transform:translateY(0)}}
+
+/* ロゴマークと、降りてくる猫 */
+.mm-mark{display:inline-block;height:46px;width:auto;vertical-align:-9px;margin-right:12px;transition:opacity .25s,transform .35s cubic-bezier(.3,1.6,.5,1)}
+.mm-footer__logo .mm-mark{height:34px;vertical-align:-7px;margin-right:10px}
+.mm-mark.is-away{opacity:0;transform:scale(.6)}
+.mm-buddy{position:fixed;left:0;top:0;height:32px;line-height:0;color:#40222A;pointer-events:none;z-index:60;opacity:0;will-change:transform}
+.mm-buddy svg{height:100%;width:auto;display:block;fill:currentColor;overflow:visible}
+.mm-buddy.is-flip svg{transform:scaleX(-1)}
+.mm-buddy path{transform-box:fill-box}
+.mm-buddy .c-tail{transform-origin:0% 100%;animation:mmTail 3.4s ease-in-out infinite}
+.mm-buddy.is-white{color:#FBF1EF}
+@media (max-width:760px){.mm-mark{height:36px;vertical-align:-7px;margin-right:8px}.mm-buddy{height:24px}}

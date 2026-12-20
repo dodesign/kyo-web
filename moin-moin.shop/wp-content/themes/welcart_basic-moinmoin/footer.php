@@ -36,7 +36,7 @@
 		?>
 		</nav>
 	<?php endif; ?>
-	<p class="mm-footer__logo">moin moin</p>
+	<p class="mm-footer__logo"><img class="mm-mark" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt="" width="34" height="34">moin moin</p>
 	<p class="copyright"><?php usces_copyright(); ?></p>
 </footer>
 
