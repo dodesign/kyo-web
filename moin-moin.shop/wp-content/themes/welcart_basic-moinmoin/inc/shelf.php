@@ -1,7 +1,7 @@
 <?php
 /**
  * 商品の棚（カテゴリを指定すると商品カードが並ぶ部品）。
- * トップページとリンクページの両方で、この1つを使う。
+ * トップ・リンクページ・カテゴリ一覧・商品ページの「同じカテゴリ」は、すべてこの部品を使う。
  *
  * PHP:        moinmoin_shelf( 'paper', array( 'count' => 4, 'layout' => 'grid' ) );
  * 固定ページ: [moinmoin_shelf cat="paper" count="5" layout="scroll" price="0"]
@@ -11,26 +11,61 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/**
+ * 商品カード1枚。ループの中（the_post() のあと）で呼ぶ。
+ */
+function moinmoin_card( $args = array() ) {
+	$args = wp_parse_args(
+		$args,
+		array(
+			'price' => true,
+			'rank'  => 0,
+		)
+	);
+	usces_the_item();
+	$soldout = ! usces_have_zaiko_anyone();
+	echo '<a class="mm-card' . ( $soldout ? ' is-soldout' : '' ) . '" href="' . esc_url( get_permalink() ) . '">';
+	echo '<span class="mm-card__img">';
+	usces_the_itemImage( 0, 480, 480 );
+	if ( $args['rank'] ) {
+		echo '<span class="mm-card__rank">' . (int) $args['rank'] . '</span>';
+	}
+	if ( $soldout ) {
+		echo '<span class="mm-card__soldout">売り切れ</span>';
+	}
+	echo '</span>';
+	echo '<span class="mm-card__name">' . esc_html( usces_the_itemName( 'return' ) ) . '</span>';
+	if ( $args['price'] ) {
+		echo '<span class="mm-card__price">' . wp_kses_post( usces_the_firstPriceCr( 'return' ) ) . '<small>　税込</small></span>';
+	}
+	echo '</a>';
+}
+
 function moinmoin_shelf( $slug, $args = array() ) {
 	$args = wp_parse_args(
 		$args,
 		array(
-			'count'  => 4,
-			'layout' => 'grid',
-			'price'  => true,
-			'rank'   => false,
+			'count'   => 4,
+			'layout'  => 'grid',
+			'price'   => true,
+			'rank'    => false,
+			'exclude' => 0,
+			'orderby' => 'date',
 		)
 	);
 
-	$q = new WP_Query(
-		array(
-			'category_name'       => $slug,
-			'posts_per_page'      => (int) $args['count'],
-			'post_status'         => 'publish',
-			'ignore_sticky_posts' => true,
-			'no_found_rows'       => true,
-		)
+	$query = array(
+		'category_name'       => $slug,
+		'posts_per_page'      => (int) $args['count'],
+		'post_status'         => 'publish',
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+		'orderby'             => $args['orderby'],
 	);
+	if ( $args['exclude'] ) {
+		$query['post__not_in'] = array( (int) $args['exclude'] );
+	}
+	$q = new WP_Query( $query );
 
 	if ( ! $q->have_posts() ) {
 		wp_reset_postdata();
@@ -42,20 +77,13 @@ function moinmoin_shelf( $slug, $args = array() ) {
 	echo '<div class="mm-shelf mm-shelf--' . esc_attr( $args['layout'] ) . '">';
 	while ( $q->have_posts() ) {
 		$q->the_post();
-		usces_the_item();
 		$n++;
-		echo '<a class="mm-card" href="' . esc_url( get_permalink() ) . '">';
-		echo '<span class="mm-card__img">';
-		usces_the_itemImage( 0, 480, 480 );
-		if ( $args['rank'] ) {
-			echo '<span class="mm-card__rank">' . (int) $n . '</span>';
-		}
-		echo '</span>';
-		echo '<span class="mm-card__name">' . esc_html( usces_the_itemName( 'return' ) ) . '</span>';
-		if ( $args['price'] ) {
-			echo '<span class="mm-card__price">' . wp_kses_post( usces_the_firstPriceCr( 'return' ) ) . '<small>　税込</small></span>';
-		}
-		echo '</a>';
+		moinmoin_card(
+			array(
+				'price' => $args['price'],
+				'rank'  => $args['rank'] ? $n : 0,
+			)
+		);
 	}
 	echo '</div>';
 	wp_reset_postdata();
@@ -83,5 +111,17 @@ add_shortcode(
 			)
 		);
 		return ob_get_clean();
+	}
+);
+
+/**
+ * カテゴリ一覧は1ページ24点。
+ */
+add_action(
+	'pre_get_posts',
+	function ( $q ) {
+		if ( ! is_admin() && $q->is_main_query() && $q->is_category() ) {
+			$q->set( 'posts_per_page', 24 );
+		}
 	}
 );

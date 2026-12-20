@@ -67,7 +67,7 @@ $mm_is_cart = welcart_basic_is_cart_page();
 </header>
 
 <?php
-if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() ) {
+if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || ( is_single() && usces_is_item() ) ) {
 	$mm_class = 'one-column';
 } else {
 	$mm_class = 'two-column right-set';

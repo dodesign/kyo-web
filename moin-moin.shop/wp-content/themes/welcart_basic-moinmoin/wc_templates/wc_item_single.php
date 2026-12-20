@@ -1,0 +1,150 @@
+<?php
+/**
+ * 商品ページ（親 Welcart Basic の wc_templates/wc_item_single.php を置き換え）
+ */
+
+get_header();
+?>
+<div id="primary" class="mm-inner mm-item">
+<?php
+if ( have_posts() ) :
+	the_post();
+	usces_remove_filter();
+	usces_the_item();
+	usces_have_skus();
+
+	$mm_genre = null;
+	foreach ( get_the_category() as $mm_c ) {
+		$mm_all = moinmoin_shelves();
+		if ( isset( $mm_all[ $mm_c->slug ] ) ) {
+			$mm_genre = $mm_c;
+			break;
+		}
+	}
+	$mm_sub = usces_get_itemSubImageNums();
+	?>
+	<nav class="mm-crumb">
+		<a href="<?php echo esc_url( home_url( '/' ) ); ?>">ホーム</a><span>›</span>
+		<?php if ( $mm_genre ) : ?>
+			<a href="<?php echo esc_url( get_category_link( $mm_genre ) ); ?>"><?php echo esc_html( $mm_genre->name ); ?></a><span>›</span>
+		<?php endif; ?>
+		<?php echo esc_html( mb_strimwidth( usces_the_itemName( 'return' ), 0, 48, '…' ) ); ?>
+	</nav>
+
+	<article <?php post_class( 'mm-item__wrap' ); ?> id="post-<?php the_ID(); ?>">
+
+		<div class="mm-gallery">
+			<div class="mm-gallery__main">
+				<img id="mm-main-img" src="<?php usces_the_itemImageURL( 0 ); ?>" alt="<?php echo esc_attr( usces_the_itemName( 'return' ) ); ?>">
+			</div>
+			<?php if ( ! empty( $mm_sub ) ) : ?>
+			<div class="mm-gallery__thumbs">
+				<button type="button" class="is-on" data-src="<?php usces_the_itemImageURL( 0 ); ?>"><?php usces_the_itemImage( 0, 150, 150, $post ); ?></button>
+				<?php foreach ( $mm_sub as $mm_id ) : ?>
+					<button type="button" data-src="<?php usces_the_itemImageURL( $mm_id ); ?>"><?php usces_the_itemImage( $mm_id, 150, 150, $post ); ?></button>
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
+		</div>
+
+		<div class="mm-buy">
+			<h1 class="mm-buy__name"><?php usces_the_itemName(); ?></h1>
+			<p class="mm-buy__code">商品番号　<?php usces_the_itemCode(); ?></p>
+			<?php wel_campaign_message(); ?>
+
+			<form action="<?php echo esc_url( USCES_CART_URL ); ?>" method="post">
+			<?php do { ?>
+				<div class="skuform">
+				<?php if ( '' !== usces_the_itemSkuDisp( 'return' ) ) : ?>
+					<div class="skuname"><?php usces_the_itemSkuDisp(); ?></div>
+				<?php endif; ?>
+					<?php do_action( 'usces_theme_item_single_before_options' ); ?>
+				<?php if ( usces_is_options() ) : ?>
+					<dl class="item-option">
+					<?php while ( usces_have_options() ) : ?>
+						<dt><?php usces_the_itemOptName(); ?></dt>
+						<dd><?php usces_the_itemOption( usces_getItemOptName(), '' ); ?></dd>
+					<?php endwhile; ?>
+					</dl>
+				<?php endif; ?>
+
+					<p class="mm-buy__price">
+					<?php if ( usces_the_itemCprice( 'return' ) > 0 ) : ?>
+						<span class="mm-buy__cprice"><?php usces_the_itemCpriceCr(); ?></span>
+					<?php endif; ?>
+						<?php usces_the_itemPriceCr(); ?><small>税込</small>
+					</p>
+					<p class="mm-buy__ship">送料 全国一律550円　／　<?php echo esc_html( moinmoin_free_shipping_text() ); ?></p>
+
+				<?php if ( ! usces_have_zaiko() ) : ?>
+					<p class="mm-buy__soldout">ただいま売り切れです。</p>
+				<?php else : ?>
+					<div class="mm-buy__cart">
+						<label class="mm-buy__qty">数量 <?php usces_the_itemQuant(); ?></label>
+						<?php usces_the_itemSkuButton( 'カートに入れる', 0 ); ?>
+					</div>
+				<?php endif; ?>
+					<div class="error_message"><?php usces_singleitem_error_message( $post->ID, usces_the_itemSku( 'return' ) ); ?></div>
+				</div>
+			<?php } while ( usces_have_skus() ); ?>
+				<?php do_action( 'usces_action_single_item_inform' ); ?>
+			</form>
+
+			<?php do_action( 'usces_action_single_item_outform' ); ?>
+
+			<ul class="mm-buy__notes">
+				<li>ご注文の品は国内の倉庫からお届けします。</li>
+				<li>不良や不足があったときは、交換・お取り替えで対応します。</li>
+				<?php if ( $mm_genre && 'dollhouse' === $mm_genre->slug ) : ?>
+					<li>組み立て中に足りないパーツや破損が見つかったときは、<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>をご利用ください。</li>
+				<?php endif; ?>
+			</ul>
+		</div>
+
+		<section class="mm-desc">
+			<h2>商品について</h2>
+			<div class="mm-desc__body"><?php the_content(); ?></div>
+		</section>
+
+	</article>
+
+	<?php if ( $mm_genre ) : ?>
+	<section class="mm-section">
+		<div class="mm-head">
+			<div><p class="mm-en">More Items</p><h2>同じカテゴリの商品</h2></div>
+			<a class="mm-more" href="<?php echo esc_url( get_category_link( $mm_genre ) ); ?>">すべて見る　→</a>
+		</div>
+		<?php
+		moinmoin_shelf(
+			$mm_genre->slug,
+			array(
+				'count'   => 4,
+				'layout'  => 'grid',
+				'exclude' => get_the_ID(),
+				'orderby' => 'rand',
+			)
+		);
+		?>
+	</section>
+	<?php endif; ?>
+
+	<script>
+	(function () {
+		var main = document.getElementById('mm-main-img');
+		var btns = document.querySelectorAll('.mm-gallery__thumbs button');
+		for (var i = 0; i < btns.length; i++) {
+			btns[i].addEventListener('click', function () {
+				main.src = this.getAttribute('data-src');
+				for (var j = 0; j < btns.length; j++) { btns[j].className = ''; }
+				this.className = 'is-on';
+			});
+		}
+	})();
+	</script>
+
+<?php else : ?>
+	<p class="mm-empty">商品が見つかりませんでした。</p>
+<?php endif; ?>
+</div><!-- #primary -->
+<?php
+get_footer();
