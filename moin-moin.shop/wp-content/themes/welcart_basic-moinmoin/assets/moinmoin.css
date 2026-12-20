@@ -549,3 +549,4 @@ body.mm-has-buybar .mm-totop{bottom:126px}
 }
 
 html,body{overflow-x:clip}
+@media (max-width:760px){body.mm-has-buybar .mm-totop{bottom:178px}}
