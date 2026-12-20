@@ -17,6 +17,12 @@
 </section>
 
 <footer id="colophon" class="mm-footer" role="contentinfo">
+	<a class="mm-linecp" href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">
+		<span class="mm-linecp__en">LINE Friends</span>
+		<span class="mm-linecp__main">LINEのお友だち登録で、<b>5%OFFクーポン</b>をプレゼント</span>
+		<span class="mm-linecp__sub">公式サイト・Amazon・楽天市場・Qoo10、どのお店でも使えます。</span>
+		<span class="mm-linecp__btn">お友だちになる　→</span>
+	</a>
 	<div class="mm-footer__cols">
 		<div><h3>送料</h3><p>全国一律 550円<br><?php echo esc_html( moinmoin_free_shipping_text() ); ?></p></div>
 		<div><h3>お問い合わせ</h3><p><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせフォーム</a>・<a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE</a><br>平日 11:00〜18:00（土日祝休み）</p></div>

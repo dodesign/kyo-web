@@ -948,3 +948,13 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 .mm-coupon__note{margin:8px 0 0;font-size:12px;color:var(--mm-sub)}
 .mm-coupon__msg{margin:8px 0 0;font-size:12px;color:#A0473C;min-height:1em}.mm-coupon__msg:empty{display:none}
 @media (max-width:760px){.mm-coupon{max-width:none;margin-left:0}}
+
+/* フッターのLINEお友だち登録の案内 linecp-v1 */
+.mm-linecp{display:flex;flex-direction:column;align-items:center;gap:8px;max-width:760px;margin:0 auto 52px;padding:30px 24px 28px;border:1px solid rgba(251,244,238,.35);color:var(--mm-cream)!important;text-align:center;text-decoration:none;transition:background .25s,border-color .25s}
+.mm-linecp:hover{background:rgba(251,244,238,.06);border-color:rgba(251,244,238,.7)}
+.mm-linecp__en{font-family:var(--mm-en);font-style:italic;font-size:17px;letter-spacing:.08em;color:#D9C3A5}
+.mm-linecp__main{font-family:var(--mm-min);font-size:20px;letter-spacing:.1em;line-height:1.7}
+.mm-linecp__main b{font-weight:500;color:#F3D9B8;font-size:1.15em}
+.mm-linecp__sub{font-size:12px;letter-spacing:.06em;opacity:.8}
+.mm-linecp__btn{margin-top:8px;padding:10px 30px;background:var(--mm-cream);color:var(--mm-ink);font-size:13px;letter-spacing:.14em}
+@media (max-width:760px){.mm-linecp{margin-bottom:40px;padding:24px 16px}.mm-linecp__main{font-size:16px}}
