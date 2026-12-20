@@ -323,3 +323,43 @@ add_action(
 		);
 	}
 );
+
+/* 古い WordPress のフォルダ（/dh-parts/）が無くなったら、このフォームを元のURL /dh-parts/ で出す（2026-12-22）。
+ * フォルダがあるあいだは何もしない（/dh-parts/ は古いほうが出て、新しいほうは /parts/）。
+ * フォルダが消えたあと: 固定ページのスラッグを parts → dh-parts に1回だけ変え、/parts/ と古い確認・完了のURLは /dh-parts/ へ送る。 */
+function moinmoin_parts_old_gone() {
+	return ! file_exists( ABSPATH . 'dh-parts' );
+}
+add_action(
+	'init',
+	function () {
+		if ( ! moinmoin_parts_old_gone() ) {
+			return;
+		}
+		if ( ! get_option( 'moinmoin_parts_slug_moved' ) ) {
+			$page = get_page_by_path( 'parts' );
+			if ( $page && ! get_page_by_path( 'dh-parts' ) ) {
+				wp_update_post( array( 'ID' => $page->ID, 'post_name' => 'dh-parts' ) );
+			}
+			update_option( 'moinmoin_parts_slug_moved', 1 );
+		}
+		$path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+		if ( 'parts' === $path || 0 === strpos( $path, 'dh-parts/' ) ) {
+			wp_safe_redirect( home_url( '/dh-parts/' ), 301 );
+			exit;
+		}
+	},
+	31
+);
+add_filter(
+	'page_template',
+	function ( $template ) {
+		if ( is_page( 'dh-parts' ) ) {
+			$t = get_stylesheet_directory() . '/page-parts.php';
+			if ( file_exists( $t ) ) {
+				return $t;
+			}
+		}
+		return $template;
+	}
+);

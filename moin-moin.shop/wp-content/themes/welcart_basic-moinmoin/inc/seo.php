@@ -42,6 +42,9 @@ function moinmoin_seo_description() {
 	}
 	if ( is_page() ) {
 		$slug = get_post_field( 'post_name', get_queried_object_id() );
+		if ( 'dh-parts' === $slug ) {
+			$slug = 'parts';
+		}
 		if ( isset( $t[ $slug ] ) ) {
 			return $t[ $slug ];
 		}
@@ -168,6 +171,16 @@ add_action(
 	30
 );
 
+/* サイトマップに管理者の名前の一覧を出さない */
+add_filter(
+	'wp_sitemaps_add_provider',
+	function ( $provider, $name ) {
+		return 'users' === $name ? false : $provider;
+	},
+	10,
+	2
+);
+
 /* AI 向けの案内文 /llms.txt */
 add_action(
 	'init',
@@ -191,7 +204,7 @@ add_action(
 			. "- [はじめてのドールハウス]({$h}dollhouse-guide/)：必要な道具、作る時間、ライトやケースのこと\n"
 			. "- [ご利用ガイド]({$h}guide/)：送料・お支払い・返品\n"
 			. "- [よくあるご質問]({$h}faq/)\n"
-			. "- [パーツ保証 申請フォーム]({$h}parts/)\n"
+			. "- [パーツ保証 申請フォーム]({$h}dh-parts/)\n"
 			. "- [お問い合わせ]({$h}contact/)\n"
 			. "- [特定商取引法に基づく表記]({$h}law/)\n\n"
 			. "## カテゴリー\n";
