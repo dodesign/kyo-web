@@ -18,8 +18,12 @@ $mm_uri = get_stylesheet_directory_uri();
 		<h2>なくても困らない。<br>でも、あるとちょっと楽しい。</h2>
 		<p>moin moin が集めているのは、そういうものです。</p>
 		<p>開くと飛び出すカード。手のひらにのる小さな部屋。<br>ドールハウスだって、なくても困りません。でも、作ってみると楽しい。</p>
-		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいでしょう？</p>
+		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいで<span class="mm-nowrap">しょう？<span class="mm-petspot"><span class="mm-buddy mm-pet is-left" data-pet="tilt" aria-hidden="true"></span></span></span></p>
 		<p>そんな「ちょっとした楽しみ」を、あなたの毎日に置いてもらえたら。<br>それが moin moin です。</p>
+		<?php $mm_mix = moinmoin_mix_ids( 4 ); ?>
+		<?php if ( $mm_mix ) : ?>
+		<div class="mm-flow mm-story__flow"><?php moinmoin_cards_by_ids( $mm_mix, 'flow' ); ?></div>
+		<?php endif; ?>
 	</section>
 
 	<section class="mm-doc__sec mm-story">
@@ -27,6 +31,7 @@ $mm_uri = get_stylesheet_directory_uri();
 		<p>「これもあったら楽しい」「あれもあったら」。<br>そうやって集めていくうちに、気づけばいろんなものが並ぶお店になりました。</p>
 		<p>カードも、ドールハウスも、小さな動物のおうちも。<br>見た目はばらばらですが、ひとつだけ同じところがあります。<br>どれも「ちょっと楽しくなりました」という声をいただいたものです。</p>
 		<p>あなたの毎日がちょっと楽しくなると、私たちの毎日もちょっと楽しくなります。<br>そう言ってくださるみなさまのおかげで、moin moin は続いています。</p>
+		<?php moinmoin_voices(); ?>
 	</section>
 
 	<section class="mm-doc__sec mm-story">
@@ -34,12 +39,12 @@ $mm_uri = get_stylesheet_directory_uri();
 		<p>あなたが箱を開ける瞬間を、私たちは見ることができません。</p>
 		<p>だから、どんな顔をしてくれるかなと想像しながら、ひとつずつ準備しています。<br>ちょっと驚いてもらえたら、こっそり喜びます。</p>
 		<p>この世界を、一緒にちょっとだけ楽しくしましょう。</p>
-		<p class="mm-doc__btns"><a class="mm-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">お店を見てまわる</a></p>
+		<p class="mm-doc__btns"><span class="mm-petwrap"><a class="mm-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">お店を見てまわる</a><span class="mm-buddy mm-pet is-left" data-pet="play" aria-hidden="true"></span></span></p>
 	</section>
 
 	<section class="mm-doc__sec">
 		<h2>安心してお買い物いただくために</h2>
-		<div class="mm-doc__cards">
+		<div class="mm-doc__cards" data-mm-reveal>
 			<div><p class="mm-en">01</p><h3>日本で検品してからお届け</h3><p>商品は日本の事務所で検品し、国内の倉庫から発送しています。</p></div>
 			<div><p class="mm-en">02</p><h3>最短当日出荷</h3><p>ご注文の品は国内の倉庫から、最短で当日に出荷します。土日祝も配達されます。</p></div>
 			<div><p class="mm-en">03</p><h3><?php echo esc_html( moinmoin_free_shipping_text( true ) ); ?></h3><p>送料は全国一律550円。離島や一部地域でも追加の送料はかかりません。</p></div>
@@ -55,7 +60,7 @@ $mm_uri = get_stylesheet_directory_uri();
 			<li><b>商品を選ぶ</b>商品ページで「カートに入れる」を押します。</li>
 			<li><b>お届け先を入力</b>会員登録をすると、次回から入力が省けます。登録なしでもご購入いただけます。</li>
 			<li><b>お支払い</b>クレジットカードでお支払いいただけます。</li>
-			<li><b>お届け</b>出荷のときにメールでお知らせします。</li>
+			<li><b>お届け</b>お届けはメールでお知らせします。ご注文当日から3日程度で発送します。お届け日時のご指定も可能ですが、システムの都合によりお受けできない場合がございます。その場合は、最初のメールでお知らせいたします。</li>
 		</ol>
 		<p>くわしくは <a href="<?php echo esc_url( home_url( '/guide/' ) ); ?>">ご利用ガイド</a> をご覧ください。</p>
 	</section>

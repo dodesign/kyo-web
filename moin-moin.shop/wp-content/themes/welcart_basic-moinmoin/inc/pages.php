@@ -137,3 +137,60 @@ add_filter(
 	},
 	5
 );
+
+
+/**
+ * 全部の棚から、売れている順に少しずつ集めた商品（在庫あり）。棚が偏らないよう交互に並べる。
+ */
+function moinmoin_mix_ids( $per = 4 ) {
+	global $wpdb;
+	$cols = array();
+	foreach ( array_keys( moinmoin_shelves() ) as $slug ) {
+		$term = get_category_by_slug( $slug );
+		if ( ! $term ) {
+			continue;
+		}
+		$kids   = get_term_children( $term->term_id, 'category' );
+		$kids[] = $term->term_id;
+		$in     = implode( ',', array_map( 'intval', $kids ) );
+		$cols[] = $wpdb->get_col(
+			"SELECT p.ID FROM {$wpdb->posts} p
+			JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'mm_sold'
+			WHERE p.post_status = 'publish' AND p.post_mime_type = 'item'
+			AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}usces_skus s WHERE s.post_id = p.ID AND s.stock < 2 )
+			AND EXISTS ( SELECT 1 FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id WHERE r.object_id = p.ID AND t.term_id IN ($in) )
+			ORDER BY m.meta_value + 0 DESC, p.ID DESC LIMIT " . (int) $per
+		);
+	}
+	$ids = array();
+	for ( $i = 0; $i < $per; $i++ ) {
+		foreach ( $cols as $c ) {
+			if ( isset( $c[ $i ] ) ) {
+				$ids[] = (int) $c[ $i ];
+			}
+		}
+	}
+	return array_values( array_unique( $ids ) );
+}
+
+/**
+ * お客様の声の吹き出し。中身は inc/voices.php（array( '声', '出どころ', 'リンク' ) の並び）。空なら何も出さない。
+ */
+function moinmoin_voices() {
+	$file = get_stylesheet_directory() . '/inc/voices.php';
+	$list = file_exists( $file ) ? include $file : array();
+	if ( ! is_array( $list ) || ! $list ) {
+		return;
+	}
+	echo '<div class="mm-voices" data-mm-reveal>';
+	foreach ( $list as $v ) {
+		echo '<figure class="mm-voice"><blockquote>' . esc_html( $v[0] ) . '</blockquote><figcaption>';
+		if ( ! empty( $v[2] ) ) {
+			echo '<a href="' . esc_url( $v[2] ) . '" target="_blank" rel="noopener">' . esc_html( $v[1] ) . '</a>';
+		} else {
+			echo esc_html( $v[1] );
+		}
+		echo '</figcaption></figure>';
+	}
+	echo '</div>';
+}

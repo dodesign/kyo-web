@@ -196,15 +196,15 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-mark img{position:absolute;left:0;top:0;width:100%;height:100%;display:block;max-width:none}
 .mm-footer__logo .mm-mark{width:34px;height:34px;vertical-align:-7px;margin-right:10px}
 .mm-mark.is-away{opacity:0;transform:scale(.55)}
-.mm-mark .mk-e1{clip-path:polygon(26% 0,48% 0,48% 17%,26% 17%);transform-origin:37% 15%}
-.mm-mark .mk-e2{clip-path:polygon(0 11%,18% 19%,9% 34%,0 34%);transform-origin:11% 26%}
-.mm-mark .mk-h{clip-path:polygon(72% 17%,100% 17%,100% 42%,72% 42%);transform-origin:87% 44%}
+.mm-mark .mk-e1{clip-path:polygon(26% 0,48% 0,48% 27%,26% 27%);transform-origin:37% 27%}
+.mm-mark .mk-e2{clip-path:polygon(0 11%,24% 14%,24% 37%,0 37%);transform-origin:22% 34%}
+.mm-mark .mk-h{clip-path:polygon(73% 17%,100% 17%,100% 52%,73% 52%);transform-origin:87% 52%}
 .mm-mark.is-hello .mk-e1{animation:mmFlap1 .36s ease-in-out 4}
 .mm-mark.is-hello .mk-e2{animation:mmFlap2 .36s ease-in-out .1s 4}
 .mm-mark.is-hello .mk-h{animation:mmWave .45s ease-in-out 4}
-@keyframes mmFlap1{0%,100%{transform:rotate(0)}50%{transform:rotate(16deg) scaleY(.86)}}
-@keyframes mmFlap2{0%,100%{transform:rotate(0)}50%{transform:rotate(-16deg) scaleY(.86)}}
-@keyframes mmWave{0%,100%{transform:rotate(0)}30%{transform:rotate(11deg)}70%{transform:rotate(-9deg)}}
+@keyframes mmFlap1{0%,100%{transform:rotate(0)}50%{transform:rotate(9deg)}}
+@keyframes mmFlap2{0%,100%{transform:rotate(0)}50%{transform:rotate(-9deg)}}
+@keyframes mmWave{0%,100%{transform:rotate(0)}30%{transform:rotate(8deg)}70%{transform:rotate(-7deg)}}
 
 .mm-buddy{position:absolute;left:0;top:0;width:0;height:0;color:#40222A;pointer-events:none;z-index:60;opacity:0;will-change:transform;transition:color .35s,opacity .3s}
 .mm-buddy.is-white{color:#FBF1EF}
@@ -587,3 +587,29 @@ html,body{overflow-x:clip}
 .mm-sns--links{margin:14px 0 0}
 .mm-sns--links a{color:var(--mm-ink);background:#fff;border-color:var(--mm-line,#e6d9d6)}
 .mm-sns--links a:hover{background:var(--mm-ink);color:#fff}
+
+/* はじめての方へ：その場にいる猫・流れる商品・声の吹き出し・順番に出す first-v2 */
+.mm-nowrap{white-space:nowrap}
+.mm-petspot{position:relative;display:inline-block;width:46px;height:1em;vertical-align:baseline}
+.mm-buddy.mm-pet{position:absolute;left:50%;top:auto;bottom:-2px;opacity:1;z-index:5}
+.mm-pet[data-pet="tilt"] .c-head{animation:mmTiltLoop 3.6s ease-in-out infinite}
+.mm-pet[data-pet="tilt"] .is-sit .c-ear{animation:mmEar 5.2s ease-in-out infinite}
+@keyframes mmTiltLoop{0%,8%,100%{transform:rotate(0)}22%,58%{transform:rotate(15deg)}70%,88%{transform:rotate(-5deg)}}
+.mm-petwrap{position:relative;display:inline-block}
+.mm-petwrap .mm-pet{left:88%;bottom:100%;margin-bottom:-3px;transition:left 1.4s cubic-bezier(.45,0,.4,1)}
+.mm-pet.is-hop .mm-buddy__in{animation:mmHop .7s ease-in-out 2}
+@keyframes mmHop{0%,100%{transform:translateY(0) scaleY(1)}12%{transform:translateY(0) scaleY(.88)}50%{transform:translateY(-15px) scaleY(1.04)}88%{transform:translateY(0) scaleY(.92)}}
+.mm-story__flow{margin:34px 0 0;text-align:left}
+.mm-voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 20px;margin:36px 0 0;text-align:left}
+.mm-voice{position:relative;margin:0;padding:20px 20px 16px;background:var(--mm-cream);border-radius:18px}
+.mm-voice::after{content:"";position:absolute;left:28px;bottom:-11px;border:12px solid transparent;border-top-color:var(--mm-cream);border-bottom:0;border-left-width:4px}
+.mm-voice:nth-child(even){background:var(--mm-tint);transform:translateY(14px)}
+.mm-voice:nth-child(even)::after{border-top-color:var(--mm-tint);left:auto;right:28px}
+.mm-voice blockquote{margin:0;padding:0;border:0;background:none;font-size:14px;line-height:1.95;color:var(--mm-ink)}
+.mm-voice figcaption{margin-top:10px;font-size:11px;color:var(--mm-sub)}
+.mm-voice figcaption a{color:inherit}
+[data-mm-reveal].is-ready>*{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s ease}
+[data-mm-reveal].is-ready.is-in>*{opacity:1;transform:none}
+.mm-voices.is-ready.is-in>.mm-voice:nth-child(even){transform:translateY(14px)}
+@media (max-width:760px){.mm-voices{grid-template-columns:1fr}.mm-voice:nth-child(even),.mm-voices.is-ready.is-in>.mm-voice:nth-child(even){transform:none}.mm-petspot{width:40px}}
+@media (prefers-reduced-motion:reduce){[data-mm-reveal].is-ready>*{opacity:1;transform:none;transition:none}}
