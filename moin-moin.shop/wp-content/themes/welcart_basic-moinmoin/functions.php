@@ -247,7 +247,7 @@ add_action(
  * 管理者としてログインしている間は数えない。準備中の画面（coming-soon.php）には出ない。
  * ほかのお店・LINE・SNS へのリンクを押した回数は「shop_click」という名前で送る（どのお店か・どのページからか・どの商品か）。 */
 if ( ! defined( 'MOINMOIN_GA4_ID' ) ) {
-	define( 'MOINMOIN_GA4_ID', '' );
+	define( 'MOINMOIN_GA4_ID', 'G-HY4KMCCYWL' ); // アナリティクスのアカウント「株式会社アポポ（moin moin）」／プロパティ moin-moin.shop
 }
 function moinmoin_ga4_tag() {
 	if ( '' === MOINMOIN_GA4_ID || current_user_can( 'edit_posts' ) ) {
