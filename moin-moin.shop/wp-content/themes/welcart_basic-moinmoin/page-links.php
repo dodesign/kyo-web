@@ -46,7 +46,7 @@ if ( $mm_before ) {
 		<section>
 			<h2><?php echo esc_html( $mm_s['name'] ); ?></h2>
 			<p class="mm-links__sub"><?php echo esc_html( $mm_s['lead'] ); ?></p>
-			<?php moinmoin_shelf( $mm_slug, array( 'count' => 5, 'layout' => 'scroll', 'price' => false ) ); ?>
+			<?php moinmoin_shelf( $mm_slug, array( 'count' => 5, 'layout' => 'scroll', 'price' => false, 'sort' => 'popular' ) ); ?>
 		</section>
 	<?php endforeach; ?>
 
