@@ -20,7 +20,7 @@
 	<a class="mm-linecp" href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">
 		<span class="mm-linecp__en">LINE Friends</span>
 		<span class="mm-linecp__main">LINEのお友だち登録で、<b>5%OFFクーポン</b>をプレゼント</span>
-		<span class="mm-linecp__sub">公式サイト・Amazon・楽天市場・Qoo10、どのお店でも使えます。</span>
+		<span class="mm-linecp__sub">公式サイト・Amazon・楽天市場、どのお店でも使えます。</span>
 		<span class="mm-linecp__btn">お友だちになる　→</span>
 	</a>
 	<div class="mm-footer__cols">

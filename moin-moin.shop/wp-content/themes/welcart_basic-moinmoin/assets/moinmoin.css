@@ -958,3 +958,13 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 .mm-linecp__sub{font-size:12px;letter-spacing:.06em;opacity:.8}
 .mm-linecp__btn{margin-top:8px;padding:10px 30px;background:var(--mm-cream);color:var(--mm-ink);font-size:13px;letter-spacing:.14em}
 @media (max-width:760px){.mm-linecp{margin-bottom:40px;padding:24px 16px}.mm-linecp__main{font-size:16px}}
+
+/* LINEクーポンの案内 linecp-v2（下線なし・商品ページの吹き出しと割引後の金額） */
+a.mm-linecp,a.mm-linecp:hover,a.mm-linecp span,a.mm-linecp b{text-decoration:none!important;border-bottom:0!important;box-shadow:none!important}
+.mm-buy__linecp{margin:6px 0 0;font-size:13px;color:#B5483C;letter-spacing:.04em}
+.mm-buy__linecp a{color:#B5483C!important;text-decoration:none!important;border-bottom:1px dotted rgba(181,72,60,.5)}
+.mm-buy__linecp b{font-size:20px;font-weight:500;margin-left:6px;letter-spacing:.02em}
+.mm-buy__linecp small{font-size:11px;margin-left:6px}
+.mm-ask .mm-ask__line{position:relative;margin-top:40px}
+.mm-ask__tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:6px 12px;background:#fff;border:1px solid #06C755;color:#058c3d;font-size:11px;line-height:1.4;letter-spacing:.04em;white-space:nowrap;border-radius:14px}
+.mm-ask__tip:after{content:"";position:absolute;left:50%;top:100%;width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;border-right:1px solid #06C755;border-bottom:1px solid #06C755;transform:rotate(45deg)}

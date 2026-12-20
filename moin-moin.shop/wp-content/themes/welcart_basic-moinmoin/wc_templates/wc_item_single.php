@@ -80,6 +80,10 @@ if ( have_posts() ) :
 					<?php endif; ?>
 						<?php usces_the_itemPriceCr(); ?><small>税込</small>
 					</p>
+					<?php $mm_cp = (int) floor( (float) usces_the_itemPrice( 'return' ) * 0.95 ); ?>
+					<?php if ( $mm_cp > 0 ) : ?>
+					<p class="mm-buy__linecp"><a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE友だちクーポン利用で</a> <b>¥<?php echo esc_html( number_format( $mm_cp ) ); ?></b><small>税込・5%OFF</small></p>
+					<?php endif; ?>
 					<?php if ( (float) usces_the_itemPrice( 'return' ) >= moinmoin_free_shipping_min() ) : ?>
 					<p class="mm-buy__ship mm-buy__ship--free"><b>送料無料</b>　最短当日出荷</p>
 					<?php else : ?>

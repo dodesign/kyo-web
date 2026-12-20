@@ -302,7 +302,7 @@ function moinmoin_ask_block() {
 	<div class="mm-ask">
 		<div class="mm-ask__btns">
 			<button type="button" class="mm-ask__open" aria-expanded="false" aria-controls="mm-ask-form">この商品について問い合わせる</button>
-			<a class="mm-ask__line" href="<?php echo esc_url( MOINMOIN_LINE_URL ); ?>" target="_blank" rel="noopener">LINEで聞く</a>
+			<a class="mm-ask__line" href="<?php echo esc_url( MOINMOIN_LINE_URL ); ?>" target="_blank" rel="noopener"><span class="mm-ask__tip">友だち追加で 5%OFFクーポン プレゼント</span>LINEで聞く</a>
 		</div>
 		<p class="mm-ask__lead">LINEでもスタッフがお答えします（平日 11:00〜18:00）。</p>
 		<form id="mm-ask-form" class="mm-ask__form" hidden>

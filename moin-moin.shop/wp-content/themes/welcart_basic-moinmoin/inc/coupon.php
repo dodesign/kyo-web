@@ -97,10 +97,12 @@ add_action( 'wp_ajax_mm_coupon', 'moinmoin_coupon_ajax' );
 add_action( 'wp_ajax_nopriv_mm_coupon', 'moinmoin_coupon_ajax' );
 
 /* カートの画面の下に入力欄を出す（クーポンが1つも無いあいだは出さない） */
-add_filter(
-	'usces_filter_cart_page_footer',
-	function ( $html ) {
+function moinmoin_coupon_box( $html = '' ) {
 		global $usces;
+		static $done = false;
+		if ( $done ) {
+			return $html;
+		}
 		$has = false;
 		foreach ( moinmoin_coupons() as $c ) {
 			if ( ! empty( $c['active'] ) ) {
@@ -123,7 +125,15 @@ add_filter(
 		}
 		$box .= '<p class="mm-coupon__msg" role="status">' . esc_html( $err ) . '</p></div>';
 		$box .= "<script>(function(){var b=document.querySelector('.mm-coupon');if(!b)return;var m=b.querySelector('.mm-coupon__msg');function go(c){var f=new FormData();f.append('action','mm_coupon');f.append('code',c);fetch(b.getAttribute('data-url'),{method:'POST',body:f,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.success){location.reload();}else{m.textContent=(j&&j.data&&j.data.message)||'適用できませんでした。';}}).catch(function(){m.textContent='通信に失敗しました。もう一度お試しください。';});}var i=b.querySelector('.mm-coupon__in'),a=b.querySelector('.mm-coupon__btn'),d=b.querySelector('.mm-coupon__del');if(a){a.addEventListener('click',function(){if(i.value.trim()){go(i.value.trim());}});i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();a.click();}});}if(d){d.addEventListener('click',function(){go('');});}})();</script>";
+		$done = true;
 		return $html . $box;
+}
+add_filter( 'usces_filter_cart_page_footer', 'moinmoin_coupon_box', 20 );
+/* テーマ（Welcart Basic）のカート画面は、こちらの差し込み口を使う */
+add_action(
+	'usces_action_cart_page_footer',
+	function () {
+		echo moinmoin_coupon_box( '' ); // phpcs:ignore
 	},
 	20
 );
