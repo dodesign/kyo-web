@@ -187,7 +187,7 @@
     setPaused(still);
   }
 
-  /* ゆっくり流れる棚。指やマウスで触っている間は止まり、自分でも動かせる */
+  /* ゆっくり流れる棚。触っても止まらない（指で横に動かすことはできる） flow-v3 */
   each('.mm-flow', function (flow) {
     var track = flow.querySelector('.mm-shelf'); if (!track || track.children.length < 4) return;
     var n = track.children.length;
@@ -195,8 +195,8 @@
     if (still) return;
     var hold = false, pos = 0, last = 0, resume = null, touching = false;
     var pause = function () { hold = true; if (resume) clearTimeout(resume); };
-    var later = function () { if (resume) clearTimeout(resume); resume = setTimeout(function () { var h = track.children[n].offsetLeft - track.children[0].offsetLeft; if (flow.scrollLeft >= h) { flow.scrollLeft -= h; } hold = false; pos = flow.scrollLeft; }, 1800); };
-    flow.addEventListener('mouseenter', pause); flow.addEventListener('mouseleave', later);
+    var later = function () { if (resume) clearTimeout(resume); resume = setTimeout(function () { var h = track.children[n].offsetLeft - track.children[0].offsetLeft; if (flow.scrollLeft >= h) { flow.scrollLeft -= h; } hold = false; pos = flow.scrollLeft; }, 250); };
+    /* マウスを乗せても止めない。指で動かしている間だけ手を離し、離したらすぐまた流れる */
     flow.addEventListener('touchstart', function () { touching = true; pause(); }, { passive: true }); flow.addEventListener('touchend', function () { touching = false; later(); }, { passive: true }); flow.addEventListener('touchcancel', function () { touching = false; later(); }, { passive: true });
     flow.addEventListener('wheel', function () { pause(); later(); }, { passive: true });
     (function tick(t) {
