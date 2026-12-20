@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'init',
 	function () {
-		if ( '1' === get_option( 'moinmoin_info_pages_made' ) ) {
+		if ( '2' === get_option( 'moinmoin_info_pages_made' ) ) {
 			return;
 		}
-		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ' ) as $slug => $title ) {
+		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ', 'faq' => 'よくあるご質問' ) as $slug => $title ) {
 			if ( ! get_page_by_path( $slug ) ) {
 				wp_insert_post(
 					array(
@@ -27,7 +27,7 @@ add_action(
 				);
 			}
 		}
-		update_option( 'moinmoin_info_pages_made', '1' );
+		update_option( 'moinmoin_info_pages_made', '2' );
 	},
 	21
 );

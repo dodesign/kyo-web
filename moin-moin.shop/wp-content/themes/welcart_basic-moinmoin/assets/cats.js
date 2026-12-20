@@ -82,7 +82,7 @@
 	foot.classList.add('is-away');
 
 	var S = { mode: 'home', pose: '', cls: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, naps: [], pending: null, mouse: null };
-	var TOPS = '.mm-buybar.is-on,.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
+	var TOPS = '.mm-buybar.is-on,.mm-totop.is-on,.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
 	var BOTS = '.mm-head';
 
 	function rnd(a, c) { return a + Math.random() * (c - a); }
@@ -115,7 +115,7 @@
 		var r = el.getBoundingClientRect();
 		if (r.width < 50 || r.height === 0) { return null; }
 		var pad = Math.min(24, r.width * 0.2);
-		return { el: el, bottom: bottom, fixed: el.className.indexOf('mm-buybar') > -1, y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: r.left + window.pageXOffset + pad, x1: r.right + window.pageXOffset - pad };
+		return { el: el, bottom: bottom, fixed: /mm-buybar|mm-totop/.test(el.className), y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: r.left + window.pageXOffset + pad, x1: r.right + window.pageXOffset - pad };
 	}
 	function ledges() {
 		var out = [], i, l, a = document.querySelectorAll(TOPS), c = document.querySelectorAll(BOTS);

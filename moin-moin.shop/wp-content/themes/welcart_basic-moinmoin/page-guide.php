@@ -14,7 +14,7 @@ $mm_contact = home_url( '/contact/' );
 	</header>
 
 	<nav class="mm-subcats">
-		<a href="#g-order">ご注文</a><a href="#g-pay">お支払い</a><a href="#g-ship">送料・配送</a><a href="#g-return">キャンセル・返品・交換</a><a href="#g-stock">在庫</a><a href="#g-member">会員</a><a href="#g-contact">お問い合わせ</a>
+		<a href="#g-order">ご注文</a><a href="#g-pay">お支払い</a><a href="#g-ship">送料・配送</a><a href="#g-return">キャンセル・返品・交換</a><a href="#g-stock">在庫</a><a href="#g-member">会員</a><a href="#g-contact">お問い合わせ</a><a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">よくあるご質問 →</a>
 	</nav>
 
 	<section class="mm-doc__sec" id="g-order">

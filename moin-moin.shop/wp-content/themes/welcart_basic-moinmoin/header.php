@@ -80,6 +80,10 @@ $mm_login   = $mm_member && usces_is_login();
 	<div id="mm-drawer" class="mm-drawer" hidden>
 		<div class="mm-drawer__panel" role="dialog" aria-label="メニュー">
 			<button type="button" class="mm-drawer__close" aria-label="閉じる">×</button>
+			<form class="mm-drawer__search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
+				<input type="search" name="s" placeholder="商品を探す（例：メッセージカード）" aria-label="商品を探す" value="<?php echo esc_attr( get_search_query() ); ?>">
+				<button type="submit" aria-label="検索する"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg></button>
+			</form>
 			<p class="mm-drawer__label">カテゴリ</p>
 			<?php foreach ( $mm_tree as $mm_n ) : ?>
 				<div class="mm-acc">
@@ -102,6 +106,7 @@ $mm_login   = $mm_member && usces_is_login();
 			<div class="mm-drawer__links">
 				<a href="<?php echo esc_url( home_url( '/guide/' ) ); ?>">ご利用ガイド</a>
 				<a href="<?php echo esc_url( home_url( '/first/' ) ); ?>">はじめての方へ</a>
+				<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">よくあるご質問</a>
 				<a href="<?php echo esc_url( home_url( '/favorites/' ) ); ?>">お気に入り<span class="mm-favnum" hidden>0</span></a>
 				<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせ</a>
 				<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>
@@ -112,7 +117,7 @@ $mm_login   = $mm_member && usces_is_login();
 </header>
 
 <?php
-if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || is_search() || get_query_var( 'mm_page' ) || is_page( array( 'guide', 'first', 'contact' ) ) || ( is_single() && usces_is_item() ) ) {
+if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || is_search() || get_query_var( 'mm_page' ) || is_page( array( 'guide', 'first', 'contact', 'faq' ) ) || ( is_single() && usces_is_item() ) ) {
 	$mm_class = 'one-column';
 } else {
 	$mm_class = 'two-column right-set';

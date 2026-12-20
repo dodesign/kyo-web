@@ -163,3 +163,15 @@
     })(0);
   });
 })();
+
+/* トップへ戻るボタン */
+(function () {
+  var b = document.querySelector('.mm-totop'); if (!b) return;
+  function up(e) { if (e) e.preventDefault(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+  b.addEventListener('click', up);
+  var l = document.querySelector('.mm-totop-link'); if (l) l.addEventListener('click', up);
+  var t = null;
+  function upd() { t = null; b.classList.toggle('is-on', window.pageYOffset > 500); }
+  window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
+  upd();
+})();

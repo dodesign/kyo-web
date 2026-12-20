@@ -125,6 +125,7 @@ if ( have_posts() ) :
 			</div>
 			<?php endif; ?>
 			<?php moinmoin_common_images( $mm_genre ? $mm_genre->slug : '' ); ?>
+			<?php moinmoin_item_keywords( get_the_ID() ); ?>
 		</section>
 
 	</article>

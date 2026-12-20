@@ -26,6 +26,7 @@
 	<nav class="mm-footer__links">
 		<a href="<?php echo esc_url( home_url( '/first/' ) ); ?>">はじめての方へ</a>
 		<a href="<?php echo esc_url( home_url( '/guide/' ) ); ?>">ご利用ガイド</a>
+		<a href="<?php echo esc_url( home_url( '/faq/' ) ); ?>">よくあるご質問</a>
 		<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせ</a>
 		<a href="<?php echo esc_url( home_url( '/favorites/' ) ); ?>">お気に入り</a>
 		<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>
@@ -43,9 +44,11 @@
 		?>
 		</nav>
 	<?php endif; ?>
-	<p class="mm-footer__logo"><span class="mm-mark"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white-body.png' ); ?>" alt=""><img class="mk-e1" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-e2" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-h" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""></span>moin moin</p>
+	<p class="mm-footer__logo"><a href="#masthead" class="mm-totop-link" aria-label="ページの上へ戻る"><span class="mm-mark"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white-body.png' ); ?>" alt=""><img class="mk-e1" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-e2" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-h" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""></span>moin moin</a></p>
 	<p class="copyright"><?php usces_copyright(); ?></p>
 </footer>
+
+<button type="button" class="mm-totop" aria-label="ページの上へ戻る"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>
 
 <?php wp_footer(); ?>
 </body>

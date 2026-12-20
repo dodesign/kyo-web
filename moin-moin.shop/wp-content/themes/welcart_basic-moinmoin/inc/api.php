@@ -69,6 +69,31 @@ add_action(
 		);
 		register_rest_route(
 			'moinmoin/v1',
+			'/keywords',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $req ) {
+					/* 関連キーワード（items: 商品コード => 言葉を空白でつないだもの。07_キーワードの送信.py が送る） */
+					global $wpdb;
+					$map = array();
+					foreach ( $wpdb->get_results( "SELECT post_id, itemCode FROM {$wpdb->prefix}usces_item", ARRAY_A ) as $r ) {
+						$map[ strtolower( $r['itemCode'] ) ] = (int) $r['post_id'];
+					}
+					$n = 0;
+					foreach ( (array) $req->get_param( 'items' ) as $code => $kw ) {
+						$code = strtolower( $code );
+						if ( isset( $map[ $code ] ) && is_string( $kw ) ) {
+							update_post_meta( $map[ $code ], 'mm_keywords', sanitize_text_field( $kw ) );
+							$n++;
+						}
+					}
+					return array( 'updated' => $n );
+				},
+			)
+		);
+		register_rest_route(
+			'moinmoin/v1',
 			'/slugs',
 			array(
 				'methods'             => 'POST',

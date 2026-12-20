@@ -517,3 +517,33 @@ html.mm-noscroll,html.mm-noscroll body{overflow:hidden}
 .mm-doc__cards{grid-template-columns:1fr}
 .mm-doc__line .mm-ask__line{flex-basis:100%}
 }
+
+/* ===== トップへ戻る・追従ヘッダー・よくあるご質問・関連キーワード（2026-12-20 深夜） ===== */
+.mm-logo a:hover img,.mm-footer__logo a:hover img,.mm-logo a:hover,.mm-footer__logo a:hover{opacity:1!important}
+.mm-footer__logo a{color:inherit;text-decoration:none}
+.mm-totop{position:fixed;z-index:54;right:22px;bottom:22px;width:54px;height:54px;padding:0;border:1px solid var(--mm-line2);border-radius:50%;background:rgba(255,255,255,.96);box-shadow:0 4px 14px rgba(74,47,39,.12);cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .3s,transform .3s,visibility 0s linear .3s,bottom .3s}
+.mm-totop.is-on{opacity:1;visibility:visible;transform:none;transition:opacity .3s,transform .3s,bottom .3s}
+.mm-totop svg{width:22px;height:22px;fill:none;stroke:var(--mm-ink);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mm-totop:hover{background:var(--mm-tint)}
+body.mm-has-buybar .mm-totop{bottom:96px}
+.mm-drawer__search{display:flex;align-items:center;margin:0 0 22px;padding:0 4px 0 16px;border:1px solid var(--mm-line2);border-radius:999px;background:#fff}
+.mm-drawer__search input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;color:var(--mm-ink)}
+.mm-drawer__search button{flex:none;width:40px;height:40px;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center}
+.mm-drawer__search svg{width:22px;height:22px;fill:none;stroke:var(--mm-ink);stroke-width:1.5;stroke-linecap:round}
+.mm-faq{border-bottom:1px solid var(--mm-line)}
+.mm-faq summary{position:relative;padding:16px 40px 16px 34px;font-size:15px;color:var(--mm-ink);cursor:pointer;list-style:none}
+.mm-faq summary::-webkit-details-marker{display:none}
+.mm-faq summary::before{content:"Q";position:absolute;left:4px;top:12px;font-family:var(--mm-en);font-style:italic;font-size:22px;color:var(--mm-mauve)}
+.mm-faq summary::after{content:"";position:absolute;right:12px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:1.5px solid var(--mm-ink);border-bottom:1.5px solid var(--mm-ink);transform:rotate(45deg);transition:transform .2s}
+.mm-faq[open] summary::after{transform:rotate(225deg);margin-top:-2px}
+.mm-faq p{margin:0;padding:0 12px 20px 34px}
+.mm-kw{max-width:760px;margin:44px auto 0;padding:22px 0 0;border-top:1px solid var(--mm-line)}
+.mm-kw__label{margin:0 0 12px;font-size:12px;letter-spacing:.14em;color:var(--mm-sub)}
+.mm-kw .mm-tags{justify-content:flex-start}.mm-kw .mm-tags a{font-size:12px;padding:5px 13px}
+@media (max-width:760px){
+.mm-header{position:sticky;top:0;z-index:500;background:rgba(255,255,255,.97);max-width:none;padding:8px 14px;box-shadow:0 1px 0 var(--mm-line)}
+.mm-header__search{display:none}
+.mm-logo__sub{display:none}
+.mm-totop{right:14px;bottom:16px;width:50px;height:50px}
+body.mm-has-buybar .mm-totop{bottom:126px}
+}

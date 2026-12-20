@@ -499,3 +499,40 @@ function moinmoin_common_images( $shelf ) {
 	}
 	echo '</div>';
 }
+
+/* ---------- 商品ページの下に出す関連キーワード（カスタムフィールド mm_keywords。空白か読点で区切る） ---------- */
+function moinmoin_item_keywords( $post_id ) {
+	$raw = (string) get_post_meta( $post_id, 'mm_keywords', true );
+	$kw  = array_values( array_unique( array_filter( array_map( 'trim', preg_split( '/[\s,、，]+/u', $raw ) ) ) ) );
+	if ( ! $kw ) {
+		return;
+	}
+	echo '<div class="mm-kw"><p class="mm-kw__label">関連キーワード</p><div class="mm-tags">';
+	foreach ( array_slice( $kw, 0, 30 ) as $w ) {
+		echo '<a href="' . esc_url( home_url( '/?s=' . rawurlencode( $w ) ) ) . '">' . esc_html( $w ) . '</a>';
+	}
+	echo '</div></div>';
+}
+
+/* 検索は関連キーワードにも当てる */
+add_filter(
+	'posts_search',
+	function ( $search, $q ) {
+		if ( is_admin() || ! $q->is_main_query() || ! $q->is_search() || '' === $search ) {
+			return $search;
+		}
+		global $wpdb;
+		$s = trim( (string) $q->get( 's' ) );
+		if ( '' === $s || mb_strlen( $s ) > 40 ) {
+			return $search;
+		}
+		$cond = array();
+		foreach ( array_slice( preg_split( '/\s+/u', $s ), 0, 5 ) as $w ) {
+			$cond[] = $wpdb->prepare( 'mmkw.meta_value LIKE %s', '%' . $wpdb->esc_like( $w ) . '%' );
+		}
+		$kw = "EXISTS ( SELECT 1 FROM {$wpdb->postmeta} mmkw WHERE mmkw.post_id = {$wpdb->posts}.ID AND mmkw.meta_key = 'mm_keywords' AND " . implode( ' AND ', $cond ) . ' )';
+		return ' AND ( ( 1=1 ' . $search . ' ) OR ' . $kw . ' ) ';
+	},
+	11,
+	2
+);
