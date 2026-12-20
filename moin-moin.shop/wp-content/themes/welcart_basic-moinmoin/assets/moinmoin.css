@@ -713,3 +713,9 @@ a.mm-more:hover{text-decoration:none!important;color:var(--mm-mauve);border-bott
 .mm-links__foot{margin:0;padding:34px 18px 40px;background:#fff;text-align:center;font-size:13px;line-height:1.9;color:var(--mm-ink)}
 .mm-links__foot a{color:var(--mm-ink)}
 .mm-links__foot .mm-footer__logo{margin:0 0 10px;font-family:var(--mm-en);font-style:italic;font-size:24px;color:var(--mm-ink)}
+.mm-links .mm-logo{text-align:center!important;flex:none;display:block}
+.mm-links .mm-logo__name{font-size:34px}
+body.mm-links-page .mm-links__foot{background:#fff!important;border-top:1px solid var(--mm-line);font-size:13px}
+body.mm-links-page .mm-links__foot p{color:var(--mm-ink)!important;margin:0}
+body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!important;margin-bottom:10px}
+/* links-v3 */
