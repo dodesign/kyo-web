@@ -130,7 +130,7 @@ add_action(
 
 /**
  * 在庫のある商品を先に並べる（mm_stock_first を付けた問い合わせだけ）。
- * Welcart は SKU を postmeta「_isku_」に入れていて、在庫状態は stock（0 在庫有り・1 僅少・2以上は買えない）。
+ * Welcart は SKU を表 usces_skus に入れていて、在庫状態は stock（0 在庫有り・1 僅少・2以上は買えない）。
  */
 add_filter(
 	'posts_clauses',
@@ -139,9 +139,7 @@ add_filter(
 			return $clauses;
 		}
 		global $wpdb;
-		$has = "( EXISTS ( SELECT 1 FROM {$wpdb->postmeta} mmsk WHERE mmsk.post_id = {$wpdb->posts}.ID AND mmsk.meta_key = '_isku_'"
-			. " AND ( mmsk.meta_value LIKE '%\"stock\";s:1:\"0\"%' OR mmsk.meta_value LIKE '%\"stock\";s:1:\"1\"%'"
-			. " OR mmsk.meta_value LIKE '%\"stock\";i:0;%' OR mmsk.meta_value LIKE '%\"stock\";i:1;%' ) ) )";
+		$has = "( EXISTS ( SELECT 1 FROM {$wpdb->prefix}usces_skus mmsk WHERE mmsk.post_id = {$wpdb->posts}.ID AND mmsk.stock < 2 ) )";
 		$clauses['orderby'] = $has . ' DESC' . ( $clauses['orderby'] ? ', ' . $clauses['orderby'] : '' );
 		return $clauses;
 	},

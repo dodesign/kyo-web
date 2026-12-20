@@ -17,7 +17,7 @@
 			if (!e.isIntersecting) { return; }
 			if (el.className.indexOf('mm-cat--walk') > -1) {
 				if (el.getAttribute('data-busy')) { return; }
-				var w = el.parentNode.offsetWidth - el.offsetWidth - 8;
+				var w = el.parentNode.offsetWidth - el.offsetLeft - el.offsetWidth - (parseInt(el.getAttribute('data-pad'), 10) || 8);
 				el.style.setProperty('--mm-go', Math.max(60, w) + 'px');
 				el.style.animationDuration = Math.max(8, Math.round(w / 38)) + 's';
 				el.classList.remove('is-in');
@@ -108,7 +108,8 @@
 	var poses = [['walk'], ['sit', true], ['back'], ['paw'], ['curl', true], ['sit']];
 	for (var i = 0; i < heads.length; i++) {
 		var p = poses[i % poses.length];
-		put(heads[i], p[0], p[0] === 'walk' ? { left: '0' } : { right: (150 + (i % 3) * 40) + 'px' }, p[1]);
+		put(heads[i], p[0], p[0] === 'walk' ? { left: '42%' } : { right: (150 + (i % 3) * 40) + 'px' }, p[1]);
+		if (p[0] === 'walk') { heads[i].lastChild.setAttribute('data-pad', '120'); }
 	}
 	/* 商品ページ */
 	jumpCat();
