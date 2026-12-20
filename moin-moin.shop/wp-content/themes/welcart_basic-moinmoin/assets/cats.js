@@ -29,7 +29,7 @@
 
 	var S = { mode: 'home', pose: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, pending: null, mouse: null };
 	var TOPS = '.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
-	var BOTS = '.mm-front .mm-head';
+	var BOTS = '.mm-head';
 
 	function rnd(a, c) { return a + Math.random() * (c - a); }
 	function clamp(v, a, c) { return Math.max(a, Math.min(c, v)); }
