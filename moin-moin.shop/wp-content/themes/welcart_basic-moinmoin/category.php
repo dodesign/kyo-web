@@ -6,12 +6,21 @@
 get_header();
 $mm_cat    = get_queried_object();
 $mm_shelf  = moinmoin_shelves();
-$mm_info   = ( $mm_cat && isset( $mm_shelf[ $mm_cat->slug ] ) ) ? $mm_shelf[ $mm_cat->slug ] : null;
+/* 棚（親）と、その下の小分類 */
+$mm_top = $mm_cat;
+if ( $mm_cat && ! isset( $mm_shelf[ $mm_cat->slug ] ) && $mm_cat->parent ) {
+	$mm_p = get_category( $mm_cat->parent );
+	if ( $mm_p && isset( $mm_shelf[ $mm_p->slug ] ) ) {
+		$mm_top = $mm_p;
+	}
+}
+$mm_info = ( $mm_top && isset( $mm_shelf[ $mm_top->slug ] ) ) ? $mm_shelf[ $mm_top->slug ] : null;
+$mm_subs = $mm_info ? get_categories( array( 'parent' => $mm_top->term_id, 'hide_empty' => true, 'orderby' => 'count', 'order' => 'DESC' ) ) : array();
 global $wp_query;
 ?>
 <div id="primary" class="mm-inner mm-list">
 
-	<nav class="mm-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">ホーム</a><span>›</span><?php echo esc_html( single_cat_title( '', false ) ); ?></nav>
+	<nav class="mm-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">ホーム</a><span>›</span><?php if ( $mm_top && $mm_cat && $mm_top->term_id !== $mm_cat->term_id ) : ?><a href="<?php echo esc_url( get_category_link( $mm_top ) ); ?>"><?php echo esc_html( $mm_top->name ); ?></a><span>›</span><?php endif; ?><?php echo esc_html( single_cat_title( '', false ) ); ?></nav>
 
 	<header class="mm-list__head">
 		<?php if ( $mm_info ) : ?>
@@ -28,10 +37,19 @@ global $wp_query;
 	<?php foreach ( $mm_shelf as $mm_slug => $mm_s ) : ?>
 		<?php $mm_term = get_category_by_slug( $mm_slug ); ?>
 		<?php if ( $mm_term ) : ?>
-			<a href="<?php echo esc_url( get_category_link( $mm_term ) ); ?>"<?php echo ( $mm_cat && $mm_cat->slug === $mm_slug ) ? ' class="is-on"' : ''; ?>><?php echo esc_html( $mm_s['name'] ); ?></a>
+			<a href="<?php echo esc_url( get_category_link( $mm_term ) ); ?>"<?php echo ( $mm_top && $mm_top->slug === $mm_slug ) ? ' class="is-on"' : ''; ?>><?php echo esc_html( $mm_s['name'] ); ?></a>
 		<?php endif; ?>
 	<?php endforeach; ?>
 	</nav>
+
+	<?php if ( $mm_subs ) : ?>
+	<nav class="mm-subcats">
+		<a href="<?php echo esc_url( get_category_link( $mm_top ) ); ?>"<?php echo ( $mm_top->term_id === $mm_cat->term_id ) ? ' class="is-on"' : ''; ?>>すべて</a>
+		<?php foreach ( $mm_subs as $mm_sub ) : ?>
+			<a href="<?php echo esc_url( get_category_link( $mm_sub ) ); ?>"<?php echo ( $mm_sub->term_id === $mm_cat->term_id ) ? ' class="is-on"' : ''; ?>><?php echo esc_html( $mm_sub->name ); ?><small><?php echo (int) $mm_sub->count; ?></small></a>
+		<?php endforeach; ?>
+	</nav>
+	<?php endif; ?>
 
 	<?php if ( have_posts() ) : ?>
 		<div class="mm-shelf mm-shelf--grid">

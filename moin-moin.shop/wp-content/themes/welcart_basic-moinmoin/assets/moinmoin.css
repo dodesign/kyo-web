@@ -310,3 +310,10 @@ body.mm-has-buybar{padding-bottom:112px}
 @keyframes mmPiku{0%,55%,100%{transform:rotate(0)}62%{transform:rotate(18deg)}70%{transform:rotate(-4deg)}78%{transform:rotate(16deg)}88%{transform:rotate(0)}}
 @keyframes mmHangSlow{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(4deg)}}
 @keyframes mmHangFlick{0%,62%,100%{transform:rotate(0)}70%{transform:rotate(22deg)}80%{transform:rotate(-16deg)}90%{transform:rotate(12deg)}}
+
+/* 小分類 */
+.mm-chips{margin-bottom:18px}
+.mm-subcats{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 22px;margin:0 0 38px;padding:16px 0;border-top:1px solid var(--mm-line);border-bottom:1px solid var(--mm-line);font-size:13px}
+.mm-subcats a{text-decoration:none;color:var(--mm-sub);padding:4px 0;border-bottom:1px solid transparent}
+.mm-subcats a small{margin-left:5px;font-size:11px;color:#B9A79C}
+.mm-subcats a.is-on,.mm-subcats a:hover{color:var(--mm-ink);border-bottom-color:var(--mm-ink)}

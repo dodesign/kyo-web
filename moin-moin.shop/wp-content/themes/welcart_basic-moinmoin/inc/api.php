@@ -1,0 +1,86 @@
+<?php
+/**
+ * 店の管理用の窓口（REST API。管理者のアプリケーションパスワードでだけ使える）。
+ *   GET  /wp-json/moinmoin/v1/items … 商品コードと投稿ID・公開状態の一覧
+ *   POST /wp-json/moinmoin/v1/slugs … 全商品のスラッグを商品コードにそろえる
+ *   POST /wp-json/moinmoin/v1/cats  … {"items":[{"id":123,"cats":[2,6,11]}]} カテゴリーの付け替え（お勧め・新商品は残す）
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action(
+	'rest_api_init',
+	function () {
+		$admin = function () {
+			return current_user_can( 'manage_options' );
+		};
+		register_rest_route(
+			'moinmoin/v1',
+			'/items',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $admin,
+				'callback'            => function () {
+					global $wpdb;
+					return $wpdb->get_results(
+						"SELECT p.ID AS id, i.itemCode AS code, p.post_status AS status
+						FROM {$wpdb->posts} p INNER JOIN {$wpdb->prefix}usces_item i ON i.post_id = p.ID
+						WHERE p.post_type = 'post' AND p.post_status IN ('publish','draft','private','pending')
+						ORDER BY p.ID",
+						ARRAY_A
+					);
+				},
+			)
+		);
+		register_rest_route(
+			'moinmoin/v1',
+			'/slugs',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function () {
+					/* 全商品のスラッグを商品コード（小文字）にそろえる。住所 /item/商品コード/ のため */
+					global $wpdb;
+					$n = $wpdb->query(
+						"UPDATE {$wpdb->posts} p INNER JOIN {$wpdb->prefix}usces_item i ON i.post_id = p.ID
+						SET p.post_name = LOWER(i.itemCode)
+						WHERE p.post_type = 'post' AND i.itemCode REGEXP '^[A-Za-z0-9_-]+$' AND p.post_name <> LOWER(i.itemCode)"
+					);
+					wp_cache_flush();
+					return array( 'updated' => (int) $n );
+				},
+			)
+		);
+		register_rest_route(
+			'moinmoin/v1',
+			'/cats',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $req ) {
+					$keep = array();
+					foreach ( array( 'itemreco', 'itemnew' ) as $slug ) {
+						$t = get_category_by_slug( $slug );
+						if ( $t ) {
+							$keep[] = (int) $t->term_id;
+						}
+					}
+					$n = 0;
+					foreach ( (array) $req->get_param( 'items' ) as $it ) {
+						$id   = isset( $it['id'] ) ? (int) $it['id'] : 0;
+						$cats = isset( $it['cats'] ) ? array_map( 'intval', (array) $it['cats'] ) : array();
+						if ( ! $id || ! $cats || 'post' !== get_post_type( $id ) ) {
+							continue;
+						}
+						$now = wp_get_post_categories( $id );
+						wp_set_post_categories( $id, array_unique( array_merge( $cats, array_intersect( $now, $keep ) ) ) );
+						$n++;
+					}
+					return array( 'updated' => $n );
+				},
+			)
+		);
+	}
+);
