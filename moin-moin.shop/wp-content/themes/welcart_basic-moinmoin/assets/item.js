@@ -193,19 +193,19 @@
     var n = track.children.length;
     for (var i = 0; i < n; i++) { var c = track.children[i].cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; track.appendChild(c); }
     if (still) return;
-    var hold = false, pos = 0, last = 0, resume = null;
+    var hold = false, pos = 0, last = 0, resume = null, touching = false;
     var pause = function () { hold = true; if (resume) clearTimeout(resume); };
-    var later = function () { if (resume) clearTimeout(resume); resume = setTimeout(function () { hold = false; pos = flow.scrollLeft; }, 1800); };
+    var later = function () { if (resume) clearTimeout(resume); resume = setTimeout(function () { var h = track.children[n].offsetLeft - track.children[0].offsetLeft; if (flow.scrollLeft >= h) { flow.scrollLeft -= h; } hold = false; pos = flow.scrollLeft; }, 1800); };
     flow.addEventListener('mouseenter', pause); flow.addEventListener('mouseleave', later);
-    flow.addEventListener('touchstart', pause, { passive: true }); flow.addEventListener('touchend', later, { passive: true });
+    flow.addEventListener('touchstart', function () { touching = true; pause(); }, { passive: true }); flow.addEventListener('touchend', function () { touching = false; later(); }, { passive: true }); flow.addEventListener('touchcancel', function () { touching = false; later(); }, { passive: true });
     flow.addEventListener('wheel', function () { pause(); later(); }, { passive: true });
     (function tick(t) {
-      var half = track.scrollWidth / 2;
+      var half = track.children[n].offsetLeft - track.children[0].offsetLeft;
       if (!hold && half > flow.clientWidth) {
         pos += last ? Math.min(40, t - last) * 0.035 : 0;
         if (pos >= half) pos -= half;
         flow.scrollLeft = pos;
-      } else if (flow.scrollLeft >= half) { flow.scrollLeft -= half; }
+      } else if (!touching && flow.scrollLeft >= half) { flow.scrollLeft -= half; }
       last = t; requestAnimationFrame(tick);
     })(0);
   });
