@@ -8,6 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 require_once get_stylesheet_directory() . '/inc/shelf.php';
+require_once get_stylesheet_directory() . '/inc/other-shops.php';
 
 /**
  * CSS の読み込み。
@@ -42,7 +43,7 @@ function moinmoin_shops() {
 	return array(
 		'Amazon店'   => 'https://www.amazon.co.jp/stores/page/9552F5E6-7E46-4FC3-BAEC-D7ED84E8CF2C',
 		'楽天市場店' => 'https://www.rakuten.co.jp/moin-moin/',
-		// Qoo10店は、お店のURLが分かったらここに1行足す。
+		'Qoo10店'    => 'https://www.qoo10.jp/shop/moin-moin',
 	);
 }
 

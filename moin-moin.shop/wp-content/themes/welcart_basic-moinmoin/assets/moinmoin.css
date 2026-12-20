@@ -100,3 +100,10 @@ body.mm-links-page{background:var(--mm-cream)}
 .mm-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .mm-section{margin-top:56px}
 }
+
+/* 商品ページ：ほかのお店で買う */
+.mm-othershop{margin-top:22px;padding-top:18px;border-top:1px solid var(--mm-line)}
+.mm-othershop__title{margin:0 0 10px;font-size:13px;color:var(--mm-sub)}
+.mm-othershop__links{display:flex;flex-wrap:wrap;gap:10px}
+.mm-othershop__links a{border:1px solid var(--mm-ink);padding:10px 18px;font-size:13px;letter-spacing:.06em;text-decoration:none;background:#fff;color:var(--mm-ink)}
+.mm-othershop__links a:hover{background:var(--mm-ink);color:#fff}
