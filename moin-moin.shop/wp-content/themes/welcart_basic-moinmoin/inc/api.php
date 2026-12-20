@@ -142,3 +142,44 @@ add_action(
 		);
 	}
 );
+
+/* Welcart 本体のコードを調べる窓口（管理者だけ・読むだけ）。GET /wp-json/moinmoin/v1/peek?q=文字列&ctx=2 */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'moinmoin/v1',
+			'/peek',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+				'callback'            => function ( $req ) {
+					$q   = (string) $req->get_param( 'q' );
+					$ctx = min( 12, max( 0, (int) $req->get_param( 'ctx' ) ) );
+					$out = array();
+					if ( strlen( $q ) < 4 ) {
+						return $out;
+					}
+					$it = new RecursiveIteratorIterator( new RecursiveDirectoryIterator( WP_PLUGIN_DIR . '/usc-e-shop', FilesystemIterator::SKIP_DOTS ) );
+					foreach ( $it as $f ) {
+						if ( 'php' !== strtolower( pathinfo( $f, PATHINFO_EXTENSION ) ) ) {
+							continue;
+						}
+						$lines = file( $f );
+						foreach ( $lines as $i => $l ) {
+							if ( false !== strpos( $l, $q ) ) {
+								$out[] = str_replace( WP_PLUGIN_DIR, '', (string) $f ) . ':' . ( $i + 1 ) . "\n" . implode( '', array_slice( $lines, max( 0, $i - $ctx ), $ctx * 2 + 1 ) );
+								if ( count( $out ) >= 40 ) {
+									return $out;
+								}
+							}
+						}
+					}
+					return $out;
+				},
+			)
+		);
+	}
+);
