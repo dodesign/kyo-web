@@ -13,6 +13,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 /* 鍵を dh-parts 側の設定ファイルから読む（値は表示しない・保存しない） */
 function moinmoin_parts_load_keys() {
+	/* 先に、公式サイト側に預けた鍵（08_パーツ保証の鍵を送る.py が送る。Amazon は半年ごとに変わるため）を使う */
+	$saved = get_option( 'moinmoin_parts_keys' );
+	if ( is_array( $saved ) ) {
+		foreach ( $saved as $name => $value ) {
+			if ( 0 === strpos( $name, 'MM_' ) && '' !== $value && ! defined( $name ) ) {
+				define( $name, $value );
+			}
+		}
+	}
 	$file = ABSPATH . 'dh-parts/wp-config.php';
 	if ( ! is_readable( $file ) ) {
 		return;
@@ -280,6 +289,35 @@ add_action(
 					$r2 = wp_remote_post( 'https://api.rms.rakuten.co.jp/es/2.0/order/getOrder/', array( 'timeout' => 10, 'headers' => array( 'Authorization' => 'ESA ' . base64_encode( MM_RAKUTEN_SERVICE_SECRET . ':' . MM_RAKUTEN_LICENSE_KEY ), 'Content-Type' => 'application/json; charset=utf-8' ), 'body' => wp_json_encode( array( 'orderNumberList' => array( '404477-20260805-0647846408' ), 'version' => 7 ) ) ) );
 					$out['rakuten'] = is_wp_error( $r2 ) ? 'wp_error: ' . $r2->get_error_message() : wp_remote_retrieve_response_code( $r2 ) . ' ' . substr( preg_replace( '/"(orderModelList)".*/s', '"$1":[…]}', wp_remote_retrieve_body( $r2 ) ), 0, 200 );
 					return $out;
+				},
+			)
+		);
+	}
+);
+
+/* 鍵を預かる窓口（管理者だけ）。POST /wp-json/moinmoin/v1/partskeys {"MM_LWA_CLIENT_ID":"…",…} 返すのは項目名だけ */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'moinmoin/v1',
+			'/partskeys',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+				'callback'            => function ( $req ) {
+					$keep = array();
+					foreach ( array( 'MM_LWA_CLIENT_ID', 'MM_LWA_CLIENT_SECRET', 'MM_LWA_REFRESH_TOKEN', 'MM_RAKUTEN_SERVICE_SECRET', 'MM_RAKUTEN_LICENSE_KEY' ) as $name ) {
+						$v = $req->get_param( $name );
+						if ( is_string( $v ) && '' !== trim( $v ) ) {
+							$keep[ $name ] = trim( $v );
+						}
+					}
+					update_option( 'moinmoin_parts_keys', $keep, false );
+					delete_transient( 'mm_spapi_access_token' );
+					return array( 'saved' => array_keys( $keep ) );
 				},
 			)
 		);
