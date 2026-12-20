@@ -59,9 +59,9 @@
 
   /* 問い合わせ */
   var open = document.querySelector('.mm-ask__open'), form = document.getElementById('mm-ask-form');
-  if (open && form) {
+  if (form) {  /* 開くボタンの無いページ（お問い合わせ）でも送信できるようにする ask-v2 */
     var msg = form.querySelector('.mm-ask__msg');
-    open.addEventListener('click', function () {
+    if (open) open.addEventListener('click', function () {
       form.hidden = !form.hidden; open.setAttribute('aria-expanded', form.hidden ? 'false' : 'true');
       if (!form.hidden) form.querySelector('input').focus();
     });

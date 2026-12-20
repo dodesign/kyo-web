@@ -183,3 +183,40 @@ add_action(
 		);
 	}
 );
+
+/* ポイント率をそろえる窓口（管理者だけ）。POST /wp-json/moinmoin/v1/pointrate {"rate":1}
+ * Welcart の「ポイント率初期値」と、いまある全商品のポイント率を同じ値にする。rate を付けずに呼ぶと、今の状態を返すだけ。 */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'moinmoin/v1',
+			'/pointrate',
+			array(
+				'methods'             => array( 'GET', 'POST' ),
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+				'callback'            => function ( $req ) {
+					global $wpdb, $usces;
+					$table = $wpdb->prefix . 'usces_item';
+					$opt   = get_option( 'usces', array() );
+					$out   = array( 'before' => $wpdb->get_results( "SELECT itemPointrate AS rate, COUNT(*) AS n FROM {$table} GROUP BY itemPointrate", ARRAY_A ), 'default_before' => isset( $opt['point_rate'] ) ? $opt['point_rate'] : null ); // phpcs:ignore
+					$rate  = $req->get_param( 'rate' );
+					if ( 'POST' === $req->get_method() && null !== $rate ) {
+						$rate              = max( 0, min( 100, (int) $rate ) );
+						$out['updated']    = $wpdb->query( $wpdb->prepare( "UPDATE {$table} SET itemPointrate = %s", (string) $rate ) ); // phpcs:ignore
+						$opt['point_rate'] = $rate;
+						update_option( 'usces', $opt );
+						if ( is_object( $usces ) ) {
+							$usces->options['point_rate'] = $rate;
+						}
+						wp_cache_flush();
+						$out['after'] = $wpdb->get_results( "SELECT itemPointrate AS rate, COUNT(*) AS n FROM {$table} GROUP BY itemPointrate", ARRAY_A ); // phpcs:ignore
+					}
+					return $out;
+				},
+			)
+		);
+	}
+);

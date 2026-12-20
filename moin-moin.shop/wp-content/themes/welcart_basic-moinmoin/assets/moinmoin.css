@@ -933,3 +933,18 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 
 /* 特定商取引法 law-v1 */
 .mm-law{width:100%;border-collapse:collapse;border-top:1px solid var(--mm-line)}.mm-law th,.mm-law td{padding:16px 14px;border-bottom:1px solid var(--mm-line);text-align:left;vertical-align:top;font-size:14px;line-height:1.9;font-weight:400}.mm-law th{width:210px;background:var(--mm-cream);font-size:13px;letter-spacing:.06em;color:var(--mm-sub)}.mm-law__note{margin-top:22px;font-size:13px;color:var(--mm-sub)}@media (max-width:760px){.mm-law,.mm-law tbody,.mm-law tr,.mm-law th,.mm-law td{display:block;width:auto}.mm-law th{padding:9px 12px;border-bottom:0}.mm-law td{padding:12px 4px 16px}}
+
+/* クーポンの入力欄 coupon-v1 */
+.mm-coupon{max-width:460px;margin:34px 0 0 auto;padding:20px 22px;background:var(--mm-cream);text-align:left}
+.mm-coupon__label{margin:0 0 10px;font-size:12px;letter-spacing:.14em;color:var(--mm-sub)}
+.mm-coupon__row{display:flex;gap:8px}
+.mm-coupon__row .mm-coupon__in{flex:1;min-width:0;width:auto!important;margin:0!important;text-transform:uppercase;letter-spacing:.08em}
+.mm-coupon__in::placeholder{text-transform:none;letter-spacing:0;font-size:12px;color:#b3a59b}
+.cart-page .mm-coupon button{min-width:0;padding:0 20px!important;white-space:nowrap}
+.cart-page .mm-coupon .mm-coupon__btn{border-color:var(--mm-mauve)!important;color:var(--mm-mauve)!important}
+.mm-coupon__on{margin:0;font-size:14px;display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.mm-coupon__on span{font-family:var(--mm-min);font-size:17px;color:var(--mm-mauve)}
+.cart-page .mm-coupon .mm-coupon__del{margin-left:auto!important;padding:5px 14px!important;font-size:12px!important}
+.mm-coupon__note{margin:8px 0 0;font-size:12px;color:var(--mm-sub)}
+.mm-coupon__msg{margin:8px 0 0;font-size:12px;color:#A0473C;min-height:1em}.mm-coupon__msg:empty{display:none}
+@media (max-width:760px){.mm-coupon{max-width:none;margin-left:0}}
