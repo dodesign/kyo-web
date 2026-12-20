@@ -987,3 +987,54 @@ a.mm-linecp,a.mm-linecp:hover,a.mm-linecp span,a.mm-linecp b{text-decoration:non
 .mm-regnote.is-warn{color:#A0473C}
 .cart-page .send input.mm-dim{background:#fff!important;color:var(--mm-mauve)!important;border:1px solid var(--mm-mauve)!important}
 @media (max-width:760px){.customer_form td{padding-left:0!important;padding-right:0!important}.customer_form #name_row input{width:36%!important;margin-right:10px!important}}
+
+/* パーツ保証 申請フォーム parts-v1 */
+.mm-parts{max-width:860px;margin:0 auto;padding:40px 20px 80px}
+.mm-parts__head{text-align:center;margin-bottom:48px}
+.mm-parts__en{margin:0;font-family:var(--mm-en);font-style:italic;font-size:18px;color:var(--mm-mauve);letter-spacing:.06em}
+.mm-parts__head h1{margin:6px 0 22px;font-family:var(--mm-min);font-weight:400;font-size:28px;letter-spacing:.16em}
+.mm-parts__lead{margin:0 0 26px;font-family:var(--mm-min);font-size:17px;line-height:2;letter-spacing:.1em}
+.mm-parts__points{display:inline-block;margin:0 0 24px;padding:22px 32px;list-style:none;background:var(--mm-cream);text-align:left;font-size:14px;line-height:2.1}
+.mm-parts__points li:before{content:"・";color:var(--mm-mauve)}
+.mm-parts__points b{font-weight:500;color:var(--mm-mauve);font-size:15px}
+.mm-parts__note{max-width:600px;margin:0 auto;font-size:13px;line-height:2;color:var(--mm-sub)}
+.mm-parts__form h2,.mm-parts__faq h2,.mm-parts__done h2{margin:44px 0 0;padding:0 0 12px;border-bottom:1px solid var(--mm-line,#D9C9B4);font-family:var(--mm-min);font-weight:400;font-size:19px;letter-spacing:.14em}
+.mm-parts__form table{width:100%;border-collapse:collapse;margin:0;border:0}
+.mm-parts__form th,.mm-parts__form td{padding:20px 0;border:0;border-bottom:1px solid #EFE6DA;vertical-align:top;text-align:left;background:none}
+.mm-parts__form th{width:190px;padding-right:16px;font-weight:400;font-size:14px;letter-spacing:.06em}
+.mm-parts__form th i{display:inline-block;margin-left:8px;padding:1px 7px;background:var(--mm-mauve);color:#fff;font-style:normal;font-size:10px;letter-spacing:.1em;vertical-align:1px}
+.mm-parts__form th i.is-any{background:none;border:1px solid #cdbfb2;color:var(--mm-sub)}
+.mm-parts__form input[type=text],.mm-parts__form input[type=email],.mm-parts__form textarea{width:100%;max-width:520px;padding:11px 12px;border:1px solid #cdbfb2;background:#fff;font:inherit;font-size:15px;border-radius:0}
+.mm-parts__form input.is-short{max-width:180px}
+.mm-parts__form input:focus,.mm-parts__form textarea:focus{outline:0;border-color:var(--mm-mauve)}
+.mm-parts__form input[type=file]{display:block;margin:0 0 8px;font-size:13px}
+.mm-parts__chk{display:inline-block;margin:0 18px 6px 0;font-size:14px;cursor:pointer}
+.mm-parts__desc{margin:8px 0 0;font-size:12px;line-height:1.9;color:var(--mm-sub)}.mm-parts__desc b{font-weight:500;color:#A0473C}
+.mm-parts__err{margin:6px 0 0;font-size:12px;color:#A0473C}.mm-parts__err:empty{display:none}
+.mm-parts tr.mm-other-only{display:none}.mm-parts tr.mm-other-only.is-shown{display:table-row}
+.mm-other-notice{margin:0;padding:14px 18px;background:var(--mm-cream);font-size:12px;line-height:1.9}
+.mm-parts .mm-help{margin-top:10px;font-size:12px}.mm-parts .mm-help summary{cursor:pointer;color:var(--mm-mauve);text-decoration:underline}
+.mm-parts .mm-help-body{margin-top:10px;padding:16px 18px;background:var(--mm-cream);line-height:1.9}.mm-parts .mm-mall{margin-bottom:12px}.mm-parts .mm-mall code{font-size:12px;background:#fff;padding:1px 6px}
+.mm-parts .mm-help-note{margin:0}
+.mm-lookup p,.mm-lookup-hint{margin:8px 0;font-size:12px;line-height:1.8}.mm-lookup-ok{color:#3d7a4f}.mm-lookup-ng{color:#A0473C}.mm-lookup-list{margin:6px 0;padding:0;list-style:none;font-size:13px}.mm-lookup-list li{margin:4px 0}.mm-lookup-list a{margin-left:8px;font-size:11px}
+.mm-parts__send{margin:40px 0 0;text-align:center}
+.mm-parts__send button{min-width:300px;padding:17px 30px;border:0;background:var(--mm-mauve);color:#fff;font:inherit;font-size:15px;letter-spacing:.2em;cursor:pointer;transition:opacity .2s}
+.mm-parts__send button:hover{opacity:.85}.mm-parts__send button:disabled{opacity:.5;cursor:default}
+.mm-parts__msg{margin:14px 0 0;text-align:center;font-size:13px;color:var(--mm-sub)}.mm-parts__msg.is-ng{color:#A0473C}
+.mm-parts__done{padding:8px 0 20px;font-size:14px;line-height:2.1}.mm-parts__done h2{margin-bottom:24px;text-align:center;border:0;font-size:22px}
+.mm-parts__faq{margin-top:72px}.mm-parts__faq h2{text-align:center;border:0}
+.mm-parts__faq details{border-bottom:1px solid #EFE6DA}
+.mm-parts__faq summary{padding:18px 30px 18px 4px;font-size:14px;letter-spacing:.06em;cursor:pointer;list-style:none;position:relative}
+.mm-parts__faq summary::-webkit-details-marker{display:none}
+.mm-parts__faq summary:after{content:"+";position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:18px;color:var(--mm-mauve)}
+.mm-parts__faq details[open] summary:after{content:"−"}
+.mm-parts__faq details p{margin:0;padding:0 4px 20px;font-size:13px;line-height:2;color:var(--mm-sub)}
+.mm-parts__story{margin-top:64px;text-align:center}
+.mm-parts__thanks{margin:0 0 14px;font-family:var(--mm-min);font-size:17px;letter-spacing:.14em}
+.mm-parts__omoi summary{display:inline-block;padding:9px 24px;border:1px solid var(--mm-mauve);color:var(--mm-mauve);font-size:13px;letter-spacing:.1em;cursor:pointer;list-style:none}
+.mm-parts__omoi summary::-webkit-details-marker{display:none}
+.mm-parts__omoi p{margin:34px 0 0;font-family:var(--mm-min);font-size:14px;line-height:2.2;letter-spacing:.06em}
+.mm-omoi-hr{display:block;width:40px;height:1px;margin:10px auto;background:var(--mm-mauve)}.mm-omoi-list{display:inline-block;text-align:left}
+@media (max-width:760px){.mm-parts{padding:28px 16px 60px}.mm-parts__head h1{font-size:22px}.mm-parts__lead{font-size:15px}.mm-parts__points{padding:18px 18px;font-size:13px}
+.mm-parts__form th,.mm-parts__form td{display:block;width:auto;padding:0;border:0}.mm-parts__form tr{display:block;padding:18px 0;border-bottom:1px solid #EFE6DA}.mm-parts tr.mm-other-only.is-shown{display:block}.mm-parts__form th{margin-bottom:10px}
+.mm-parts__send button{min-width:0;width:100%}.mm-parts__chk{display:block}.mm-parts__omoi p{font-size:13px;text-align:left}}
