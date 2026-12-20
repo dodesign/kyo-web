@@ -7,17 +7,56 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once get_stylesheet_directory() . '/inc/shelf.php';
+
 /**
- * 親テーマ → 子テーマの順に CSS を読む。
+ * CSS の読み込み。
+ * 親テーマは子テーマの style.css しか読まないので、親の style.css を先に読ませる。
  */
 add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_style( 'welcart-basic-parent', get_template_directory_uri() . '/style.css', array(), wp_get_theme( 'welcart_basic' )->get( 'Version' ) );
-		wp_enqueue_style( 'moinmoin-child', get_stylesheet_uri(), array( 'welcart-basic-parent' ), wp_get_theme()->get( 'Version' ) );
 	},
-	20
+	5
 );
+
+add_action(
+	'wp_enqueue_scripts',
+	function () {
+		$css = get_stylesheet_directory() . '/assets/moinmoin.css';
+		wp_enqueue_style( 'moinmoin-fonts', 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Maru+Gothic:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap', array(), null );
+		wp_enqueue_style( 'moinmoin', get_stylesheet_directory_uri() . '/assets/moinmoin.css', array( 'wc-basic-style' ), file_exists( $css ) ? filemtime( $css ) : '1' );
+	},
+	30
+);
+
+/**
+ * 店の決まりごと（1か所で変える）。
+ */
+function moinmoin_free_shipping_text() {
+	return '3,980円以上のお買い上げで送料無料';
+}
+
+function moinmoin_shops() {
+	return array(
+		'Amazon店'   => 'https://www.amazon.co.jp/stores/page/9552F5E6-7E46-4FC3-BAEC-D7ED84E8CF2C',
+		'楽天市場店' => 'https://www.rakuten.co.jp/moin-moin/',
+		'LINE'       => 'https://page.line.me/moinmoin',
+	);
+}
+
+/**
+ * トップとメニューに出す棚（スラッグ => 表示）。順番もここで決める。
+ */
+function moinmoin_shelves() {
+	return array(
+		'dollhouse' => array( 'en' => 'Dollhouse & Miniature', 'name' => 'ドールハウス・ミニチュア', 'lead' => '作りはじめたら、止まらない。' ),
+		'paper'     => array( 'en' => 'Cards, Letters & Stickers', 'name' => 'カード・レター・シール', 'lead' => '開いた瞬間、ちょっと驚く。' ),
+		'gift'      => array( 'en' => 'Wrapping & Goods', 'name' => 'ラッピング・雑貨', 'lead' => '贈る気持ちを、もうひと包み。' ),
+		'pet'       => array( 'en' => 'For Small Animals', 'name' => '小動物のおうち', 'lead' => 'ちいさな家族の、ちいさなおうち。' ),
+	);
+}
 
 /**
  * 開店前の「準備中」表示。

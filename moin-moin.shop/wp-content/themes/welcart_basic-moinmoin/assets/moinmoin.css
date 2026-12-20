@@ -1,0 +1,102 @@
+/* moin moin 公式ショップ
+   色: 白 #FFFFFF / 薄ピンク #FBF1EF / こげ茶 #4A2F27 / モーヴブラウン #8E5F68 / 線 #EADBCB */
+:root{--mm-ink:#4A2F27;--mm-sub:#6B4F45;--mm-mauve:#8E5F68;--mm-tint:#FBF1EF;--mm-cream:#FBF4EE;--mm-line:#EADBCB;--mm-line2:#D9C3A5;
+--mm-min:'Shippori Mincho','Hiragino Mincho ProN','Yu Mincho',serif;--mm-maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',Meiryo,sans-serif;--mm-en:'Cormorant Garamond',serif}
+body{background:#fff;color:var(--mm-ink);font-family:var(--mm-maru)}
+a{color:var(--mm-ink)}a:hover{color:var(--mm-mauve)}
+.mm-en{font-family:var(--mm-en);font-style:italic;color:var(--mm-mauve);font-size:20px;letter-spacing:.06em;margin:0}
+.mm-inner{max-width:1160px;margin:0 auto;padding:0 24px;box-sizing:border-box}
+.mm-section{margin-top:76px}
+
+/* 帯とヘッダー */
+.mm-topbar{background:var(--mm-ink);color:var(--mm-cream);text-align:center;font-size:13px;letter-spacing:.08em;padding:9px 16px}
+.mm-header{max-width:1160px;margin:0 auto;padding:22px 24px 0;box-sizing:border-box;background:none;border:0}
+.mm-header__row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.mm-header__search,.mm-header__nav{flex:1 1 200px;max-width:240px}
+.mm-header__search input{width:100%;min-height:36px;border:0;border-bottom:1px solid var(--mm-line2);border-radius:0;background:transparent;font:inherit;font-size:13px;color:var(--mm-ink);padding:6px 2px;box-sizing:border-box}
+.mm-header__nav{display:flex;justify-content:flex-end;gap:22px;font-size:13px}
+.mm-header__nav a{text-decoration:none;padding:12px 0}
+.mm-cartnum{display:inline-block;min-width:18px;margin-left:6px;padding:0 5px;background:var(--mm-mauve);color:#fff;border-radius:9px;font-size:11px;line-height:18px;text-align:center}
+.mm-logo{flex:1 1 260px;margin:0;text-align:center;font-weight:400}
+.mm-logo a{text-decoration:none;display:block}
+.mm-logo__name{display:block;font-family:var(--mm-en);font-style:italic;font-size:44px;line-height:1;letter-spacing:.04em;color:var(--mm-ink);margin:0}
+.mm-logo__sub{display:block;font-size:12px;letter-spacing:.3em;color:#7A5E55;margin-top:8px}
+.mm-gnav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 34px;margin-top:22px;padding:14px 0;border-top:1px solid var(--mm-line);border-bottom:1px solid var(--mm-line);font-size:14px;letter-spacing:.06em}
+.mm-gnav a{text-decoration:none;padding:6px 0;border-bottom:1px solid transparent}
+.mm-gnav a:hover{border-bottom-color:var(--mm-mauve)}
+#main.wrapper{max-width:none;width:auto;padding:0;margin:0}
+body:not(.home) #main.wrapper{max-width:1160px;margin:40px auto 0;padding:0 24px;box-sizing:border-box}
+
+/* トップ */
+.mm-hero{max-width:1160px;margin:28px auto 0;display:flex;flex-wrap:wrap;background:var(--mm-tint)}
+.mm-hero__text{flex:1 1 340px;padding:56px 48px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;gap:20px}
+.mm-hero__title{margin:0;font-family:var(--mm-min);font-weight:500;font-size:36px;line-height:1.5;letter-spacing:.06em}
+.mm-hero__lead{margin:0;font-size:15px;line-height:2;color:var(--mm-sub)}
+.mm-hero__img{flex:1 1 380px;min-height:380px;position:relative;background:#F3E4E1}
+.mm-hero__img img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.mm-btn{align-self:flex-start;background:var(--mm-mauve);color:#fff;padding:14px 40px;font-size:14px;letter-spacing:.14em;text-decoration:none}
+.mm-btn:hover{background:#7A4F58;color:#fff}
+.mm-band{margin-top:80px;background:var(--mm-tint);padding:64px 0}
+.mm-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;padding-bottom:16px;border-bottom:1px solid var(--mm-line2);margin-bottom:24px}
+.mm-head h2,.mm-guide h2,.mm-othershops h2{margin:4px 0 0;font-family:var(--mm-min);font-weight:500;font-size:24px;letter-spacing:.1em;color:var(--mm-ink);border:0;padding:0;background:none}
+.mm-head--center{display:block;text-align:center;border:0;margin-bottom:32px}
+.mm-head__lead{margin:8px 0 0;font-size:13px;color:var(--mm-sub)}
+.mm-more{font-size:13px;letter-spacing:.1em;text-decoration:none;border-bottom:1px solid var(--mm-ink);padding:10px 0 4px}
+.mm-note{background:var(--mm-cream);padding:18px 22px;margin:0 0 24px;font-size:13px;line-height:1.9;color:var(--mm-sub)}
+.mm-empty{font-size:13px;color:var(--mm-sub);padding:24px 0}
+
+/* 棚と商品カード（トップ・リンクページ共通） */
+.mm-shelf{display:grid;gap:28px;grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+.mm-shelf--grid5{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:24px}
+.mm-shelf--scroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 18px 10px;margin:0 -18px;-webkit-overflow-scrolling:touch}
+.mm-shelf--scroll .mm-card{flex:0 0 40%;max-width:210px;scroll-snap-align:start;background:#fff;border:1px solid var(--mm-line);padding:8px 8px 10px}
+.mm-card{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--mm-ink)}
+.mm-card__img{position:relative;display:block;background:#fff;border:1px solid #F1E6DA}
+.mm-card__img img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:cover}
+.mm-card:hover img{opacity:.88}
+.mm-card__rank{position:absolute;top:0;left:0;width:38px;height:38px;background:var(--mm-ink);color:var(--mm-cream);font-family:var(--mm-en);font-size:20px;display:flex;align-items:center;justify-content:center}
+.mm-card__name{font-size:14px;line-height:1.7}
+.mm-card__price{font-size:15px}
+.mm-card__price small{font-size:11px;color:#7A5E55}
+
+/* はじめての方へ */
+.mm-guide{border:1px solid var(--mm-line2);padding:44px 32px;text-align:center}
+.mm-guide__cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:32px;margin-top:30px}
+.mm-guide__cols .mm-en{font-size:30px}
+.mm-guide__cols h3{font-size:16px;font-weight:500;margin:6px 0 8px;border:0;padding:0;background:none;color:var(--mm-ink)}
+.mm-guide__cols p{font-size:13px;line-height:1.9;color:var(--mm-sub);margin:0}
+
+/* ほかのお店・フッター */
+.mm-othershops{max-width:1160px;margin:72px auto 0;padding:0 24px;box-sizing:border-box;text-align:center}
+.mm-othershops h2{font-size:20px}
+.mm-othershops p{margin:10px 0 22px;font-size:13px;color:var(--mm-sub)}
+.mm-othershops__links{display:flex;flex-wrap:wrap;justify-content:center;gap:14px}
+.mm-othershops__links a{border:1px solid var(--mm-ink);padding:13px 34px;font-size:14px;letter-spacing:.08em;text-decoration:none;background:#fff}
+.mm-footer{margin-top:72px;background:var(--mm-ink);color:var(--mm-cream);padding:56px 24px 40px;border:0}
+.mm-footer a{color:var(--mm-cream);text-decoration:underline}
+.mm-footer__cols{max-width:1160px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:36px;font-size:13px;line-height:2;text-align:left}
+.mm-footer__cols h3{font-size:14px;font-weight:500;letter-spacing:.12em;padding:0 0 8px;margin:0 0 10px;border:0;border-bottom:1px solid #7A5E55;color:var(--mm-cream);background:none}
+.mm-footer__cols p{margin:0}
+.mm-footer__menu{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px 24px;margin:36px 0 0;padding:0;font-size:12px}
+.mm-footer__logo{font-family:var(--mm-en);font-style:italic;font-size:30px;text-align:center;margin:36px 0 0;color:var(--mm-cream)}
+.mm-footer .copyright{text-align:center;font-size:12px;color:#E4D3C4;margin:8px 0 0;background:none;border:0;padding:0}
+
+/* リンクページ */
+body.mm-links-page{background:var(--mm-cream)}
+.mm-links{max-width:520px;margin:0 auto;padding:36px 18px 48px;box-sizing:border-box}
+.mm-links header{text-align:center}
+.mm-links__lead{margin:14px 0 0;font-size:14px;line-height:1.8;color:var(--mm-sub)}
+.mm-links__btns{display:grid;gap:12px;margin:26px 0 8px}
+.mm-links__btns a{display:flex;align-items:center;justify-content:center;min-height:56px;padding:10px 16px;border-radius:999px;background:var(--mm-ink);color:#fff;text-decoration:none;font-weight:500;font-size:16px}
+.mm-links__btns a:hover{background:var(--mm-mauve);color:#fff}
+.mm-links section{margin-top:34px}
+.mm-links h2{font-family:var(--mm-min);font-weight:500;font-size:19px;margin:0;border:0;padding:0;background:none;color:var(--mm-ink)}
+.mm-links__sub{margin:2px 0 12px;font-size:13px;color:var(--mm-sub)}
+.mm-links footer{margin-top:40px;text-align:center;font-size:11px;color:var(--mm-sub)}
+
+@media (max-width:600px){
+.mm-hero__text{padding:36px 24px}.mm-hero__title{font-size:28px}.mm-hero__img{min-height:260px}
+.mm-logo{order:-1;flex-basis:100%}.mm-header__search,.mm-header__nav{max-width:none}
+.mm-shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mm-section{margin-top:56px}
+}
