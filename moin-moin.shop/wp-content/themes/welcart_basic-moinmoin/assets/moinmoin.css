@@ -922,3 +922,4 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 }
 #primary:has(>.cart-page),#primary:has(>.member-page){float:none!important;width:100%!important;max-width:none;margin:0 auto!important}/* shop-v2 */
 .customer_form td.name_td,.customer_form #furikana_row td{white-space:nowrap}
+.cart-page,.member-page{float:none!important;width:auto!important;margin-left:auto!important;margin-right:auto!important}/* shop-v3 */
