@@ -258,6 +258,16 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-cat-hairball{width:12px;height:7px;bottom:1px;left:50%;margin-left:-6px;border-radius:63% 52% 38% 55%;background:#281e21;transform:scale(0);transform-origin:bottom;z-index:3}
 .mm-cat-hairball::after{content:"";position:absolute;top:2px;left:8px;width:7px;height:5px;border:1px solid #281e21;border-left:0;border-bottom:0;border-radius:50%;transform:rotate(-23deg)}
 
+/* 一周して腰を下ろし、鼻先をしっぽに埋める。 */
+.mm-buddy .is-curl svg{height:29px}
+.mm-buddy .is-curl .c-nest{transform-origin:50% 80%;animation:mmNuzzle 1.1s ease-in-out both}
+.mm-buddy .is-curl .c-wrap{stroke-dasharray:125;animation:mmWrapTail 1s ease-out both}
+.mm-buddy .is-curl.r-tail .c-wrap{transform-origin:12% 60%;animation:mmTwitch 1.3s ease-in-out 2}
+@keyframes mmNuzzle{from{transform:translate(4px,-9px) rotate(-9deg)}to{transform:translate(-3px,3px) rotate(9deg)}}
+@keyframes mmWrapTail{from{stroke-dashoffset:79}to{stroke-dashoffset:0}}
+@media(max-width:760px){.mm-buddy .is-curl svg{height:24px}}
+
+
 /* 香箱は手足をしまう。うたた寝の前足はあごの下からゆっくり滑り出す。 */
 .mm-buddy .is-loaf svg{height:29px}
 .mm-buddy .is-loaf .c-head{transform-origin:50% 90%;animation:mmDoze 4.6s ease-in-out infinite}
