@@ -212,7 +212,7 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-buddy.is-left .mm-buddy__flip{transform:scaleX(-1)}
 .mm-buddy__in{display:block;line-height:0;transform-origin:50% 100%;transition:transform .16s}
 .mm-buddy svg{display:block;width:auto;fill:currentColor;overflow:visible}
-.mm-buddy .is-sit svg{height:44px}.mm-buddy .is-walk svg{height:30px}.mm-buddy .is-sleep svg{height:19px}.mm-buddy .is-back svg{height:20px}.mm-buddy .is-hiss svg{height:35px}
+.mm-buddy .is-sit svg{height:44px}.mm-buddy .is-walk svg{height:36px}.mm-buddy .is-sleep svg{height:23px}.mm-buddy .is-back svg{height:28px}.mm-buddy .is-hiss svg{height:35px}
 .mm-buddy path,.mm-buddy g,.mm-buddy ellipse,.mm-buddy circle{transform-box:fill-box}
 
 /* 座る：しっぽをパタパタ、耳、前足（肩とひじで曲がる） */
@@ -230,43 +230,41 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-buddy .is-stare .c-head{animation:mmTilt 2.6s ease-in-out 1}
 .mm-buddy .is-startle .c-ear{animation:mmEar 1s ease-in-out 2}
 .mm-buddy .is-startle{animation:mmJolt .4s ease-out 1}
-/* 忍び足 */
-.mm-buddy .is-walk .c-tail{transform-origin:100% 0%;animation:mmTailLow 1.8s ease-in-out infinite}
-.mm-buddy .is-walk svg{animation:mmBob 1s ease-in-out infinite}
-.mm-buddy .is-walk .c-head{transform-origin:0% 60%;animation:mmNod 1s ease-in-out infinite}
-.mm-buddy .is-walk .f1,.mm-buddy .is-walk .f2{transform-origin:33% 0%;animation:mmStep 1s linear infinite}
-.mm-buddy .is-walk .h1,.mm-buddy .is-walk .h2{transform-origin:0% 0%;animation:mmStep 1s linear infinite}
-.mm-buddy .is-walk .f1 .shin,.mm-buddy .is-walk .f2 .shin{transform-origin:0% 0%;animation:mmShin 1s linear infinite}
-.mm-buddy .is-walk .h1 .shin,.mm-buddy .is-walk .h2 .shin{transform-origin:100% 0%;animation:mmShinH 1s linear infinite}
-.mm-buddy .is-walk .f2,.mm-buddy .is-walk .f2 .shin{animation-delay:-.5s}
-.mm-buddy .is-walk .h2,.mm-buddy .is-walk .h2 .shin{animation-delay:-.12s}
-.mm-buddy .is-walk .h1,.mm-buddy .is-walk .h1 .shin{animation-delay:-.62s}
-/* 匂いをかぐ・すりすり */
-.mm-buddy .is-sniff svg{animation:none;transform:rotate(7deg);transform-origin:30% 100%}
-.mm-buddy .is-sniff .leg,.mm-buddy .is-sniff .shin{animation:none!important}
-.mm-buddy .is-sniff .c-head{animation:mmSniff .5s ease-in-out infinite}
+/* 横姿の関節と足先は移動距離に合わせて cats.js で描き直す。 */
+.mm-buddy .is-walk g,.mm-buddy .is-walk .c-leg{transform-box:view-box}
 .mm-buddy .is-rub{animation:mmRub 1.1s ease-in-out 2}
-.mm-buddy .is-rub .c-tail{animation:none;transform:rotate(70deg)}
-/* 跳ぶ */
-.mm-buddy .is-crouch,.mm-buddy .is-land{transform:scale(1.06,.72)}
-.mm-buddy .is-crouch svg,.mm-buddy .is-land svg,.mm-buddy .is-air svg{animation:none}
-.mm-buddy .is-crouch .leg,.mm-buddy .is-land .leg,.mm-buddy .is-crouch .shin,.mm-buddy .is-land .shin,.mm-buddy .is-air .shin,.mm-buddy .is-air .c-head{animation:none!important}
-.mm-buddy .is-air .f1,.mm-buddy .is-air .f2{animation:none;transform:rotate(-62deg)}
-.mm-buddy .is-air .h1,.mm-buddy .is-air .h2{animation:none;transform:rotate(52deg)}
-.mm-buddy .is-air .c-tail{animation:none;transform:rotate(50deg)}
-/* 寝る：しっぽは下に垂れてフリフリ。足が出てきて、へそ天へ */
-.mm-buddy .c-hang{transform-origin:0% 0%;animation:mmHangSlow 6s ease-in-out infinite}
-.mm-buddy .is-sleep .c-breath{transform-origin:50% 100%;animation:mmBreath 3.6s ease-in-out infinite}
-.mm-buddy .c-out{opacity:0;transition:opacity .8s}
-.mm-buddy .is-s1 .c-out1,.mm-buddy .is-s2 .c-out2{opacity:1}
-.mm-buddy .is-s1 .c-out1{transform-origin:0% 0%;animation:mmHang 3s ease-in-out infinite}
-.mm-buddy .is-back .c-kick{transform-origin:0% 100%;animation:mmTwitch 3.4s ease-in-out infinite}
-.mm-buddy .is-back .c-kick2{transform-origin:0% 100%;animation:mmTwitch 3.4s ease-in-out 1.1s infinite}
-.mm-buddy .is-wiggle{animation:mmWiggle .7s ease-in-out 3}
+/* 前足をなめて耳の横から頬へ。肩・手首・首を同じ周期で動かす。 */
+.mm-buddy .is-groom .c-arm{transform-box:view-box;transform-origin:45px 46px;animation:mmWashArm 3.3s ease-in-out 2}
+.mm-buddy .is-groom .c-fore{transform-box:view-box;transform-origin:46px 63px;animation:mmWashPaw 3.3s ease-in-out 2}
+.mm-buddy .is-groom .c-head{transform-box:view-box;transform-origin:42px 25px;animation:mmWashHead 3.3s ease-in-out 2}
+@keyframes mmWashArm{
+	0%,100%{transform:rotate(0)}
+	18%,48%,86%{transform:rotate(-48deg)}
+	60%,75%{transform:rotate(-112deg)}
+	68%,82%{transform:rotate(-68deg)}
+}
+@keyframes mmWashPaw{
+	0%,100%{transform:rotate(0)}
+	18%,48%,86%{transform:rotate(-117deg)}
+	60%,75%{transform:rotate(-83deg)}
+	68%,82%{transform:rotate(-101deg)}
+}
+@keyframes mmWashHead{
+	0%,100%{transform:none}
+	15%,31%,45%,85%{transform:translate(3px,5px) rotate(23deg)}
+	23%,38%,51%{transform:translate(5px,10px) rotate(39deg)}
+	60%,75%{transform:translate(1px,3px) rotate(12deg)}
+	68%,82%{transform:translate(-1px,6px) rotate(26deg)}
+}
+/* 寝息でお腹が上下。あごの下に足をしまったまま寝返り。 */
+.mm-buddy .c-hang{transform-origin:40% 0%;animation:mmHangSlow 6s ease-in-out infinite}
+.mm-buddy .c-breath{transform-origin:50% 100%;animation:mmBreath 3.6s ease-in-out infinite}
+.mm-buddy .is-back{animation:mmRoll .55s ease-out}
+@keyframes mmRoll{0%{transform:scale(.96,.76) rotate(-5deg)}65%{transform:scale(1,1.04) rotate(3deg)}100%{transform:none}}
+.mm-buddy .is-back.is-wiggle{animation:mmWiggle .7s ease-in-out 3}
 .mm-buddy .is-hiss svg{animation:mmShake .12s linear infinite}
 .mm-buddy .is-hiss .c-tail{transform-origin:100% 100%;animation:mmPata .5s ease-in-out infinite}
 @keyframes mmPata{0%,100%{transform:rotate(6deg)}12%{transform:rotate(-26deg)}24%{transform:rotate(4deg)}36%{transform:rotate(-22deg)}50%{transform:rotate(6deg)}78%{transform:rotate(-10deg)}}
-@keyframes mmTailLow{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
 @keyframes mmHang{0%,100%{transform:rotate(-13deg)}50%{transform:rotate(15deg)}}
 @keyframes mmEar{0%,86%,100%{transform:rotate(0)}90%{transform:rotate(16deg)}95%{transform:rotate(-4deg)}}
 @keyframes mmBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.07)}}
@@ -275,12 +273,6 @@ body.mm-has-buybar{padding-bottom:112px}
 @keyframes mmFlick{0%,18%,100%{transform:rotate(0)}30%{transform:rotate(-46deg)}42%{transform:rotate(22deg)}54%{transform:rotate(-46deg)}66%{transform:rotate(22deg)}80%{transform:rotate(-20deg)}}
 @keyframes mmTilt{0%,100%{transform:rotate(0)}25%,75%{transform:rotate(9deg)}}
 @keyframes mmJolt{0%{transform:translateY(0)}40%{transform:translateY(-7px)}100%{transform:translateY(0)}}
-@keyframes mmStep{0%{transform:rotate(22deg)}40%{transform:rotate(-24deg)}100%{transform:rotate(22deg)}}
-@keyframes mmShin{0%,40%,100%{transform:rotate(0)}18%{transform:rotate(42deg)}}
-@keyframes mmShinH{0%,40%,100%{transform:rotate(0)}18%{transform:rotate(-30deg)}}
-@keyframes mmNod{0%,100%{transform:rotate(3deg)}50%{transform:rotate(6deg)}}
-@keyframes mmSniff{0%,100%{transform:rotate(14deg)}50%{transform:rotate(19deg)}}
-@keyframes mmBob{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(1px)}}
 @keyframes mmRub{0%,100%{transform:translateX(0) rotate(0)}30%{transform:translateX(12px) rotate(-5deg)}70%{transform:translateX(-10px) rotate(4deg)}}
 @keyframes mmTwitch{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-16deg)}92%{transform:rotate(8deg)}}
 @keyframes mmWiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(5deg)}70%{transform:rotate(-5deg)}}
@@ -288,7 +280,7 @@ body.mm-has-buybar{padding-bottom:112px}
 .mm-peek{position:fixed;bottom:0;left:50%;width:58px;margin-left:-29px;line-height:0;color:#40222A;pointer-events:none;z-index:70;transform:translateY(105%);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
 .mm-peek svg{width:100%;height:auto;display:block;fill:currentColor}
 .mm-peek.is-up{transform:translateY(8%)}
-@media (max-width:760px){.mm-mark{width:36px;height:36px;vertical-align:-7px;margin-right:8px}.mm-buddy .is-sit svg{height:36px}.mm-buddy .is-walk svg{height:25px}.mm-buddy .is-sleep svg{height:16px}.mm-buddy .is-back svg{height:17px}.mm-buddy .is-hiss svg{height:29px}.mm-peek{width:48px;margin-left:-24px}}
+@media (max-width:760px){.mm-mark{width:36px;height:36px;vertical-align:-7px;margin-right:8px}.mm-buddy .is-sit svg{height:36px}.mm-buddy .is-walk svg{height:30px}.mm-buddy .is-sleep svg{height:19px}.mm-buddy .is-back svg{height:23px}.mm-buddy .is-hiss svg{height:29px}.mm-peek{width:48px;margin-left:-24px}}
 
 /* しっぽ・耳のバリエーション（cats.js が数秒ごとに入れ替える） */
 .mm-buddy .is-sit.v-pata .c-tail{animation:mmPata 2.2s ease-in-out infinite}

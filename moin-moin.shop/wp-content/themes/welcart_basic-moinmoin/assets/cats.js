@@ -1,9 +1,9 @@
 /*
  * 1) 商品ページ：スクロールしてもついてくる「カートに入れる／ほかのお店」の帯
  * 2) ロゴの猫が1匹だけ、ページの中をついてくる
- *    上ではヘッダーのロゴマーク（耳をパタパタ・手を振る）。スクロールすると細身の猫になって、
- *    区切りの線・写真・帯の上へ飛び降りる。座る・忍び足・匂いをかぐ・ちょいちょい・振り向く・
- *    丸まって寝る→足が出る→へそ天。しっぽや耳の動きは数秒ごとにランダムに入れ替わる。
+ *    上ではヘッダーのロゴマーク（耳をパタパタ・手を振る）。スクロールすると横向きの猫になって、
+ *    区切りの線・写真・帯の上へ飛び降りる。座る・歩く・伸び・毛づくろい・匂いをかぐ・ちょいちょい・振り向く・
+ *    丸まって寝る→へそ天。しっぽや耳の動きは数秒ごとにランダムに入れ替わる。
  *    マウスやタップには、すりすり・猫パンチ・シャー・逃げる・へそ天。
  *    追いかける前に画面の下から覗くこともある。フッターのロゴが見えたら白いマークに戻る。
  */
@@ -51,13 +51,29 @@
 	var HEAD = '<ellipse cx="48" cy="18" rx="10" ry="8.5"/><path class="c-ear2" d="M41 13 L40 1 L48 9 Z"/><path class="c-ear" d="M50 9 L57 1 L57 13 Z"/><path d="M56 17 L61 21 L56 23 Z"/>';
 	var SVG = {
 		sit: '<svg viewBox="0 0 70 84"><path class="c-tail" d="M18 79 C6 81 -4 76 -8 64" ' + K + '"4.2"/><path d="M16 81 C9 66 15 46 29 36 C33 30 38 26 42 24 L50 28 C50 40 47 52 47 81 Z"/><ellipse cx="24" cy="70" rx="12" ry="11"/><path d="M39 46 L41 80" ' + K + '"4.5"/><g class="c-arm"><path d="M45 46 L46 63" ' + K + '"4.5"/><g class="c-fore"><path d="M46 63 L47 78" ' + K + '"4.5"/><ellipse cx="48.5" cy="80" rx="4.2" ry="2.6"/></g></g><g class="c-head">' + HEAD + '</g></svg>',
-		walk: '<svg viewBox="0 0 150 68"><path class="c-tail" d="M30 33 C16 34 8 44 4 52 C2 58 6 60 10 56" ' + K + '"4"/>'
-			+ '<g ' + K + '"4.3"><g class="leg f2"><path d="M97 42 L95 54"/><g class="shin"><path d="M95 54 L97 64 L101 64"/></g></g><g class="leg h2"><path d="M33 40 L40 52"/><g class="shin"><path d="M40 52 L33 58 L35 64 L39 64"/></g></g></g>'
-			+ '<path d="M28 31 C38 24 58 26 72 28 C84 25 96 25 104 28 C110 30 112 38 108 44 C98 49 84 48 74 46 C62 49 46 50 36 46 C28 43 24 36 28 31 Z"/>'
-			+ '<g class="c-head"><path d="M98 27 L118 20 L122 34 L104 44 Z"/><ellipse cx="124" cy="26" rx="10" ry="8.5"/><path d="M131 23 L138 28 L131 32 Z"/><path d="M116 20 L115 8 L123 17 Z"/><path d="M124 17 L130 8 L131 20 Z"/></g>'
-			+ '<g ' + K + '"4.5"><g class="leg f1"><path d="M102 42 L100 54"/><g class="shin"><path d="M100 54 L102 64 L106 64"/></g></g><g class="leg h1"><path d="M38 40 L45 52"/><g class="shin"><path d="M45 52 L38 58 L40 64 L44 64"/></g></g></g></svg>',
-		sleep: '<svg viewBox="0 0 96 41"><path class="c-hang" d="M84 33 C92 37 93 51 88 62" ' + K + '"4.2"/><path class="c-out c-out2" d="M66 14 C68 6 72 2 76 1" ' + K + '"4.3"/><path class="c-out c-out1" d="M56 34 C58 42 58 48 56 53" ' + K + '"4.3"/><g class="c-breath"><path d="M12 39 C8 21 30 9 54 9 C78 9 92 23 88 39 Z"/></g><ellipse cx="20" cy="29" rx="11" ry="9"/><path class="c-ear2" d="M11 24 L9 13 L18 20 Z"/><path class="c-ear" d="M21 19 L29 13 L29 23 Z"/></svg>',
-		back: '<svg viewBox="0 0 110 46"><path class="c-hang" d="M88 36 C98 38 100 50 96 62" ' + K + '"4.2"/><ellipse cx="58" cy="34" rx="32" ry="10"/><circle cx="22" cy="34" r="10"/><path d="M14 29 L4 25 L12 39 Z"/><path d="M15 40 L7 46 L22 45 Z"/><path class="c-kick" d="M42 27 C40 18 43 13 47 11" ' + K + '"4.3"/><path d="M52 25 C52 17 55 13 59 12" ' + K + '"4.3"/><path class="c-kick2" d="M72 25 C74 17 78 14 82 14" ' + K + '"4.3"/><path d="M80 28 C86 22 90 20 94 20" ' + K + '"4.3"/></svg>',
+		/* 横姿は同じ骨格で歩行・伸び・跳躍を描く。奥の脚を先に描画。 */
+		walk: '<svg viewBox="0 0 142 72"><g class="c-spine">'
+			+ '<path class="c-tail" ' + K + '"5.4"/><g opacity=".82"><path class="c-leg"/><path class="c-leg"/></g>'
+			+ '<path class="c-body"/><path class="c-leg"/><path class="c-leg"/>'
+			+ '<g class="c-head"><path d="M-14 3 Q-13 -1 -11 -4 L-12 -17 Q-12 -19 -10 -17 L-2 -10 Q1 -11 4 -10 L10 -16 Q11 -17 11 -15 L10 -5 Q12 -3 12 0 L16 3 Q16 5 13 6 Q12 11 3 10 L-7 10Z"/></g>'
+			+ '</g></svg>',
+		sleep: '<svg viewBox="0 0 108 46">'
+			+ '<path class="c-hang" d="M15 33 C4 36 3 46 7 57 Q10 65 14 64" ' + K + '"5.5"/>'
+			+ '<path class="c-breath" d="M13 42 C3 30 14 9 37 7 C57 4 73 10 81 24 Q86 31 84 42 C65 46 25 47 13 42Z"/>'
+			+ '<path d="M58 36 Q67 31 77 36 L96 39 Q103 40 101 44 L67 45Z"/>'
+			+ '<g class="c-head"><path d="M68 30 C67 15 90 12 94 26 L98 30 Q99 38 84 40 Q69 40 68 30"/>'
+			+ '<path class="c-ear2" d="M70 26 L68 10 Q72 10 81 20Z"/><path class="c-ear" d="M81 20 L92 12 L91 27Z"/>'
+			+ '<path d="M85 28 q3 3 6 0" fill="none" stroke="#FBF1EF" stroke-width="1.7" stroke-linecap="round"/></g></svg>',
+		back: '<svg viewBox="0 0 116 57">'
+			+ '<path class="c-hang" d="M19 44 C7 42 1 53 7 66 Q10 72 15 71" ' + K + '"5.4"/>'
+			+ '<path class="c-breath" d="M16 44 C8 29 20 15 36 14 C50 12 57 18 67 18 C84 17 94 29 91 44 C88 57 66 56 47 56 Q22 56 16 44Z"/>'
+			+ '<path class="c-kick2" d="M22 29 Q12 16 14 10 Q19 4 23 12 L33 22 L37 32Z"/>'
+			+ '<path d="M34 23 L32 6 Q33 0 39 4 Q42 6 40 10 L47 23Z"/>'
+			+ '<path class="c-kick" d="M65 26 Q68 10 62 8 Q54 7 56 13 L58 15 L55 25Z"/>'
+			+ '<path d="M83 30 Q89 13 82 10 Q75 8 75 14 L77 17 L72 25Z"/>'
+			+ '<g transform="translate(95 41) rotate(50)"><ellipse rx="14" ry="12"/>'
+			+ '<path class="c-ear" d="M-11 -4 L-13 -17 L0 -10Z"/><path class="c-ear2" d="M2 -10 L12 -16 L12 -3Z"/>'
+			+ '<path d="M-9 -1 q3 3 6 0 M3 -1 q3 3 6 0" stroke="#FBF1EF" stroke-width="1.8" stroke-linecap="round" fill="none"/></g></svg>',
 		hiss: '<svg viewBox="0 0 112 71"><path class="c-tail" d="M20 44 C12 34 12 16 20 4" ' + K + '"8"/><path d="M26 44 L24 68" ' + K + '"4.5"/><path d="M34 44 L34 68" ' + K + '"4.5"/><path d="M80 44 L82 68" ' + K + '"4.5"/><path d="M88 42 L92 68" ' + K + '"4.5"/><path d="M18 48 C18 22 38 6 58 6 C76 6 90 18 94 36 L96 48 L84 50 C76 40 44 38 30 50 Z"/><ellipse cx="98" cy="40" rx="9.5" ry="8"/><path d="M90 36 L84 28 L95 32 Z"/><path d="M98 32 L102 24 L105 34 Z"/><path d="M103 42 L109 44.5 L103 47 Z" fill="#FBF1EF"/></svg>',
 		peek: '<svg viewBox="0 0 64 36"><circle cx="32" cy="32" r="17"/><path d="M18 22 L15 4 L29 16 Z"/><path d="M35 16 L49 4 L46 22 Z"/><ellipse cx="9" cy="33" rx="6" ry="4"/><ellipse cx="55" cy="33" rx="6" ry="4"/><ellipse cx="25" cy="29" rx="2.2" ry="3" fill="#FBF1EF"/><ellipse cx="39" cy="29" rx="2.2" ry="3" fill="#FBF1EF"/></svg>'
 	};
@@ -90,7 +106,7 @@
 	function sy() { return window.pageYOffset; }
 	function vh() { return window.innerHeight; }
 	function vw() { return document.documentElement.clientWidth; }
-	function tr(p) { return 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)'; }
+	function tr(p) { return 'translate(' + p.x + 'px,' + p.y + 'px)'; }
 	function place(x, y) { S.x = x; S.y = y; b.style.transform = tr(S); }
 	function dress() {
 		var v = VAR[S.pose];
@@ -111,10 +127,110 @@
 	function asleep() { return S.pose === 'sleep' || S.pose === 'back'; }
 	function hello(el) { el.classList.remove('is-hello'); void el.offsetWidth; el.classList.add('is-hello'); setTimeout(function () { el.classList.remove('is-hello'); }, 1900); }
 
+	/* 足元を y=72 に揃える。距離は SVG の座標、時刻は 0〜1。 */
+	var stride = 56, tau = 2 * Math.PI;
+	function ease(t) { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }
+	function mix(a, b, t) { return a + (b - a) * t; }
+	function motion(ms, draw, done) {
+		draw(0);
+		var start;
+		function frame(now) {
+			if (start === undefined) { start = now; }
+			var t = Math.min(1, (now - start) / ms);
+			draw(t);
+			if (t < 1) { requestAnimationFrame(frame); }
+			else { done(); }
+		}
+		requestAnimationFrame(frame);
+	}
+
+	/* 接地中は移動した距離だけ足を引き、離地中だけ手首・かかとを畳んで前へ。 */
+	function step(phase, front) {
+		var stance = .59, p = phase % 1;
+		var swing = clamp((p - stance) / (1 - stance), 0, 1);
+		var lift = Math.sin(Math.PI * swing);
+		return {
+			x: (front ? 92 : 49) + stride * (stance / 2 - p + ease(swing)),
+			y: 69 - (front ? 9 : 7) * lift,
+			fold: lift
+		};
+	}
+
+	function leg(x, y, paw, front) {
+		var u = paw.x, v = paw.y, dx = u - x, dy = v - y;
+		var bend = clamp((dy - 10) / 21, 0, 1);
+		var knee = x + dx * .41 + (front ? -4 : 5.5) * bend;
+		var ky = y + dy * .4;
+		var heel = x + dx * .8 + (front ? 4 * paw.fold : -5.5 * bend);
+		var hy = y + dy * (front ? .81 : .69) - 1.5 * paw.fold;
+		var thigh = front ? 7 : 11, joint = front ? 4 : 6.2;
+		/* 腿から足首に向けて細くし、関節の両側を曲線でつなぐ。 */
+		function edge(side) {
+			var k = knee + joint * side, h = heel + 2.9 * side;
+			return [x + thigh * side, y - 3, k, ky, (k + h) / 2, (ky + hy) / 2, h, hy];
+		}
+		var l = edge(-1), r = edge(1);
+		return ['M', l[0], l[1],
+			'Q', l[2], l[3], l[4], l[5], 'Q', l[6], l[7], u - 2.6, v,
+			'Q', u - 2.8, v + 3, u, v + 3, 'L', u + 5, v + 3,
+			'C', u + 9, v + 3, u + 7, v - 2, u + 2.8, v - 2,
+			'Q', r[6], r[7], r[4], r[5], 'Q', r[2], r[3], r[0], r[1], 'Z'].join(' ');
+	}
+
+	function sideView() {
+		var spine = inn.querySelector('.c-spine');
+		var legs = spine.querySelectorAll('.c-leg');
+		var tail = spine.querySelector('.c-tail'), body = spine.querySelector('.c-body');
+		var head = spine.querySelector('.c-head');
+		return function (o) {
+			var phase = o.phase || 0, beat = phase * tau, walking = o.phase !== undefined;
+			var bow = o.bow || 0, low = o.low || 0, kick = o.kick || 0, reach = o.reach || 0;
+			var angle = o.angle || 0, sniff = o.sniff || 0;
+			var hip = 48 - bow * 4 - kick * 3 + low * 4;
+			var chest = 92 + bow * 4 + kick * 3 - low * 4;
+			var a = 34 + low * 17 - bow * 5 + (walking ? 1.4 * Math.cos(2 * beat + 2.4) : 0);
+			var b = 35 + low * 15 + bow * 22 + sniff * 10 + (walking ? 1.6 * Math.cos(2 * beat) : 0);
+			var nx = chest + 18 - low * 3, ny = b - 14 + bow * 16 + sniff * 20 + low * 7;
+			var arch = (a + b) / 2 - 13 + bow * 7;
+			var sway = Math.sin(beat - .7) * 4 + (o.sway || 0);
+			var tip = 7 + 23 * kick + sway + (walking ? 4 * Math.cos(beat) : 0);
+			spine.setAttribute('transform', 'rotate(' + angle + ' 70 35)');
+			tail.setAttribute('d', ['M', hip - 9, a - 4,
+				'C', hip - 33, a - 5, 24 + sway, tip - 4, 11 + sway, tip,
+				'Q', 4 + sway, tip + 1, 5 + sway, tip + 7].join(' '));
+			body.setAttribute('d', ['M', hip - 12, a + 4,
+				'C', hip - 20, a - 14, hip - 2, a - 19, hip + 10, a - 16,
+				'C', hip + 23, arch, chest - 14, b - 17, chest - 3, b - 16,
+				'Q', chest + 6, b - 16, nx - 4, ny - 5,
+				'L', nx, ny + 7, 'Q', chest + 12, b + 11, chest, b + 13,
+				'C', chest - 17, b + 16, hip + 22, a + 5, hip + 11, a + 12,
+				'Q', hip - 6, a + 18, hip - 12, a + 4, 'Z'].join(' '));
+			head.setAttribute('transform', 'translate(' + nx + ' ' + ny + ') rotate(' +
+				(5 + 14 * bow + 30 * sniff - angle * .48 + (walking ? 2 * Math.sin(2 * beat) : 0)) + ')');
+			for (var i = 0; i < 4; i++) {
+				var front = i % 2 === 1, far = i < 2, offset = far ? -4 : 3;
+				var paw = walking ? step(phase + (far ? .5 : 0) + (front ? 0 : .2), front) :
+					{ x: (front ? 93 + bow * 43 : 48) + offset, y: 69, fold: 0 };
+				if (front) {
+					paw.x += 13 * kick + 24 * reach;
+					paw.y -= 16 * kick + 12 * reach + (far ? 3 * reach : 0);
+					paw.fold += .5 * kick;
+				} else {
+					/* 踏み切りでは後ろ脚全体を股関節から後方へ伸ばす。 */
+					legs[i].setAttribute('transform', 'rotate(' + (65 * kick) + ' ' + hip + ' ' + a + ')');
+					paw.x -= 4 * kick + 10 * reach;
+					paw.y -= 19 * reach;
+					paw.fold += reach;
+				}
+				legs[i].setAttribute('d', leg(front ? chest : hip, front ? b : a, paw, front));
+			}
+		};
+	}
+
 	function ledgeOf(el, bottom) {
 		var r = el.getBoundingClientRect();
 		if (r.width < 50 || r.height === 0) { return null; }
-		var pad = Math.min(24, r.width * 0.2);
+		var pad = Math.min(34, r.width * 0.35);
 		return { el: el, bottom: bottom, fixed: /mm-buybar|mm-totop/.test(el.className), y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: r.left + window.pageXOffset + pad, x1: r.right + window.pageXOffset - pad };
 	}
 	function ledges() {
@@ -131,43 +247,63 @@
 		for (i = 0; i < all.length; i++) { if (all[i].y > y0 && all[i].y < y1 && all[i].el !== (S.ledge && S.ledge.el)) { c.push(all[i]); } }
 		if (!c.length) { return null; }
 		var m = recentMouse(), ref = m ? m.y : sy() + vh() * 0.55;
-		c.sort(function (p, q) { return Math.abs(p.y - ref) - Math.abs(q.y - ref); });
-		var l = c[Math.floor(Math.pow(Math.random(), 2) * Math.min(3, c.length))];
+		function score(l) {
+			var dx = Math.abs(clamp(S.x, l.x0, l.x1) - S.x);
+			return Math.abs(l.y - ref) + Math.max(0, dx - Math.abs(l.y - S.y) * .56);
+		}
+		c.sort(function (p, q) { return score(p) - score(q); });
+		var choices = Math.min(3, c.length);
+		while (choices > 1 && score(c[choices - 1]) > score(c[0]) + 110) { choices--; }
+		var l = c[Math.floor(Math.pow(Math.random(), 2) * choices)];
 		var x = m ? clamp(m.x + (Math.random() < 0.5 ? -1 : 1) * rnd(70, 150), l.x0, l.x1) : rnd(l.x0, l.x1);
-		return { ledge: l, x: clamp(x, 24, vw() - 24), y: l.y, all: all };
+		/* 段差のある場所では、真上・真下に近い足場を優先する。 */
+		var span = Math.max(85, Math.abs(l.y - S.y) * .56);
+		x = clamp(clamp(x, S.x - span, S.x + span), l.x0, l.x1);
+		return { ledge: l, x: clamp(x, 34, vw() - 34), y: l.y, all: all };
 	}
 
-	/* 1回の跳躍。しゃがむ → 弧を描いて飛ぶ（降りるときは頭から）→ 着地で沈む。mid は飛んでいる途中で呼ぶ */
+	/* 頂点の高さから重力一定の放物線を作る。前足を出してから腰が追いつく。 */
 	function hop(to, cb, mid) {
 		S.busy = true;
 		stopIdle();
-		face(to.x >= S.x ? 1 : -1);
+		var x = S.x, y = S.y, dx = to.x - x, dy = to.y - y;
+		face(dx >= 0 ? 1 : -1);
 		pose('walk', 'is-crouch');
-		setTimeout(function () {
+		var draw = sideView(), scale = inn.querySelector('svg').getBoundingClientRect().height / 72;
+		var clearance = clamp(42 + Math.abs(dx) * .13, 42, 100);
+		var up = Math.sqrt(clearance + Math.max(0, -dy));
+		var down = Math.sqrt(clearance + Math.max(0, dy));
+		var peak = up / (up + down), duration = clamp((up + down) * 26, 410, 1050);
+		var rise = dy < -40 ? 68 : 52, dive = dy > 40 ? 63 : 42;
+		/* 体の中心を軸に傾く分、伸ばした前足の接地点を補正する。 */
+		function toeOffset(angle, reach) {
+			var rad = angle * Math.PI / 180;
+			return scale * ((26 + 24 * reach) * Math.sin(rad) + (37 - 12 * reach) * Math.cos(rad) - 37);
+		}
+		motion(210, function (t) {
+			draw({ low: ease(t), sway: -5 * t });
+		}, function () {
 			pose('walk', 'is-air');
-			var from = { x: S.x, y: S.y }, dx = to.x - from.x, dy = to.y - from.y;
-			var dist = Math.sqrt(dx * dx + dy * dy), down = dy > 30;
-			var dur = clamp(300 + dist * 0.75, 380, 980);
-			var apex = { x: from.x + dx * (down ? 0.38 : 0.62), y: Math.min(from.y, to.y) - (26 + Math.min(70, Math.abs(dx) * 0.18 + Math.abs(dy) * 0.08)) };
-			var a = b.animate(
-				[
-					{ transform: tr(from), easing: 'cubic-bezier(.25,.6,.5,1)' },
-					{ transform: tr(apex), offset: down ? 0.36 : 0.6, easing: 'cubic-bezier(.5,0,.85,.55)' },
-					{ transform: tr(to) }
-				],
-				{ duration: dur }
-			);
-			inn.animate(
-				[{ transform: 'rotate(-20deg)' }, { transform: 'rotate(' + (down ? 34 : 6) + 'deg)', offset: 0.72 }, { transform: 'rotate(4deg)' }],
-				{ duration: dur }
-			);
-			place(to.x, to.y);
-			if (mid) { setTimeout(mid, dur * 0.5); }
-			a.onfinish = function () {
+			motion(duration, function (t) {
+				var push = ease(t / Math.min(.16, peak * .65));
+				var turn = ease((t - peak * .55) / (.38 + peak * .14));
+				var land = ease((t - .85) / .15);
+				var angle = mix(-rise, dive, turn) * push * (1 - .68 * land);
+				var reach = turn * (1 - .62 * land);
+				draw({ low: 1 - push, kick: push * (1 - turn), reach: reach, angle: angle });
+				var height = t * (dy - (up + down) * (up + down) * (1 - t));
+				place(x + dx * t, y + height - toeOffset(angle, reach) * turn);
+				if (mid && t >= .5) { mid(); mid = null; }
+			}, function () {
 				pose('walk', 'is-land');
-				setTimeout(function () { cb(); }, 190);
-			};
-		}, 200);
+				motion(260, function (t) {
+					var settle = 1 - ease(t / .43);
+					var angle = dive * .32 * settle, reach = .38 * settle;
+					place(to.x, to.y - toeOffset(angle, reach));
+					draw({ low: .86 * Math.sin(Math.PI * Math.sqrt(t)), reach: reach, angle: angle });
+				}, cb);
+			});
+		});
 	}
 
 	function follow() {
@@ -180,11 +316,13 @@
 			var l = t.all[i];
 			if (l.y > lo && l.y < hi && l.y > sy() + 60 && l.y < sy() + vh() - 20) { mids.push(l); }
 		}
-		mids.sort(function (p, q) { return (p.y - q.y) * (t.y > S.y ? 1 : -1); });
 		var steps = [];
 		if (mids.length) {
-			var m = mids[Math.floor(mids.length / 2)];
-			steps.push({ x: clamp((S.x + t.x) / 2 + rnd(-60, 60), m.x0, m.x1), y: m.y });
+			var halfway = (S.x + t.x) / 2;
+			function cost(l) { return Math.abs(l.y - (S.y + t.y) / 2) + Math.abs(clamp(halfway, l.x0, l.x1) - halfway); }
+			mids.sort(function (p, q) { return cost(p) - cost(q); });
+			var m = mids[0];
+			steps.push({ x: clamp(halfway + rnd(-22, 22), m.x0, m.x1), y: m.y });
 		}
 		steps.push({ x: t.x, y: t.y });
 		(function next() {
@@ -225,15 +363,18 @@
 		S.busy = true;
 		stopIdle();
 		pose(p, cls);
-		setTimeout(function () { S.busy = false; pose('sit'); idle(); check(); }, ms);
+		if (p === 'walk') {
+			var draw = sideView();
+			motion(ms, function (t) {
+				draw({ sniff: cls === 'is-sniff' ? Math.sin(Math.PI * t) * (.92 + .08 * Math.cos(10 * Math.PI * t)) : 0, sway: 4 * Math.sin(tau * t) });
+			}, finishAction);
+		} else { setTimeout(finishAction, ms); }
 	}
 	function nap() {
 		stopIdle();
 		pose('sleep');
-		S.naps.push(setTimeout(function () { pose('sleep', 'is-s1'); }, rnd(6000, 9000)));
-		S.naps.push(setTimeout(function () { pose('sleep', 'is-s1 is-s2'); }, rnd(13000, 16000)));
-		S.naps.push(setTimeout(function () { pose('back'); }, rnd(19000, 23000)));
-		S.naps.push(setTimeout(function () { if (!S.busy) { pose('sit'); idle(); } }, rnd(32000, 46000)));
+		S.naps.push(setTimeout(function () { pose('back'); }, rnd(8500, 12500)));
+		S.naps.push(setTimeout(function () { if (!S.busy) { stretch(); } }, rnd(17000, 24000)));
 	}
 	function belly(ms) {
 		stopIdle();
@@ -253,21 +394,44 @@
 				return;
 			}
 		}
-		if (r < 0.40) { during('walk', 'is-sniff', 2600); return; }
-		if (r < 0.52) { during('sit', 'is-poke', 1900); return; }
-		if (r < 0.62) { face(-dir()); during('sit', 'is-stare', 2800); return; }
-		if (r < 0.66) { during('hiss', '', 1000); return; }
-		if (r < 0.86) { nap(); return; }
+		if (r < 0.36) { stretch(); return; }
+		if (r < 0.50) { during('sit', 'is-groom', 6600); return; }
+		if (r < 0.58) { during('walk', 'is-sniff', 2600); return; }
+		if (r < 0.64) { during('sit', 'is-poke', 1900); return; }
+		if (r < 0.70) { face(-dir()); during('sit', 'is-stare', 2800); return; }
+		if (r < 0.73) { during('hiss', '', 1000); return; }
+		if (r < 0.88) { nap(); return; }
 		if (r < 0.95 || (S.ledge && S.ledge.fixed)) { S.busy = true; follow(); return; }
 		idle();
+	}
+	function finishAction() {
+		S.busy = false;
+		pose('sit');
+		resync();
+		idle();
+		check();
+	}
+	function stretch() {
+		stopIdle();
+		S.busy = true;
+		pose('walk', 'is-stretch');
+		var draw = sideView();
+		motion(3100, function (t) {
+			var bow = ease(t / .34) * (1 - ease((t - .68) / .32));
+			draw({ bow: bow, sway: 4 * Math.sin(t * tau) });
+		}, finishAction);
 	}
 	function walkTo(x) {
 		S.busy = true;
 		face(x >= S.x ? 1 : -1);
 		pose('walk');
-		var a = b.animate([{ transform: tr(S) }, { transform: tr({ x: x, y: S.y }) }], { duration: Math.abs(x - S.x) / 26 * 1000, easing: 'linear' });
-		place(x, S.y);
-		a.onfinish = function () { S.busy = false; pose('sit'); idle(); check(); };
+		var draw = sideView(), from = S.x, distance = Math.abs(x - from);
+		var cycle = stride * inn.querySelector('svg').getBoundingClientRect().height / 72;
+		motion(distance / cycle * 930, function (t) {
+			var moved = distance * t;
+			draw({ phase: moved / cycle });
+			place(mix(from, x, t), S.y);
+		}, finishAction);
 	}
 	function resync() {
 		if (S.busy || S.mode !== 'out' || !S.ledge) { return; }
