@@ -293,3 +293,27 @@ add_filter(
 		return $c;
 	}
 );
+
+/* ---------- SNSのプロフィールに貼る短いURL ----------
+ * moin-moin.shop/ig（Instagram用）と moin-moin.shop/tt（TikTok用）は、リンクページへ送る。
+ * どちらから来たかをアクセス解析に伝える印（utm）はここで付け、ページが開いたあとアドレス欄からは消す（moinmoin_ga4_tag の最後）。 */
+add_action(
+	'init',
+	function () {
+		$path = isset( $_SERVER['REQUEST_URI'] ) ? strtolower( trim( (string) wp_parse_url( wp_unslash( $_SERVER['REQUEST_URI'] ), PHP_URL_PATH ), '/' ) ) : ''; // phpcs:ignore
+		$map  = array( 'ig' => 'instagram', 'tt' => 'tiktok' );
+		if ( isset( $map[ $path ] ) ) {
+			nocache_headers();
+			wp_safe_redirect( home_url( '/links/?utm_source=' . $map[ $path ] . '&utm_medium=social' ), 302 );
+			exit;
+		}
+	},
+	1
+);
+add_action(
+	'wp_head',
+	function () {
+		echo "<script>if(/[?&]utm_/.test(location.search)&&history.replaceState){window.addEventListener('load',function(){setTimeout(function(){history.replaceState(null,'',location.pathname+location.hash);},1500);});}</script>\n";
+	},
+	4
+);
