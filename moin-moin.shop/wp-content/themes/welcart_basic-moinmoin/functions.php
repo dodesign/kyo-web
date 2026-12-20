@@ -28,6 +28,7 @@ require_once get_stylesheet_directory() . '/inc/item-extras.php';
 require_once get_stylesheet_directory() . '/inc/pages.php';
 require_once get_stylesheet_directory() . '/inc/coupon.php';
 require_once get_stylesheet_directory() . '/inc/parts.php';
+require_once get_stylesheet_directory() . '/inc/seo.php';
 if ( is_admin() ) {
 	require_once get_stylesheet_directory() . '/inc/import-images.php';
 }
