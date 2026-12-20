@@ -25,6 +25,7 @@ require_once get_stylesheet_directory() . '/inc/other-shops.php';
 require_once get_stylesheet_directory() . '/inc/api.php';
 require_once get_stylesheet_directory() . '/inc/permalink.php';
 require_once get_stylesheet_directory() . '/inc/item-extras.php';
+require_once get_stylesheet_directory() . '/inc/pages.php';
 if ( is_admin() ) {
 	require_once get_stylesheet_directory() . '/inc/import-images.php';
 }
@@ -56,8 +57,39 @@ add_action(
 /**
  * 店の決まりごと（1か所で変える）。
  */
-function moinmoin_free_shipping_text() {
-	return '3,980円以上のお買い上げで送料無料';
+function moinmoin_free_shipping_min() {
+	return 3980;
+}
+
+function moinmoin_free_shipping_text( $short = false ) {
+	$yen = number_format( moinmoin_free_shipping_min() );
+	return $short ? $yen . '円以上で送料無料' : $yen . '円以上のお買い上げで送料無料';
+}
+
+/**
+ * メニュー用：棚と、その下の小分類（商品の多い順）。
+ */
+function moinmoin_nav_tree() {
+	$out = array();
+	foreach ( moinmoin_shelves() as $slug => $s ) {
+		$term = get_category_by_slug( $slug );
+		if ( ! $term ) {
+			continue;
+		}
+		$out[ $slug ] = array(
+			'name' => $s['name'],
+			'url'  => get_category_link( $term ),
+			'subs' => get_categories(
+				array(
+					'parent'     => $term->term_id,
+					'hide_empty' => true,
+					'orderby'    => 'count',
+					'order'      => 'DESC',
+				)
+			),
+		);
+	}
+	return $out;
 }
 
 function moinmoin_shops() {

@@ -76,3 +76,90 @@
     });
   }
 })();
+
+/* メニュー・写真の切り替え・トップのスライドと流れる棚 */
+(function () {
+  var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function each(sel, fn, root) { var a = (root || document).querySelectorAll(sel); for (var i = 0; i < a.length; i++) fn(a[i], i); }
+
+  /* スマホのメニュー */
+  var btn = document.querySelector('.mm-menubtn'), dr = document.getElementById('mm-drawer');
+  if (btn && dr) {
+    var show = function (on) {
+      dr.hidden = !on; btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+      document.documentElement.classList.toggle('mm-noscroll', on);
+    };
+    btn.addEventListener('click', function () { show(dr.hidden); });
+    dr.addEventListener('click', function (e) { if (e.target === dr || e.target.classList.contains('mm-drawer__close')) show(false); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+    each('.mm-acc__btn', function (b) {
+      b.addEventListener('click', function () {
+        var body = b.closest('.mm-acc').querySelector('.mm-acc__body');
+        body.hidden = !body.hidden; b.setAttribute('aria-expanded', body.hidden ? 'false' : 'true');
+      });
+    });
+  }
+
+  /* 商品ページの写真: 小さい写真・左右の矢印・スワイプ */
+  var main = document.getElementById('mm-main-img'), thumbs = document.querySelectorAll('.mm-gallery__thumbs button');
+  if (main && thumbs.length) {
+    var at = 0, box = main.parentNode, num = box.querySelector('.mm-gallery__count b');
+    var go = function (n) {
+      at = (n + thumbs.length) % thumbs.length;
+      main.src = thumbs[at].getAttribute('data-src');
+      for (var j = 0; j < thumbs.length; j++) thumbs[j].className = j === at ? 'is-on' : '';
+      if (num) num.textContent = at + 1;
+      if (thumbs[at].scrollIntoView && thumbs[at].parentNode.scrollWidth > thumbs[at].parentNode.clientWidth) thumbs[at].parentNode.scrollLeft = thumbs[at].offsetLeft - thumbs[at].parentNode.clientWidth / 2;
+    };
+    for (var i = 0; i < thumbs.length; i++) (function (k) { thumbs[k].addEventListener('click', function () { go(k); }); })(i);
+    each('.mm-gallery__arrow', function (a) { a.addEventListener('click', function () { go(at + (a.classList.contains('is-next') ? 1 : -1)); }); });
+    var sx = null, sy = 0;
+    box.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (sx === null) return;
+      var dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy; sx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) go(at + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  /* トップのスライド */
+  var slides = document.querySelectorAll('.mm-heroes .mm-hero'), dots = document.querySelectorAll('.mm-heroes__dots button');
+  if (slides.length > 1) {
+    var cur = 0, timer = null, wrap = document.querySelector('.mm-heroes');
+    var to = function (n) {
+      cur = (n + slides.length) % slides.length;
+      for (var i = 0; i < slides.length; i++) { slides[i].classList.toggle('is-on', i === cur); if (dots[i]) dots[i].classList.toggle('is-on', i === cur); }
+    };
+    var play = function () { stop(); if (!still) timer = setInterval(function () { to(cur + 1); }, 5200); };
+    var stop = function () { if (timer) clearInterval(timer); timer = null; };
+    for (var d = 0; d < dots.length; d++) (function (k) { dots[k].addEventListener('click', function () { to(k); play(); }); })(d);
+    wrap.addEventListener('mouseenter', stop); wrap.addEventListener('mouseleave', play);
+    var hx = null;
+    wrap.addEventListener('touchstart', function (e) { hx = e.touches[0].clientX; stop(); }, { passive: true });
+    wrap.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - hx; if (Math.abs(dx) > 40) to(cur + (dx < 0 ? 1 : -1)); play(); }, { passive: true });
+    play();
+  }
+
+  /* ゆっくり流れる棚。指やマウスで触っている間は止まり、自分でも動かせる */
+  each('.mm-flow', function (flow) {
+    var track = flow.querySelector('.mm-shelf'); if (!track || track.children.length < 4) return;
+    var n = track.children.length;
+    for (var i = 0; i < n; i++) { var c = track.children[i].cloneNode(true); c.setAttribute('aria-hidden', 'true'); c.tabIndex = -1; track.appendChild(c); }
+    if (still) return;
+    var hold = false, pos = 0, last = 0, resume = null;
+    var pause = function () { hold = true; if (resume) clearTimeout(resume); };
+    var later = function () { if (resume) clearTimeout(resume); resume = setTimeout(function () { hold = false; pos = flow.scrollLeft; }, 1800); };
+    flow.addEventListener('mouseenter', pause); flow.addEventListener('mouseleave', later);
+    flow.addEventListener('touchstart', pause, { passive: true }); flow.addEventListener('touchend', later, { passive: true });
+    flow.addEventListener('wheel', function () { pause(); later(); }, { passive: true });
+    (function tick(t) {
+      var half = track.scrollWidth / 2;
+      if (!hold && half > flow.clientWidth) {
+        pos += last ? Math.min(40, t - last) * 0.035 : 0;
+        if (pos >= half) pos -= half;
+        flow.scrollLeft = pos;
+      } else if (flow.scrollLeft >= half) { flow.scrollLeft -= half; }
+      last = t; requestAnimationFrame(tick);
+    })(0);
+  });
+})();

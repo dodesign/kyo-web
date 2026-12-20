@@ -52,6 +52,7 @@ global $wp_query;
 	<?php endif; ?>
 
 	<?php if ( have_posts() ) : ?>
+		<?php moinmoin_sort_select(); ?>
 		<div class="mm-shelf mm-shelf--grid">
 		<?php
 		while ( have_posts() ) :

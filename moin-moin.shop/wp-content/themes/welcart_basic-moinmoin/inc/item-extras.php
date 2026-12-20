@@ -67,7 +67,7 @@ function moinmoin_clean_ids( $raw, $max ) {
 	return array_slice( $ids, 0, $max );
 }
 
-function moinmoin_cards_by_ids( $ids, $layout = 'six' ) {
+function moinmoin_cards_by_ids( $ids, $layout = 'six', $rank = false ) {
 	if ( ! $ids ) {
 		return 0;
 	}
@@ -87,8 +87,8 @@ function moinmoin_cards_by_ids( $ids, $layout = 'six' ) {
 		echo '<div class="mm-shelf mm-shelf--' . esc_attr( $layout ) . '">';
 		while ( $q->have_posts() ) {
 			$q->the_post();
-			moinmoin_card();
 			$n++;
+			moinmoin_card( array( 'rank' => $rank ? $n : 0 ) );
 		}
 		echo '</div>';
 	}
@@ -276,7 +276,7 @@ function moinmoin_ajax_ask() {
 	$title = $id ? get_the_title( $id ) : '';
 	global $wpdb;
 	$code  = $id ? (string) $wpdb->get_var( $wpdb->prepare( "SELECT itemCode FROM {$wpdb->prefix}usces_item WHERE post_id = %d", $id ) ) : '';
-	$text  = "商品ページから問い合わせが届きました。\n\n"
+	$text  = ( $id ? '商品ページ' : 'お問い合わせフォーム' ) . "から問い合わせが届きました。\n\n"
 		. 'お名前: ' . $name . "\n"
 		. 'メール: ' . $mail . "\n"
 		. '商品: ' . $title . ( $code ? '（' . $code . '）' : '' ) . "\n"
@@ -285,7 +285,7 @@ function moinmoin_ajax_ask() {
 		. 'このメールに返信すると、お客様へ届きます。';
 	$ok    = wp_mail(
 		MOINMOIN_ASK_TO,
-		'【商品の問い合わせ】' . mb_strimwidth( $title, 0, 40, '…' ),
+		$id ? '【商品の問い合わせ】' . mb_strimwidth( $title, 0, 40, '…' ) : '【お問い合わせ】' . $name . ' 様',
 		$text,
 		array( 'Reply-To: ' . $name . ' <' . $mail . '>' )
 	);
@@ -483,3 +483,19 @@ add_filter(
 		return 'favorites' === get_query_var( 'mm_page' ) ? 'お気に入り | ' . get_bloginfo( 'name' ) : $t;
 	}
 );
+
+/* ---------- 商品説明の下に入れる共通画像（楽天で使っているもの。assets/common/） ---------- */
+function moinmoin_common_images( $shelf ) {
+	$set = ( 'dollhouse' === $shelf )
+		? array( 'dh-guide.jpg' => '日本語スタートガイドつき', 'dh-voice.jpg' => 'ご購入の方の声と、困ったときのご案内', 'shop-voice.jpg' => 'お届け・梱包・お問い合わせに寄せられた声' )
+		: array( 'quality.jpg' => 'moin moin の品質へのこだわり' );
+	$set = apply_filters( 'moinmoin_common_images', $set, $shelf );
+	if ( ! $set ) {
+		return;
+	}
+	echo '<div class="mm-photos mm-photos--common">';
+	foreach ( $set as $file => $alt ) {
+		echo '<img src="' . esc_url( get_stylesheet_directory_uri() . '/assets/common/' . $file ) . '" alt="' . esc_attr( $alt ) . '" loading="lazy">';
+	}
+	echo '</div>';
+}

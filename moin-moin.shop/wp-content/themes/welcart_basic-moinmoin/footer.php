@@ -19,10 +19,17 @@
 <footer id="colophon" class="mm-footer" role="contentinfo">
 	<div class="mm-footer__cols">
 		<div><h3>送料</h3><p>全国一律 550円<br><?php echo esc_html( moinmoin_free_shipping_text() ); ?></p></div>
-		<div><h3>お問い合わせ</h3><p>info@moin-moin.shop<br>平日 11:00〜18:00（土日祝休み）</p></div>
+		<div><h3>お問い合わせ</h3><p><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせフォーム</a>・<a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE</a><br>平日 11:00〜18:00（土日祝休み）</p></div>
 		<div><h3>パーツ保証</h3><p>ドールハウスキットの不足・破損パーツは<br><a href="https://moin-moin.shop/dh-parts/">パーツ保証のお申し込み</a>から</p></div>
-		<div><h3>法人・まとめ買い</h3><p>ノベルティや卸売りのご相談を承ります。<br>メールでお問い合わせください。</p></div>
+		<div><h3>法人・まとめ買い</h3><p>ノベルティや卸売りのご相談を承ります。<br><a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせフォーム</a>からどうぞ。</p></div>
 	</div>
+	<nav class="mm-footer__links">
+		<a href="<?php echo esc_url( home_url( '/first/' ) ); ?>">はじめての方へ</a>
+		<a href="<?php echo esc_url( home_url( '/guide/' ) ); ?>">ご利用ガイド</a>
+		<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせ</a>
+		<a href="<?php echo esc_url( home_url( '/favorites/' ) ); ?>">お気に入り</a>
+		<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>
+	</nav>
 	<?php if ( has_nav_menu( 'footer' ) ) : ?>
 		<nav class="mm-footer__nav">
 		<?php

@@ -49,6 +49,19 @@ add_action(
 						}
 					}
 					update_option( 'moinmoin_rank', array_slice( $codes, 0, 100 ), false );
+					/* 一覧の人気順のために、商品ごとの販売数も入れる（sold: 商品コード => 個数。無い商品は0） */
+					$sold = (array) $req->get_param( 'sold' );
+					if ( $sold ) {
+						global $wpdb;
+						$low = array();
+						foreach ( $sold as $c => $n ) {
+							$low[ strtolower( $c ) ] = (int) $n;
+						}
+						foreach ( $wpdb->get_results( "SELECT post_id, itemCode FROM {$wpdb->prefix}usces_item", ARRAY_A ) as $r ) {
+							$c = strtolower( $r['itemCode'] );
+							update_post_meta( (int) $r['post_id'], 'mm_sold', isset( $low[ $c ] ) ? $low[ $c ] : 0 );
+						}
+					}
 					delete_transient( 'moinmoin_rank_ids' );
 					return array( 'saved' => count( $codes ) );
 				},

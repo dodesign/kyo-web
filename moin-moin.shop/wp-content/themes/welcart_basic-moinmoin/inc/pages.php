@@ -1,0 +1,118 @@
+<?php
+/**
+ * 案内のページ（はじめての方へ /first/ ・ご利用ガイド /guide/ ・お問い合わせ /contact/）と、トップの部品。
+ * 文章はテンプレート page-first.php / page-guide.php / page-contact.php に書いてある（Git で管理する）。
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+add_action(
+	'init',
+	function () {
+		if ( '1' === get_option( 'moinmoin_info_pages_made' ) ) {
+			return;
+		}
+		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ' ) as $slug => $title ) {
+			if ( ! get_page_by_path( $slug ) ) {
+				wp_insert_post(
+					array(
+						'post_type'    => 'page',
+						'post_status'  => 'publish',
+						'post_name'    => $slug,
+						'post_title'   => $title,
+						'post_content' => '',
+					)
+				);
+			}
+		}
+		update_option( 'moinmoin_info_pages_made', '1' );
+	},
+	21
+);
+
+/* お問い合わせフォーム（商品を決めない版。送り先と仕組みは商品の問い合わせと同じ） */
+function moinmoin_contact_form() {
+	?>
+	<form id="mm-ask-form" class="mm-ask__form mm-ask__form--page">
+		<label>お名前<input type="text" name="name" required maxlength="60" autocomplete="name"></label>
+		<label>メールアドレス<input type="email" name="email" required maxlength="120" autocomplete="email"></label>
+		<label>お問い合わせ内容<textarea name="message" rows="7" required maxlength="2000" placeholder="ご注文のこと、商品のこと、まとめ買い・法人のご相談など。"></textarea></label>
+		<input type="text" name="website" tabindex="-1" autocomplete="off" class="mm-ask__hp" aria-hidden="true">
+		<button type="submit">送信する</button>
+		<p class="mm-ask__msg" role="status"></p>
+	</form>
+	<?php
+}
+
+/* 売れている順の商品（在庫のあるもの）。トップのランキング用 */
+function moinmoin_top_ids( $count = 10 ) {
+	moinmoin_popular_ids( 1 );
+	$map = get_transient( 'moinmoin_rank_ids' );
+	if ( ! is_array( $map ) ) {
+		return array();
+	}
+	ksort( $map );
+	return array_slice( array_values( $map ), 0, $count );
+}
+
+/* 新しい商品（商品コードの頭が仕入れた年月なので、コードの大きい順） */
+function moinmoin_new_ids( $count = 16 ) {
+	global $wpdb;
+	return array_map(
+		'intval',
+		$wpdb->get_col(
+			"SELECT p.ID FROM {$wpdb->posts} p
+			WHERE p.post_type = 'post' AND p.post_status = 'publish' AND p.post_mime_type = 'item' AND p.post_name REGEXP '^2[0-9]{3}'
+			AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}usces_skus s WHERE s.post_id = p.ID AND s.stock < 2 )
+			ORDER BY LEFT( p.post_name, 4 ) DESC, p.ID DESC LIMIT " . (int) $count
+		)
+	);
+}
+
+/**
+ * トップのスライド。写真は、その棚でいちばん売れている商品の写真を使う（撮り下ろしができたら img に画像の住所を入れる）。
+ */
+function moinmoin_hero_slides() {
+	$slides = array(
+		array( 'en' => 'Welcome', 'title' => "机の上に、\nちいさな楽しみを。", 'lead' => 'ドールハウスの手作りキットと、手紙まわりの雑貨のお店です。はじめての方はこちらから。', 'url' => home_url( '/first/' ), 'img' => get_stylesheet_directory_uri() . '/assets/hero.jpg', 'btn' => 'はじめての方へ' ),
+		array( 'en' => 'Christmas', 'title' => "クリスマスの、\nカードと包み。", 'lead' => '飛び出すカード、シール、ラッピング袋。贈る準備をまとめてどうぞ。', 'url' => home_url( '/?s=' . rawurlencode( 'クリスマス' ) ), 'word' => 'クリスマス', 'btn' => 'クリスマスの商品を見る', 'until' => '12-25' ),
+	);
+	$copy   = array(
+		'dollhouse' => "作りはじめたら、\n止まらない。",
+		'paper'     => "開いた瞬間、\nちょっと驚く。",
+		'gift'      => "贈る気持ちを、\nもうひと包み。",
+		'pet'       => "ちいさな家族の、\nちいさなおうち。",
+		'goods'     => "身につけるもの、\n部屋に置くもの。",
+	);
+	foreach ( moinmoin_nav_tree() as $slug => $n ) {
+		$slides[] = array( 'en' => moinmoin_shelves()[ $slug ]['en'], 'title' => $copy[ $slug ], 'lead' => $n['name'], 'url' => $n['url'], 'cat' => $slug, 'btn' => '商品を見る' );
+	}
+	$out = array();
+	foreach ( $slides as $s ) {
+		if ( ! empty( $s['until'] ) && current_time( 'm-d' ) > $s['until'] ) {
+			continue;
+		}
+		if ( empty( $s['img'] ) ) {
+			$q = array(
+				'posts_per_page' => 1,
+				'post_status'    => 'publish',
+				'no_found_rows'  => true,
+				'category_name'  => empty( $s['cat'] ) ? 'item' : $s['cat'],
+				'mm_stock_first' => 1,
+				'mm_sort'        => 'popular',
+			);
+			if ( ! empty( $s['word'] ) ) {
+				$q['s'] = $s['word'];
+			}
+			$p = get_posts( array_merge( $q, array( 'suppress_filters' => false ) ) );
+			if ( ! $p ) {
+				continue;
+			}
+			$s['img'] = usces_the_itemImageURL( 0, 'return', $p[0] );
+		}
+		$out[] = $s;
+	}
+	return $out;
+}

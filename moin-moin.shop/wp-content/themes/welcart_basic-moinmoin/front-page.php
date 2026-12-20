@@ -7,27 +7,45 @@ get_header();
 ?>
 <div id="primary" class="mm-front">
 
-	<section class="mm-hero">
-		<div class="mm-hero__text">
-			<p class="mm-en">New Arrival</p>
-			<p class="mm-hero__title">机の上に、<br>ちいさな楽しみを。</p>
-			<p class="mm-hero__lead">ドールハウスの手作りキットと、手紙まわりの雑貨。<br>細かいところまで、ついじっくり見てしまうものを集めました。</p>
-			<a class="mm-btn" href="#shelf-dollhouse">商品を見る</a>
+	<?php $mm_slides = moinmoin_hero_slides(); ?>
+	<section class="mm-heroes" aria-roledescription="carousel">
+		<?php foreach ( $mm_slides as $mm_i => $mm_sl ) : ?>
+		<a class="mm-hero<?php echo 0 === $mm_i ? ' is-on' : ''; ?>" href="<?php echo esc_url( $mm_sl['url'] ); ?>">
+			<span class="mm-hero__text">
+				<span class="mm-en"><?php echo esc_html( $mm_sl['en'] ); ?></span>
+				<span class="mm-hero__title"><?php echo nl2br( esc_html( $mm_sl['title'] ) ); ?></span>
+				<span class="mm-hero__lead"><?php echo esc_html( $mm_sl['lead'] ); ?></span>
+				<span class="mm-btn"><?php echo esc_html( $mm_sl['btn'] ); ?></span>
+			</span>
+			<span class="mm-hero__img"><img src="<?php echo esc_url( $mm_sl['img'] ); ?>" alt=""<?php echo $mm_i ? ' loading="lazy"' : ''; ?>></span>
+		</a>
+		<?php endforeach; ?>
+		<?php if ( count( $mm_slides ) > 1 ) : ?>
+		<div class="mm-heroes__dots">
+			<?php foreach ( $mm_slides as $mm_i => $mm_sl ) : ?>
+				<button type="button" aria-label="<?php echo (int) $mm_i + 1; ?>枚目"<?php echo 0 === $mm_i ? ' class="is-on"' : ''; ?>></button>
+			<?php endforeach; ?>
 		</div>
-		<div class="mm-hero__img">
-			<?php // 仮の写真（assets/hero.jpg）。撮り下ろしができたら差し替える。 ?>
-			<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/hero.jpg' ); ?>" alt="">
-		</div>
+		<?php endif; ?>
 	</section>
 
-	<section class="mm-band">
-		<div class="mm-inner">
-			<div class="mm-head mm-head--center">
-				<p class="mm-en">New Items</p>
-				<h2>新着アイテム</h2>
-			</div>
-			<?php moinmoin_shelf( 'itemnew', array( 'count' => 5, 'layout' => 'grid5' ) ); ?>
+	<?php $mm_top = moinmoin_top_ids( 10 ); ?>
+	<?php if ( $mm_top ) : ?>
+	<section class="mm-section mm-flowsec">
+		<div class="mm-head mm-head--center">
+			<p class="mm-en">Ranking</p>
+			<h2>売れ筋ランキング</h2>
 		</div>
+		<div class="mm-flow"><?php moinmoin_cards_by_ids( $mm_top, 'flow', true ); ?></div>
+	</section>
+	<?php endif; ?>
+
+	<section class="mm-band mm-flowsec">
+		<div class="mm-head mm-head--center">
+			<p class="mm-en">New Items</p>
+			<h2>新着アイテム</h2>
+		</div>
+		<div class="mm-flow"><?php moinmoin_cards_by_ids( moinmoin_new_ids( 16 ), 'flow' ); ?></div>
 	</section>
 
 	<?php foreach ( moinmoin_shelves() as $mm_slug => $mm_s ) : ?>
@@ -46,7 +64,7 @@ get_header();
 			<?php if ( 'dollhouse' === $mm_slug ) : ?>
 				<p class="mm-note">説明書の言語はキットごとに違います。日本語説明書つきのキットには印をつけているので、はじめての方はそちらからどうぞ。組み立て中に足りないパーツや破損が見つかったときは、<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>でそのパーツをお送りします。</p>
 			<?php endif; ?>
-			<?php moinmoin_shelf( $mm_slug, array( 'count' => 4, 'layout' => 'grid' ) ); ?>
+			<?php moinmoin_shelf( $mm_slug, array( 'count' => 6, 'layout' => 'five', 'orderby' => 'none', 'sort' => 'popular' ) ); ?>
 		</section>
 	<?php endforeach; ?>
 
@@ -55,9 +73,10 @@ get_header();
 			<h2>はじめての方へ</h2>
 			<div class="mm-guide__cols">
 				<div><p class="mm-en">01</p><h3>届いたあとも安心</h3><p>万一の不良や不足があったときは、交換やお取り替えで対応します。お気軽にご連絡ください。</p></div>
-				<div><p class="mm-en">02</p><h3>メールでご相談</h3><p>商品のこと、まとめ買いのこと。平日11:00〜18:00に、スタッフがメールでお返事します。</p></div>
-				<div><p class="mm-en">03</p><h3>国内倉庫からお届け</h3><p>ご注文の品は国内の倉庫から発送します。<?php echo esc_html( moinmoin_free_shipping_text() ); ?>です。</p></div>
+				<div><p class="mm-en">02</p><h3>フォームとLINEでご相談</h3><p>商品のこと、まとめ買いのこと。平日11:00〜18:00に、スタッフがお返事します。</p></div>
+				<div><p class="mm-en">03</p><h3>国内倉庫から最短当日出荷</h3><p>ご注文の品は国内の倉庫から発送します。<?php echo esc_html( moinmoin_free_shipping_text() ); ?>です。</p></div>
 			</div>
+			<p class="mm-guide__more"><a class="mm-more" href="<?php echo esc_url( home_url( '/first/' ) ); ?>">くわしく見る　→</a>　　<a class="mm-more" href="<?php echo esc_url( home_url( '/guide/' ) ); ?>">ご利用ガイド　→</a></p>
 		</div>
 	</section>
 

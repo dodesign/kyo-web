@@ -36,6 +36,11 @@ if ( have_posts() ) :
 		<div class="mm-gallery">
 			<div class="mm-gallery__main">
 				<img id="mm-main-img" src="<?php usces_the_itemImageURL( 0 ); ?>" alt="<?php echo esc_attr( usces_the_itemName( 'return' ) ); ?>">
+				<?php if ( ! empty( $mm_sub ) ) : ?>
+				<button type="button" class="mm-gallery__arrow is-prev" aria-label="前の写真"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+				<button type="button" class="mm-gallery__arrow is-next" aria-label="次の写真"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+				<span class="mm-gallery__count"><b>1</b> / <?php echo count( $mm_sub ) + 1; ?></span>
+				<?php endif; ?>
 			</div>
 			<?php if ( ! empty( $mm_sub ) ) : ?>
 			<div class="mm-gallery__thumbs">
@@ -75,7 +80,11 @@ if ( have_posts() ) :
 					<?php endif; ?>
 						<?php usces_the_itemPriceCr(); ?><small>税込</small>
 					</p>
+					<?php if ( (float) usces_the_itemPrice( 'return' ) >= moinmoin_free_shipping_min() ) : ?>
+					<p class="mm-buy__ship mm-buy__ship--free"><b>送料無料</b>　最短当日出荷</p>
+					<?php else : ?>
 					<p class="mm-buy__ship">送料 全国一律550円　／　<?php echo esc_html( moinmoin_free_shipping_text() ); ?></p>
+					<?php endif; ?>
 
 				<?php if ( ! usces_have_zaiko() ) : ?>
 					<p class="mm-buy__soldout">ただいま売り切れです。</p>
@@ -115,6 +124,7 @@ if ( have_posts() ) :
 				<?php endforeach; ?>
 			</div>
 			<?php endif; ?>
+			<?php moinmoin_common_images( $mm_genre ? $mm_genre->slug : '' ); ?>
 		</section>
 
 	</article>
@@ -171,19 +181,6 @@ if ( have_posts() ) :
 		<div data-mm-cards="history" data-count="6"></div>
 	</section>
 
-	<script>
-	(function () {
-		var main = document.getElementById('mm-main-img');
-		var btns = document.querySelectorAll('.mm-gallery__thumbs button');
-		for (var i = 0; i < btns.length; i++) {
-			btns[i].addEventListener('click', function () {
-				main.src = this.getAttribute('data-src');
-				for (var j = 0; j < btns.length; j++) { btns[j].className = ''; }
-				this.className = 'is-on';
-			});
-		}
-	})();
-	</script>
 
 <?php else : ?>
 	<p class="mm-empty">商品が見つかりませんでした。</p>
