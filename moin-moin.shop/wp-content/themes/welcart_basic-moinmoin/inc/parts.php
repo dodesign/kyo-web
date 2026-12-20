@@ -246,3 +246,31 @@ function moinmoin_parts_send() {
 }
 add_action( 'wp_ajax_mm_parts_send', 'moinmoin_parts_send' );
 add_action( 'wp_ajax_nopriv_mm_parts_send', 'moinmoin_parts_send' );
+
+/* 鍵が読めているかの診断（管理者だけ。値は出さない。ある・ないだけ） GET /wp-json/moinmoin/v1/partsdiag */
+add_action(
+	'rest_api_init',
+	function () {
+		register_rest_route(
+			'moinmoin/v1',
+			'/partsdiag',
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => function () {
+					return current_user_can( 'manage_options' );
+				},
+				'callback'            => function () {
+					$file = ABSPATH . 'dh-parts/wp-config.php';
+					$out  = array( 'file_exists' => file_exists( $file ), 'readable' => is_readable( $file ), 'amazon' => mm_spapi_is_configured(), 'rakuten' => mm_rakuten_is_configured() );
+					foreach ( array( 'MM_LWA_CLIENT_ID', 'MM_LWA_CLIENT_SECRET', 'MM_LWA_REFRESH_TOKEN', 'MM_SPAPI_ENDPOINT', 'MM_RAKUTEN_SERVICE_SECRET', 'MM_RAKUTEN_LICENSE_KEY' ) as $c ) {
+						$out[ $c ] = defined( $c );
+					}
+					if ( is_readable( $file ) ) {
+						$out['define_lines'] = preg_match_all( '/^\s*define\(\s*[\'"]MM_/m', (string) file_get_contents( $file ) ); // phpcs:ignore
+					}
+					return $out;
+				},
+			)
+		);
+	}
+);
