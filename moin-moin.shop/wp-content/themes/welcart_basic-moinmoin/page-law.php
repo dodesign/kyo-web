@@ -8,7 +8,7 @@ get_header();
 $mm_contact = home_url( '/contact/' );
 $mm_rows    = array(
 	'販売業者'           => '株式会社アポポ',
-	'運営統括責任者'     => '高森 沙織',
+	'運営統括責任者'     => '早川 愛',
 	'所在地'             => '〒606-8231 京都府京都市左京区田中上古川町34-35-203',
 	'電話番号'           => '075-285-2784（平日 11:00〜18:00）<br>お問い合わせは、なるべく<a href="' . esc_url( $mm_contact ) . '">お問い合わせフォーム</a>または <a href="' . esc_url( moinmoin_line_url() ) . '" target="_blank" rel="noopener">LINE</a> からお願いいたします。',
 	'メールアドレス'     => 'info@moin-moin.shop',
