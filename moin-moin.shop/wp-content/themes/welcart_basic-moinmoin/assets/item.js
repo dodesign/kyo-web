@@ -242,3 +242,62 @@
     b.classList.add('is-ready'); io.observe(b);
   });
 })();
+
+/* お客様情報の入力を少なく・分かりやすくする form-v1
+   （FAX・フリガナ・メール再入力・パスワード確認を隠す／郵便番号から住所を自動入力／住所の欄をまとめる／ボタンの言葉） */
+(function () {
+  var zips = document.querySelectorAll('input[name$="[zipcode]"]');
+  if (!zips.length) return;
+  function row(el) { while (el && el.tagName !== 'TR') el = el.parentNode; return el; }
+  function hide(el) { var r = row(el); if (r) r.style.display = 'none'; }
+  function label(el, text) { var r = row(el), th = r && r.querySelector('th'); if (th) th.innerHTML = text; }
+  var MUST = '<em>＊</em>';
+  for (var z = 0; z < zips.length; z++) (function (zip) {
+    var pre = zip.name.replace(/\[zipcode\]$/, ''), form = zip.form;
+    function f(n) { return form.querySelector('[name="' + pre + '[' + n + ']"]'); }
+    var pref = f('pref'), a1 = f('address1'), a2 = f('address2'), a3 = f('address3'), fax = f('fax'), n3 = f('name3'), n4 = f('name4');
+    if (fax) hide(fax);
+    if (n3 && !n3.value && n4 && !n4.value) hide(n3);
+    if (a3 && !a3.value && a2) { hide(a3); label(a2, MUST + '番地・建物名'); a2.placeholder = '例：1-2-3 モインハイツ 101号室'; }
+    if (pref && a1 && row(pref) !== row(a1)) {
+      var old = row(a1); pref.parentNode.appendChild(a1); old.style.display = 'none';
+      label(pref, MUST + '都道府県・市区町村'); a1.placeholder = '市区町村（郵便番号から自動で入ります）'; row(pref).className += ' mm-addr-row';
+    }
+    zip.placeholder = '例：606-8231'; zip.setAttribute('inputmode', 'numeric'); zip.setAttribute('autocomplete', 'postal-code');
+    var last = '';
+    function fill() {
+      var v = zip.value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/[^0-9]/g, '');
+      if (v.length !== 7 || v === last) return; last = v;
+      var cb = '$yubin', prev = window[cb], s = document.createElement('script');
+      window[cb] = function (d) {
+        window[cb] = prev; var x = d && d[v]; if (!x) return;
+        var names = ['', '北海道', '青森県', '岩手県', '宮城県', '秋田県', '山形県', '福島県', '茨城県', '栃木県', '群馬県', '埼玉県', '千葉県', '東京都', '神奈川県', '新潟県', '富山県', '石川県', '福井県', '山梨県', '長野県', '岐阜県', '静岡県', '愛知県', '三重県', '滋賀県', '京都府', '大阪府', '兵庫県', '奈良県', '和歌山県', '鳥取県', '島根県', '岡山県', '広島県', '山口県', '徳島県', '香川県', '愛媛県', '高知県', '福岡県', '佐賀県', '長崎県', '熊本県', '大分県', '宮崎県', '鹿児島県', '沖縄県'];
+        if (pref) { for (var i = 0; i < pref.options.length; i++) if (pref.options[i].value === names[x[0]] || pref.options[i].text === names[x[0]]) pref.selectedIndex = i; }
+        if (a1) a1.value = (x[1] || '') + (x[2] || '');
+        if (a2 && !a2.value) { a2.value = x[3] || ''; a2.focus(); }
+      };
+      s.src = 'https://yubinbango.github.io/yubinbango-data/data/' + v.slice(0, 3) + '.js'; s.onerror = function () { window[cb] = prev; };
+      document.head.appendChild(s);
+    }
+    zip.addEventListener('input', fill); zip.addEventListener('change', fill);
+
+    var m1 = f('mailaddress1'), m2 = f('mailaddress2'), p1 = f('password1'), p2 = f('password2');
+    function mirror(a, b) { if (!a || !b) return; hide(b); var c = function () { b.value = a.value; }; a.addEventListener('input', c); a.addEventListener('change', c); form.addEventListener('submit', c); c(); }
+    if (m1) { m1.type = 'email'; m1.setAttribute('autocomplete', 'email'); }
+    mirror(m1, m2); mirror(p1, p2);
+    if (p1) {
+      var guest = form.querySelector('input[name="deliveryinfo"]'), reg = form.querySelector('input[name="reganddeliveryinfo"]');
+      if (guest && reg) {
+        guest.value = 'ゲストで購入する'; reg.value = '会員登録して購入する';
+        label(p1, 'パスワード<small>会員登録する方のみ</small>');
+        var td = p1.parentNode, note = document.createElement('p'); note.className = 'mm-regnote';
+        note.innerHTML = '会員登録をすると <b>1%のポイント</b> がたまり、次回から住所の入力が要りません。<br>登録しない方は、空欄のまま「ゲストで購入する」へお進みください。';
+        var kids = td.querySelectorAll('span,p'); for (var k = 0; k < kids.length; k++) if (/新規会員登録する場合/.test(kids[k].textContent)) kids[k].style.display = 'none';
+        td.appendChild(note);
+        var sync = function () { var on = p1.value.length > 0; reg.className = reg.className.replace(/ ?mm-dim/g, '') + (on ? '' : ' mm-dim'); guest.className = guest.className.replace(/ ?mm-dim/g, '') + (on ? ' mm-dim' : ''); };
+        p1.addEventListener('input', sync); sync();
+        reg.addEventListener('click', function (e) { if (!p1.value) { e.preventDefault(); p1.focus(); note.className = 'mm-regnote is-warn'; note.innerHTML = '会員登録には、パスワード（6文字以上）をご入力ください。'; } });
+      }
+    }
+  })(zips[z]);
+})();
