@@ -9,6 +9,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once get_stylesheet_directory() . '/inc/shelf.php';
 require_once get_stylesheet_directory() . '/inc/other-shops.php';
+if ( is_admin() ) {
+	require_once get_stylesheet_directory() . '/inc/import-images.php';
+}
 
 /**
  * CSS の読み込み。
@@ -60,6 +63,7 @@ function moinmoin_shelves() {
 		'paper'     => array( 'en' => 'Cards, Letters & Stickers', 'name' => 'カード・レター・シール', 'lead' => '開いた瞬間、ちょっと驚く。' ),
 		'gift'      => array( 'en' => 'Wrapping & Goods', 'name' => 'ラッピング・雑貨', 'lead' => '贈る気持ちを、もうひと包み。' ),
 		'pet'       => array( 'en' => 'For Small Animals', 'name' => '小動物のおうち', 'lead' => 'ちいさな家族の、ちいさなおうち。' ),
+		'goods'     => array( 'en' => 'Accessories & Interior', 'name' => 'アクセサリー・インテリア雑貨', 'lead' => '身につけるもの、部屋に置くもの。' ),
 	);
 }
 
