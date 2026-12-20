@@ -146,7 +146,7 @@ function moinmoin_shelves() {
  * 開店前の「準備中」表示。
  * ログインしている管理者には通常どおり見せる。開店するときは下の true を false にする。
  */
-define( 'MOINMOIN_COMING_SOON', true );
+define( 'MOINMOIN_COMING_SOON', false ); // 2026-12-20 サイトは見られるようにした（注文は下の MOINMOIN_ORDER_CLOSED で止めている）
 
 add_action(
 	'template_redirect',
@@ -261,3 +261,35 @@ function moinmoin_ga4_tag() {
 	echo "if(!s)return;var c=a.closest('[data-code]');gtag('event','shop_click',{shop:s,link_url:a.href,page_path:location.pathname,item_code:c?c.getAttribute('data-code'):''});},true);</script>\n";
 }
 add_action( 'wp_head', 'moinmoin_ga4_tag', 3 );
+
+/* ---------- 見るだけの期間（注文は受け付けない） ----------
+ * true のあいだ：商品ページの「カートに入れる」は押せない灰色のボタン、カート・購入手続き・会員ページはトップへ戻す。
+ * 管理者としてログインしている間は、試せるようにふつうに動く。開店するときに false にする。 */
+if ( ! defined( 'MOINMOIN_ORDER_CLOSED' ) ) {
+	define( 'MOINMOIN_ORDER_CLOSED', true );
+}
+function moinmoin_order_closed() {
+	return MOINMOIN_ORDER_CLOSED && ! current_user_can( 'edit_posts' );
+}
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! moinmoin_order_closed() ) {
+			return;
+		}
+		if ( ( function_exists( 'welcart_basic_is_cart_page' ) && welcart_basic_is_cart_page() ) || ( function_exists( 'welcart_basic_is_member_page' ) && welcart_basic_is_member_page() ) ) {
+			wp_safe_redirect( home_url( '/' ), 302 );
+			exit;
+		}
+	},
+	1
+);
+add_filter(
+	'body_class',
+	function ( $c ) {
+		if ( moinmoin_order_closed() ) {
+			$c[] = 'mm-closed';
+		}
+		return $c;
+	}
+);

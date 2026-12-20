@@ -91,7 +91,7 @@ if ( have_posts() ) :
 				<?php else : ?>
 					<div class="mm-buy__cart">
 						<label class="mm-buy__qty">数量 <?php usces_the_itemQuant(); ?></label>
-						<?php usces_the_itemSkuButton( 'カートに入れる', 0 ); ?>
+						<?php if ( moinmoin_order_closed() ) : ?><button type="button" class="mm-buy__closed" disabled>カートに入れる</button><?php else : ?><?php usces_the_itemSkuButton( 'カートに入れる', 0 ); ?><?php endif; ?>
 					</div>
 				<?php endif; ?>
 					<div class="error_message"><?php usces_singleitem_error_message( $post->ID, usces_the_itemSku( 'return' ) ); ?></div>

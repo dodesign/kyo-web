@@ -923,3 +923,10 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 #primary:has(>.cart-page),#primary:has(>.member-page){float:none!important;width:100%!important;max-width:none;margin:0 auto!important}/* shop-v2 */
 .customer_form td.name_td,.customer_form #furikana_row td{white-space:nowrap}
 .cart-page,.member-page{float:none!important;width:auto!important;margin-left:auto!important;margin-right:auto!important}/* shop-v3 */
+
+/* 見るだけの期間 closed-v1 */
+.mm-buy__closed{flex:1;min-height:52px;padding:14px 24px;border:1px solid #d8d2cc;background:#e9e5e1;color:#a39a92;font-family:var(--mm-maru);font-size:14px;letter-spacing:.14em;cursor:not-allowed}
+.mm-closed .mm-buy__cart:after{content:"公式サイトでのご注文は、ただいま準備中です。下のお店からお買い求めいただけます。";display:block;flex-basis:100%;margin-top:10px;font-size:12px;line-height:1.7;color:var(--mm-sub)}
+.mm-closed .mm-buy__cart{flex-wrap:wrap}
+.mm-closed .mm-buy__qty{display:none}
+.mm-closed .mm-header__nav a.mm-hn[href*="usces-cart"],.mm-closed .mm-header__nav a.mm-hn[href*="usces-member"]{display:none}
