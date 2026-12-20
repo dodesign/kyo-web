@@ -47,6 +47,7 @@ $mm_is_cart = welcart_basic_is_cart_page();
 					<a href="<?php echo esc_url( USCES_LOGIN_URL ); ?>">ログイン</a>
 				<?php endif; ?>
 			<?php endif; ?>
+			<a href="<?php echo esc_url( home_url( '/favorites/' ) ); ?>">お気に入り<span class="mm-favnum" hidden>0</span></a>
 			<a href="<?php echo esc_url( USCES_CART_URL ); ?>">カート<span class="mm-cartnum"><?php usces_totalquantity_in_cart(); ?></span></a>
 		<?php endif; ?>
 		</div>
@@ -67,7 +68,7 @@ $mm_is_cart = welcart_basic_is_cart_page();
 </header>
 
 <?php
-if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || ( is_single() && usces_is_item() ) ) {
+if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || is_search() || get_query_var( 'mm_page' ) || ( is_single() && usces_is_item() ) ) {
 	$mm_class = 'one-column';
 } else {
 	$mm_class = 'two-column right-set';

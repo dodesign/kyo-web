@@ -36,6 +36,26 @@ add_action(
 		);
 		register_rest_route(
 			'moinmoin/v1',
+			'/rank',
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $admin,
+				'callback'            => function ( $req ) {
+					/* 人気順（商品コードを売れている順に。06_人気順の送信.py が送る） */
+					$codes = array();
+					foreach ( (array) $req->get_param( 'codes' ) as $c ) {
+						if ( is_string( $c ) && preg_match( '/^[A-Za-z0-9_-]+$/', $c ) ) {
+							$codes[] = $c;
+						}
+					}
+					update_option( 'moinmoin_rank', array_slice( $codes, 0, 100 ), false );
+					delete_transient( 'moinmoin_rank_ids' );
+					return array( 'saved' => count( $codes ) );
+				},
+			)
+		);
+		register_rest_route(
+			'moinmoin/v1',
 			'/slugs',
 			array(
 				'methods'             => 'POST',

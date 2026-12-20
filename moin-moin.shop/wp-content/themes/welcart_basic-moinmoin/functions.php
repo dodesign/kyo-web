@@ -24,6 +24,7 @@ require_once get_stylesheet_directory() . '/inc/shelf.php';
 require_once get_stylesheet_directory() . '/inc/other-shops.php';
 require_once get_stylesheet_directory() . '/inc/api.php';
 require_once get_stylesheet_directory() . '/inc/permalink.php';
+require_once get_stylesheet_directory() . '/inc/item-extras.php';
 if ( is_admin() ) {
 	require_once get_stylesheet_directory() . '/inc/import-images.php';
 }

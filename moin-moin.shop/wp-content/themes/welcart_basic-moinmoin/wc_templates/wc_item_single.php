@@ -49,6 +49,7 @@ if ( have_posts() ) :
 
 		<div class="mm-buy">
 			<h1 class="mm-buy__name"><?php usces_the_itemName(); ?></h1>
+			<button type="button" class="mm-fav" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span>お気に入りに入れる</span></button>
 			<p class="mm-buy__code">商品番号　<?php usces_the_itemCode(); ?></p>
 			<?php wel_campaign_message(); ?>
 
@@ -92,6 +93,8 @@ if ( have_posts() ) :
 
 			<?php do_action( 'usces_action_single_item_outform' ); ?>
 
+			<?php moinmoin_ask_block(); ?>
+
 			<ul class="mm-buy__notes">
 				<li>ご注文の品は国内の倉庫からお届けします。</li>
 				<li>不良や不足があったときは、交換・お取り替えで対応します。</li>
@@ -103,7 +106,15 @@ if ( have_posts() ) :
 
 		<section class="mm-desc">
 			<h2>商品について</h2>
+			<?php moinmoin_item_video( get_the_ID() ); ?>
 			<div class="mm-desc__body"><?php the_content(); ?></div>
+			<?php if ( ! empty( $mm_sub ) ) : ?>
+			<div class="mm-photos">
+				<?php foreach ( $mm_sub as $mm_id ) : ?>
+					<img src="<?php usces_the_itemImageURL( $mm_id ); ?>" alt="<?php echo esc_attr( usces_the_itemName( 'return' ) ); ?>" loading="lazy">
+				<?php endforeach; ?>
+			</div>
+			<?php endif; ?>
 		</section>
 
 	</article>
@@ -118,8 +129,8 @@ if ( have_posts() ) :
 		moinmoin_shelf(
 			$mm_genre->slug,
 			array(
-				'count'   => 4,
-				'layout'  => 'grid',
+				'count'   => 6,
+				'layout'  => 'six',
 				'exclude' => get_the_ID(),
 				'orderby' => 'rand',
 			)
@@ -127,6 +138,38 @@ if ( have_posts() ) :
 		?>
 	</section>
 	<?php endif; ?>
+
+	<?php
+	$mm_pid = get_the_ID();
+	list( $mm_rec, $mm_hit ) = moinmoin_recommend_ids( $mm_pid, 6 );
+	if ( $mm_rec ) :
+		?>
+	<section class="mm-section">
+		<div class="mm-head">
+			<div><p class="mm-en">For You</p><h2><?php echo $mm_hit >= 3 ? 'この商品を見た人は、こんな商品も見ています' : 'あなたへのおすすめ'; ?></h2></div>
+		</div>
+		<?php moinmoin_cards_by_ids( $mm_rec, 'six' ); ?>
+	</section>
+	<?php endif; ?>
+
+	<?php
+	$mm_pop = moinmoin_popular_ids( 6, $mm_pid );
+	if ( $mm_pop ) :
+		?>
+	<section class="mm-section">
+		<div class="mm-head">
+			<div><p class="mm-en">Popular</p><h2>人気の商品</h2></div>
+		</div>
+		<?php moinmoin_cards_by_ids( $mm_pop, 'six' ); ?>
+	</section>
+	<?php endif; ?>
+
+	<section class="mm-section is-empty" data-mm-wrap>
+		<div class="mm-head">
+			<div><p class="mm-en">Recently Viewed</p><h2>最近見た商品</h2></div>
+		</div>
+		<div data-mm-cards="history" data-count="6"></div>
+	</section>
 
 	<script>
 	(function () {
@@ -147,4 +190,5 @@ if ( have_posts() ) :
 <?php endif; ?>
 </div><!-- #primary -->
 <?php
+moinmoin_explore();
 get_footer();
