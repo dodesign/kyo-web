@@ -183,29 +183,6 @@
   setTimeout(wave, 500); setInterval(wave, 4200); m.addEventListener('click', wave);
 })();
 
-/* その場にいる猫（首をかしげる・ボタンのそばで遊ぶ） */
-(function () {
-  var pets = document.querySelectorAll('.mm-pet'); if (!pets.length) return;
-  var SIT = '<svg viewBox="0 0 70 84"><path class="c-tail" d="M18 79 C6 81 -4 76 -8 64" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2"/><path d="M16 81 C9 66 15 46 29 36 C33 30 38 26 42 24 L50 28 C50 40 47 52 47 81 Z"/><ellipse cx="24" cy="70" rx="12" ry="11"/><path d="M39 46 L41 80" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/><g class="c-arm"><path d="M45 46 L46 63" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/><g class="c-fore"><path d="M46 63 L47 78" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.5"/><ellipse cx="48.5" cy="80" rx="4.2" ry="2.6"/></g></g><g class="c-head"><ellipse cx="48" cy="18" rx="10" ry="8.5"/><path class="c-ear2" d="M41 13 L40 1 L48 9 Z"/><path class="c-ear" d="M50 9 L57 1 L57 13 Z"/><path d="M56 17 L61 21 L56 23 Z"/></g></svg>';
-  Array.prototype.forEach.call(pets, function (p) {
-    p.innerHTML = '<span class="mm-buddy__flip"><span class="mm-buddy__in is-sit">' + SIT + '</span></span>';
-    if (p.getAttribute('data-pet') !== 'play') return;
-    var inn = p.querySelector('.mm-buddy__in'), side = 1;
-    function act(c, ms) { inn.classList.add(c); setTimeout(function () { inn.classList.remove(c); }, ms); }
-    function hop() {
-      side = -side;
-      p.classList.add('is-hop'); p.classList.toggle('is-left', side < 0);
-      p.style.left = side > 0 ? '88%' : '12%';
-      setTimeout(function () { p.classList.remove('is-hop'); p.classList.toggle('is-left', side > 0); }, 1500);
-    }
-    var seq = ['is-poke', 'is-stare', 'is-poke', 'hop', 'is-poke', 'is-punch', 'hop'], i = 0;
-    setInterval(function () {
-      var a = seq[i++ % seq.length];
-      if (a === 'hop') hop(); else act(a, a === 'is-punch' ? 950 : (a === 'is-stare' ? 2600 : 1900));
-    }, 3300);
-  });
-})();
-
 /* スクロールで順番にふわっと出す */
 (function () {
   var boxes = document.querySelectorAll('[data-mm-reveal]'); if (!boxes.length) return;

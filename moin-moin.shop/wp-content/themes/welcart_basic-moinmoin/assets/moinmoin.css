@@ -719,3 +719,22 @@ body.mm-links-page .mm-links__foot{background:#fff!important;border-top:1px soli
 body.mm-links-page .mm-links__foot p{color:var(--mm-ink)!important;margin:0}
 body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!important;margin-bottom:10px}
 /* links-v3 */
+
+/* 決まった場所での仕草（いつもの猫1匹） spot-v1 */
+.mm-buddy .is-tilt .c-head{animation:mmTiltLoop 3.6s ease-in-out infinite}
+.mm-buddy .is-tilt .c-tail{animation:mmTailSlow 4s ease-in-out infinite}
+.mm-catspot{display:inline-block;padding-right:52px;margin-right:-52px}
+.mm-story .mm-doc__btns{margin-top:64px}
+
+/* はじめてのドールハウス 写真の入れ替え dhg-v3 */
+.mm-dhg__hero2,.mm-dhg__night{width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);box-sizing:border-box}
+.mm-dhg__hero2>img{height:min(78vh,720px);object-position:50% 60%;opacity:1}
+.mm-dhg__hero2text{padding:160px max(44px,calc(50vw - 520px)) 48px;background:linear-gradient(to top,rgba(20,10,8,.82),rgba(20,10,8,.35) 55%,rgba(20,10,8,0))}
+.mm-dhg__hero2text h1{font-size:46px}
+.mm-dhg__splitimg{display:grid;gap:12px}
+.mm-dhg__night{padding:72px 0 0}
+.mm-dhg__night .mm-dhg__lede{padding:0 20px}
+.mm-dhg__lights{grid-template-columns:repeat(3,1fr);gap:0}
+.mm-dhg__lights img{aspect-ratio:1/1}
+.mm-dhg__lights img.is-main{grid-column:1/-1;aspect-ratio:auto;width:100%;height:min(86vh,900px);object-fit:cover;object-position:50% 50%}
+@media (max-width:760px){.mm-dhg__hero2>img{height:68vh}.mm-dhg__hero2text{padding:110px 22px 30px}.mm-dhg__hero2text h1{font-size:28px}.mm-dhg__night{margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw);padding:48px 0 0}.mm-dhg__lights{grid-template-columns:repeat(3,1fr)}.mm-dhg__lights img.is-main{height:auto;aspect-ratio:1000/780}}

@@ -24,7 +24,7 @@ $mm_pick = array(
 	<nav class="mm-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">ホーム</a><span>›</span><a href="<?php echo esc_url( $mm_dh ); ?>">ドールハウス・ミニチュア</a><span>›</span>はじめてのドールハウス</nav>
 
 	<section class="mm-dhg__hero2">
-		<img src="<?php echo esc_url( $mm_img . 'step4.jpg' ); ?>" alt="手のひらにのる、明かりの灯ったドールハウス">
+		<img src="<?php echo esc_url( $mm_img . 'hero.jpg' ); ?>" alt="小さな椅子とテーブルのある、ミニチュアの庭">
 		<div class="mm-dhg__hero2text">
 			<p class="mm-en">Dollhouse</p>
 			<h1>指先ほどの木が、<br>椅子になる。</h1>
@@ -55,7 +55,7 @@ $mm_pick = array(
 	</section>
 
 	<section class="mm-doc__sec mm-dhg__sec mm-dhg__split">
-		<div class="mm-dhg__splitimg"><img src="<?php echo esc_url( $mm_img . 'step3.jpg' ); ?>" alt="指先で小さな棚を置く" loading="lazy"></div>
+		<div class="mm-dhg__splitimg"><img src="<?php echo esc_url( $mm_img . 'hands1.jpg' ); ?>" alt="ピンセットで紙のパーツを外す手元" loading="lazy"><img src="<?php echo esc_url( $mm_img . 'hands2.jpg' ); ?>" alt="小さな部屋に家具を置いていく手元" loading="lazy"></div>
 		<div class="mm-dhg__splittext">
 			<p class="mm-en mm-dhg__no">02</p>
 			<h2>帰ってきて、<br>少しだけ別の世界へ。</h2>
@@ -70,11 +70,10 @@ $mm_pick = array(
 		<h2>最後に、明かりを灯す。</h2>
 		<p class="mm-dhg__lede">LEDをつけると、作ってきたものが「部屋」になります。<br>ここが、いちばんのごほうびです。</p>
 		<div class="mm-dhg__lights" data-mm-reveal>
-			<img class="is-wide" src="<?php echo esc_url( $mm_img . 'lit4.jpg' ); ?>" alt="明かりの灯った旅館のドールハウス" loading="lazy">
-			<img src="<?php echo esc_url( $mm_img . 'lit2.jpg' ); ?>" alt="明かりの灯ったクリスマスの部屋" loading="lazy">
-			<img src="<?php echo esc_url( $mm_img . 'lit1.jpg' ); ?>" alt="丸窓からのぞく部屋" loading="lazy">
-			<img src="<?php echo esc_url( $mm_img . 'close1.jpg' ); ?>" alt="グラスの並ぶ棚" loading="lazy">
-			<img src="<?php echo esc_url( $mm_img . 'lit3.jpg' ); ?>" alt="明かりの灯った和室" loading="lazy">
+			<img class="is-main" src="<?php echo esc_url( $mm_img . 'night1.jpg' ); ?>" alt="明かりの灯った魔法の街のドールハウス" loading="lazy">
+			<img src="<?php echo esc_url( $mm_img . 'night2.jpg' ); ?>" alt="夜に明かりの灯る、和風の家のドールハウス" loading="lazy">
+			<img src="<?php echo esc_url( $mm_img . 'night3.jpg' ); ?>" alt="明かりの灯った時計塔の城" loading="lazy">
+			<img src="<?php echo esc_url( $mm_img . 'night4.jpg' ); ?>" alt="ステンドグラスの光る家" loading="lazy">
 		</div>
 	</section>
 

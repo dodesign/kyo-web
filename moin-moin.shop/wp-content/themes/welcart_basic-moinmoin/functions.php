@@ -218,3 +218,26 @@ add_action(
 	},
 	20
 );
+
+
+/**
+ * ファビコン（猫のロゴマーク）。WordPress の「サイトアイコン」より先にこちらを出す。
+ */
+function moinmoin_favicon_tags() {
+	$u = get_stylesheet_directory_uri() . '/assets/';
+	echo '<link rel="icon" type="image/png" sizes="32x32" href="' . esc_url( $u . 'favicon-32.png' ) . '">' . "\n";
+	echo '<link rel="icon" type="image/png" sizes="192x192" href="' . esc_url( $u . 'favicon-192.png' ) . '">' . "\n";
+	echo '<link rel="apple-touch-icon" href="' . esc_url( $u . 'apple-touch-icon.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'moinmoin_favicon_tags', 1 );
+add_action( 'admin_head', 'moinmoin_favicon_tags', 1 );
+add_action( 'login_head', 'moinmoin_favicon_tags', 1 );
+add_filter( 'get_site_icon_url', function ( $url ) { return $url ? $url : get_stylesheet_directory_uri() . '/assets/favicon-192.png'; } );
+add_action(
+	'do_faviconico',
+	function () {
+		wp_safe_redirect( get_stylesheet_directory_uri() . '/assets/favicon.ico' );
+		exit;
+	},
+	1
+);

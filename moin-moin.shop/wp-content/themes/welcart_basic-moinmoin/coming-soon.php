@@ -9,6 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>moin moin｜ただいま準備中です</title>
+<link rel="icon" type="image/png" href="/wp-content/themes/welcart_basic-moinmoin/assets/favicon-32.png">
+<link rel="apple-touch-icon" href="/wp-content/themes/welcart_basic-moinmoin/assets/apple-touch-icon.png">
 <style>
 body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FBF1EF;color:#4A2F27;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;text-align:center;line-height:2}
 .box{padding:48px 24px}

@@ -18,7 +18,7 @@ $mm_uri = get_stylesheet_directory_uri();
 		<h2>なくても困らない。<br>でも、あるとちょっと楽しい。</h2>
 		<p>moin moin が集めているのは、そういうものです。</p>
 		<p>開くと飛び出すカード。手のひらにのる小さな部屋。<br>ドールハウスだって、なくても困りません。でも、作ってみると楽しい。</p>
-		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいで<span class="mm-nowrap">しょう？<span class="mm-petspot"><span class="mm-buddy mm-pet is-left" data-pet="tilt" aria-hidden="true"></span></span></span></p>
+		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいで<span class="mm-nowrap mm-catspot" data-cat-spot="tilt">しょう？</span></p>
 		<p>そんな「ちょっとした楽しみ」を、あなたの毎日に置いてもらえたら。<br>それが moin moin です。</p>
 		<?php $mm_mix = moinmoin_mix_ids( 4 ); ?>
 		<?php if ( $mm_mix ) : ?>
@@ -39,7 +39,7 @@ $mm_uri = get_stylesheet_directory_uri();
 		<p>あなたが箱を開ける瞬間を、私たちは見ることができません。</p>
 		<p>だから、どんな顔をしてくれるかなと想像しながら、ひとつずつ準備しています。<br>ちょっと驚いてもらえたら、こっそり喜びます。</p>
 		<p>この世界を、一緒にちょっとだけ楽しくしましょう。</p>
-		<p class="mm-doc__btns"><span class="mm-petwrap"><a class="mm-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">お店を見てまわる</a><span class="mm-buddy mm-pet is-left" data-pet="play" aria-hidden="true"></span></span></p>
+		<p class="mm-doc__btns"><a class="mm-btn" data-cat-spot="play" href="<?php echo esc_url( home_url( '/' ) ); ?>">お店を見てまわる</a></p>
 	</section>
 
 	<section class="mm-doc__sec">

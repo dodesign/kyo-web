@@ -70,7 +70,7 @@ get_header();
 
 	<section class="mm-inner mm-section" id="guide">
 		<div class="mm-guide">
-			<h2>はじめての方へ</h2>
+			<h2>はじめまして、moin moin です！</h2>
 			<div class="mm-guide__cols">
 				<div><p class="mm-en">01</p><h3>届いたあとも安心</h3><p>万一の不良や不足があったときは、交換やお取り替えで対応します。お気軽にご連絡ください。</p></div>
 				<div><p class="mm-en">02</p><h3>フォームとLINEでご相談</h3><p>商品のこと、まとめ買いのこと。平日11:00〜18:00に、スタッフがお返事します。</p></div>
