@@ -1,0 +1,43 @@
+name: Deploy moin-moin theme
+
+# moin-moin.shop の子テーマに変更があった時だけ、FTPS で本番へ反映する。
+#
+# ★本番で動いているのは welcart_basic-moinmoin（Welcart Basic の子テーマ）。
+# ★公開フォルダは moin-moin/。server-dir は「/moin-moin/」で始める（「/web/」を付けない）。
+#   付けると web/web/moin-moin/ という別フォルダに上がり、緑になるのに本番へ届かない。
+#
+#   確認方法：デプロイ後に
+#     https://moin-moin.shop/wp-content/themes/welcart_basic-moinmoin/style.css
+#   の Last-Modified が今の日時になっているか見る。
+#
+# WordPress本体・プラグイン・uploads・DB・/dh-parts/（パーツ保証）には一切触れない。
+
+on:
+  push:
+    branches: [ master ]
+    paths:
+      - 'moin-moin.shop/wp-content/themes/welcart_basic-moinmoin/**'
+      - '.github/workflows/deploy-moinmoin.yml'
+  workflow_dispatch: {}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Deploy theme via FTPS
+        uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ secrets.LOLIPOP_FTP_SERVER }}
+          username: ${{ secrets.LOLIPOP_FTP_USERNAME }}
+          password: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+          protocol: ftps
+          port: 21
+          local-dir: ./moin-moin.shop/wp-content/themes/welcart_basic-moinmoin/
+          server-dir: /moin-moin/wp-content/themes/welcart_basic-moinmoin/
+          exclude: |
+            **/_notes/**
+            **/.git*
+            **/.git*/**

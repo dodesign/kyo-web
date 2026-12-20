@@ -139,3 +139,14 @@ kyo-itakura.com/wp-content/themes/onepress/common/movie/
 # ==========================================================
 体験作品の画像/ここに画像を入れる/*
 体験作品の画像/取り込み済み/*
+
+# ==========================================================
+# moin-moin.shop : 子テーマ welcart_basic-moinmoin だけ管理する（2026-12-20 追加）
+# ==========================================================
+# /dh-parts/（パーツ保証の別WordPress）はここでは管理しない。
+moin-moin.shop/*
+!moin-moin.shop/wp-content/
+moin-moin.shop/wp-content/*
+!moin-moin.shop/wp-content/themes/
+moin-moin.shop/wp-content/themes/*
+!moin-moin.shop/wp-content/themes/welcart_basic-moinmoin/
