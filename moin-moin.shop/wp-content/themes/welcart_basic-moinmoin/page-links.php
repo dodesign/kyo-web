@@ -25,6 +25,7 @@
 		<?php foreach ( moinmoin_shops() as $mm_label => $mm_url ) : ?>
 			<a href="<?php echo esc_url( $mm_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $mm_label ); ?></a>
 		<?php endforeach; ?>
+		<a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE でお知らせを受け取る</a>
 	</nav>
 
 	<?php foreach ( moinmoin_shelves() as $mm_slug => $mm_s ) : ?>

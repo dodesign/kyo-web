@@ -33,7 +33,7 @@ body:not(.home) #main.wrapper{max-width:1160px;margin:40px auto 0;padding:0 24px
 .mm-hero__title{margin:0;font-family:var(--mm-min);font-weight:500;font-size:36px;line-height:1.5;letter-spacing:.06em}
 .mm-hero__lead{margin:0;font-size:15px;line-height:2;color:var(--mm-sub)}
 .mm-hero__img{flex:1 1 380px;min-height:380px;position:relative;background:#F3E4E1}
-.mm-hero__img img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.mm-hero__img{background:#fff}.mm-hero__img img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:contain}
 .mm-btn{align-self:flex-start;background:var(--mm-mauve);color:#fff;padding:14px 40px;font-size:14px;letter-spacing:.14em;text-decoration:none}
 .mm-btn:hover{background:#7A4F58;color:#fff}
 .mm-band{margin-top:80px;background:var(--mm-tint);padding:64px 0}

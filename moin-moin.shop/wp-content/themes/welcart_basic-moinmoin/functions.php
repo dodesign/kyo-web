@@ -42,8 +42,12 @@ function moinmoin_shops() {
 	return array(
 		'Amazon店'   => 'https://www.amazon.co.jp/stores/page/9552F5E6-7E46-4FC3-BAEC-D7ED84E8CF2C',
 		'楽天市場店' => 'https://www.rakuten.co.jp/moin-moin/',
-		'LINE'       => 'https://page.line.me/moinmoin',
+		// Qoo10店は、お店のURLが分かったらここに1行足す。
 	);
+}
+
+function moinmoin_line_url() {
+	return 'https://page.line.me/moinmoin';
 }
 
 /**
@@ -107,4 +111,30 @@ add_action(
 </script>
 		<?php
 	}
+);
+
+/**
+ * リンクページ（SNSのプロフィールに貼るページ）を1回だけ作る。
+ * スラッグが links の固定ページは page-links.php で表示される。 https://moin-moin.shop/links/
+ */
+add_action(
+	'init',
+	function () {
+		if ( get_option( 'moinmoin_links_page_made' ) ) {
+			return;
+		}
+		if ( ! get_page_by_path( 'links' ) ) {
+			wp_insert_post(
+				array(
+					'post_type'    => 'page',
+					'post_status'  => 'publish',
+					'post_name'    => 'links',
+					'post_title'   => 'moin moin のリンク',
+					'post_content' => '',
+				)
+			);
+		}
+		update_option( 'moinmoin_links_page_made', 1 );
+	},
+	20
 );

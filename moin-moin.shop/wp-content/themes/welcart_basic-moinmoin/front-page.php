@@ -15,9 +15,8 @@ get_header();
 			<a class="mm-btn" href="#shelf-dollhouse">商品を見る</a>
 		</div>
 		<div class="mm-hero__img">
-			<?php if ( get_header_image() ) : ?>
-				<img src="<?php header_image(); ?>" alt="">
-			<?php endif; ?>
+			<?php // 仮の写真（assets/hero.jpg）。撮り下ろしができたら差し替える。 ?>
+			<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/hero.jpg' ); ?>" alt="">
 		</div>
 	</section>
 
