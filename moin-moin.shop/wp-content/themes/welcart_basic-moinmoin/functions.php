@@ -78,3 +78,33 @@ add_action(
 	},
 	0
 );
+
+/**
+ * 管理画面：Welcart の「商品画像」欄が「読み込み中」のまま開かないことへの手当て。
+ * Welcart 側はページの読み込み完了を待って欄を開くが、その合図を取りこぼすことがある（WordPress 7.2 で確認）。
+ * 読み込みが済んでいるのに閉じたままなら、こちらで開く。
+ */
+add_action(
+	'admin_footer',
+	function () {
+		?>
+<script>
+(function () {
+	function open() {
+		var box = document.getElementById('uscestabs_item_images');
+		var wait = document.getElementById('wel-item-image-loading');
+		if (box && wait && box.style.display === 'none') {
+			wait.style.display = 'none';
+			box.style.display = '';
+		}
+	}
+	if (document.readyState === 'complete') {
+		setTimeout(open, 300);
+	} else {
+		window.addEventListener('load', function () { setTimeout(open, 300); });
+	}
+})();
+</script>
+		<?php
+	}
+);
