@@ -33,7 +33,7 @@ $mm_is_cart = welcart_basic_is_cart_page();
 		<?php $mm_tag = ( is_home() || is_front_page() ) ? 'h1' : 'div'; ?>
 		<<?php echo $mm_tag; // phpcs:ignore ?> class="mm-logo">
 			<a href="<?php echo esc_url( home_url( '/' ) ); ?>" rel="home">
-				<span class="mm-logo__name"><img class="mm-mark" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark.png' ); ?>" alt="" width="46" height="46">moin moin</span>
+				<span class="mm-logo__name"><span class="mm-mark"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-body.png' ); ?>" alt=""><img class="mk-e1" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark.png' ); ?>" alt=""><img class="mk-e2" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark.png' ); ?>" alt=""><img class="mk-h" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark.png' ); ?>" alt=""></span>moin moin</span>
 				<span class="mm-logo__sub">雑貨とドールハウスのお店</span>
 			</a>
 		</<?php echo $mm_tag; // phpcs:ignore ?>>
