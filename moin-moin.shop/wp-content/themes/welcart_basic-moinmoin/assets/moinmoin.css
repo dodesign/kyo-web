@@ -691,3 +691,25 @@ a.mm-more:hover{text-decoration:none!important;color:var(--mm-mauve);border-bott
 @media (max-width:760px){.mm-dhg__hero2>img{height:440px}.mm-dhg__hero2text{padding:90px 22px 28px}.mm-dhg__hero2text h1{font-size:28px}.mm-dhg__sec h2,.mm-dhg__night h2,.mm-dhg__last h2{font-size:21px}.mm-dhg__lede{font-size:14px}.mm-dhg__split{grid-template-columns:1fr;gap:22px}.mm-dhg__steps li{font-size:11px}.mm-dhg__night{padding:40px 14px 20px;margin-left:-16px;margin-right:-16px}.mm-dhg__lights{grid-template-columns:repeat(2,1fr)}.mm-dhg__picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.mm-dhg__pick b{font-size:14px}.mm-story .mm-doc__btns{margin-top:58px}}
 @media (prefers-reduced-motion:reduce){.mm-dhg__stage img{animation:none;opacity:0}.mm-dhg__stage img:nth-child(4){opacity:1}.mm-dhg__steps li{animation:none}}
 .mm-dhg__night h2{font-family:var(--mm-min);font-weight:500;background:none;letter-spacing:.08em}
+
+/* リンクページ 作り直し links-v2 */
+.mm-links-page .mm-links{padding-bottom:28px}
+.mm-links .mm-logo{margin:0}
+.mm-links .mm-logo__name{display:inline-flex;align-items:center}
+.mm-links__btns a.is-line{background:#fff;color:var(--mm-ink);border:1px solid var(--mm-ink)}
+.mm-links__btns a.is-line:hover{background:var(--mm-ink);color:#fff}
+.mm-links .mm-shelf--scroll{align-items:flex-start}
+.mm-lcard{flex:0 0 164px;width:164px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
+.mm-lcard__main{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--mm-ink)}
+.mm-lcard .mm-card__img{position:relative;display:block;background:#fff;aspect-ratio:1/1;overflow:hidden}
+.mm-lcard .mm-card__img img{display:block;width:100%;height:100%;object-fit:contain}
+.mm-lcard__ja{position:absolute;left:0;right:0;bottom:0;padding:4px 0;background:rgba(64,34,42,.9);color:#fff;font-size:11px;letter-spacing:.12em;text-align:center}
+.mm-lcard__name{font-family:var(--mm-min);font-size:14px;line-height:1.55;color:var(--mm-ink)}
+.mm-lcard__say{font-size:11.5px;line-height:1.7;color:var(--mm-sub)}
+.mm-lcard__shops{display:flex;gap:5px;margin-top:auto}
+.mm-lcard__shops a{flex:1 1 0;min-height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--mm-ink);border-radius:999px;font-size:11px;text-decoration:none;color:var(--mm-ink);background:#fff}
+.mm-lcard__shops a.is-main{background:var(--mm-ink);color:#fff}
+.mm-lcard.is-soldout .mm-card__img img{opacity:.5}
+.mm-links__foot{margin:0;padding:34px 18px 40px;background:#fff;text-align:center;font-size:13px;line-height:1.9;color:var(--mm-ink)}
+.mm-links__foot a{color:var(--mm-ink)}
+.mm-links__foot .mm-footer__logo{margin:0 0 10px;font-family:var(--mm-en);font-style:italic;font-size:24px;color:var(--mm-ink)}

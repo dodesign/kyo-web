@@ -61,6 +61,7 @@ function moinmoin_shelf( $slug, $args = array() ) {
 			'exclude' => 0,
 			'orderby' => 'date',
 			'sort'    => '',
+			'card'    => null,
 		)
 	);
 
@@ -90,6 +91,10 @@ function moinmoin_shelf( $slug, $args = array() ) {
 	while ( $q->have_posts() ) {
 		$q->the_post();
 		$n++;
+		if ( $args['card'] && is_callable( $args['card'] ) ) {
+			call_user_func( $args['card'], $n );
+			continue;
+		}
 		moinmoin_card(
 			array(
 				'price' => $args['price'],
