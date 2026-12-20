@@ -3,7 +3,7 @@
  * 2) ロゴの猫が1匹だけ、ページの中をついてくる
  *    上ではヘッダーのロゴマーク（耳をパタパタ・手を振る）。スクロールすると横向きの猫になって、
  *    区切りの線・写真・帯の上へ飛び降りる。座る・歩く・急に駆け出す・伸び・毛づくろい・匂いをかぐ・文字や写真にちょいちょい・振り向く・
- *    爪とぎ・香箱・しっぽ追い・飛びつき・お昼寝→へそ天。英字見出しにいたずら。しっぽや耳の動きは数秒ごとにランダムに入れ替わる。
+ *    爪とぎ・香箱・しっぽ追い・飛びつき・お昼寝→へそ天。商品ページや棚の日本語・英字見出しにいたずら。しっぽや耳の動きは数秒ごとにランダムに入れ替わる。
  *    マウスやタップには、すりすり・猫パンチ・シャー・逃げる・へそ天。
  *    追いかける前に画面の下から覗くこともある。フッターのロゴが見えたら白いマークに戻る。
  */
@@ -114,8 +114,12 @@
 	foot.classList.add('is-away');
 
 	var S = { mode: 'home', pose: '', cls: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, naps: [], pending: null, mouse: null, hovering: false, nextMeal: Date.now() + rnd(12000, 35000) };
-	var TOPS = '.mm-buybar.is-on,.mm-totop.is-on,.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
-	var BOTS = '.mm-head';
+	var TOPS = '.mm-buybar.is-on,.mm-totop.is-on,.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-photos img,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
+	var BOTS = '.mm-head,.mm-item .mm-desc > h2,.mm-item .mm-desc__body h3,.mm-kw__label';
+	var item = document.querySelector('.mm-item');
+	var WORDS = '.mm-head .mm-en,.mm-head h2,.mm-head__lead,.mm-explore h2,.mm-explore__label,' +
+		'.mm-item .mm-desc > h2,.mm-item .mm-desc__body h3,.mm-item .mm-kw__label';
+	var nextWord = 0;
 
 	function rnd(a, c) { return a + Math.random() * (c - a); }
 	function clamp(v, a, c) { return Math.max(a, Math.min(c, v)); }
@@ -752,41 +756,55 @@
 		return true;
 	}
 
-	/* 英字見出しの末尾（または先頭）の一行だけ。リンク、値段、商品名には触れない。 */
+	/* 日本語の濁点や異体字を分けない。パンくずは末尾の非リンク部分だけ。 */
+	var segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ?
+		new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
 	function wordEdge(el, side, count) {
-		if (!el || el.childNodes.length !== 1 || el.firstChild.nodeType !== 3 ||
-			el.closest('a,button,[contenteditable]') || !/^[\x20-\x7e]+$/.test(el.textContent)) { return null; }
-		var text = el.textContent, range = document.createRange(), letters = [];
-		for (var i = side > 0 ? text.length - 1 : 0; i >= 0 && i < text.length && letters.length < count; i -= side) {
-			if (!/[A-Za-z]/.test(text[i])) { continue; }
-			range.setStart(el.firstChild, i);
-			range.setEnd(el.firstChild, i + 1);
+		if (!el || el.closest('a,button,form,[contenteditable],[aria-hidden="true"]')) { return null; }
+		var crumb = el.matches('.mm-crumb');
+		var node = crumb ? el.lastChild : el.childNodes.length === 1 ? el.firstChild : null;
+		if (!node || node.nodeType !== 3 || (crumb && el.querySelector('.mm-cat-letter'))) { return null; }
+		var text = node.textContent;
+		if (!text || text.length > 180 || /[¥￥]|[0-9０-９]\s*円/.test(text)) { return null; }
+		if (el.matches('.mm-desc__body h3') &&
+			/注意|警告|必ず|確認|対象年齢|サイズ|寸法|内容物|仕様|素材|材質|付属|別売|保証|送料|返品|発送|在庫|電池|誤飲|安全|禁止|危険|[0-9０-９]/.test(text)) { return null; }
+		/* Segmenter のない端末では複数コード単位の字を含む行を見送る。 */
+		if (!segmenter && /[\u0300-\u036f\u3099\u309a\ufe00-\ufe0f\ud800-\udfff]/.test(text)) { return null; }
+		var chars = segmenter ? Array.from(segmenter.segment(text)) :
+			Array.from(text, function (segment, index) { return { segment: segment, index: index }; });
+		if (side > 0) { chars.reverse(); }
+		var range = document.createRange(), letters = [];
+		for (var i = 0; i < chars.length && letters.length < count; i++) {
+			var ch = chars[i], glyph = ch.segment;
+			if (/^[\s、。・「」『』（）()!?！？…]$/.test(glyph)) { continue; }
+			if (!/^[A-Za-zＡ-Ｚａ-ｚぁ-ゖァ-ヺー一-鿿々]/.test(glyph)) { break; }
+			range.setStart(node, ch.index);
+			range.setEnd(node, ch.index + glyph.length);
 			var rect = range.getBoundingClientRect();
 			if (!rect.width || (letters.length && Math.abs(letters[0].rect.bottom - rect.bottom) > 2)) { break; }
-			letters.push({ index: i, rect: rect });
+			letters.push({ node: node, index: ch.index, glyphText: glyph, rect: rect });
 		}
 		return letters.length === count ? letters : null;
 	}
-
 	/* 元の文字が幅を確保する。見た目だけを動かし、再読込までその場に残す。 */
 	function splitWord(el, letters) {
-		var text = el.textContent, ink = getComputedStyle(el).color;
+		var node = letters[0].node, text = node.textContent, ink = getComputedStyle(el).color;
 		var fragment = document.createDocumentFragment(), start = 0;
 		letters.slice().sort(function (a, b) { return a.index - b.index; }).forEach(function (letter) {
 			var span = document.createElement('span'), glyph = document.createElement('span');
 			fragment.appendChild(document.createTextNode(text.slice(start, letter.index)));
 			span.className = 'mm-cat-letter';
-			span.textContent = text[letter.index];
+			span.textContent = letter.glyphText;
 			glyph.setAttribute('aria-hidden', 'true');
-			glyph.setAttribute('data-glyph', text[letter.index]);
+			glyph.setAttribute('data-glyph', letter.glyphText);
 			glyph.style.color = ink;
 			span.appendChild(glyph);
 			fragment.appendChild(span);
 			letter.glyph = glyph;
-			start = letter.index + 1;
+			start = letter.index + letter.glyphText.length;
 		});
 		fragment.appendChild(document.createTextNode(text.slice(start)));
-		el.replaceChildren(fragment);
+		node.replaceWith(fragment);
 	}
 
 	function letterPlay(el, letters, side, kind, zoom) {
@@ -866,23 +884,32 @@
 		}, function () { mound.remove(); finishAction(); });
 	}
 
-	function visitWord() {
-		var words = document.querySelectorAll('.mm-head .mm-en'), best = null;
+	function visitWord(atTop) {
+		var words = document.querySelectorAll(atTop ? '.mm-item .mm-crumb' : WORDS), best = null;
+		var bar = document.querySelector('.mm-buybar.is-on');
+		var bottom = bar ? Math.min(vh(), bar.getBoundingClientRect().top) : vh();
 		var side = 1, score = Infinity, roll = Math.random();
 		/* お腹が空くまでは手で遊ぶ。食べた直後は続けて食べない。 */
 		var hungry = Date.now() >= S.nextMeal;
 		var kind = roll < .38 && hungry ? 'eat' : roll < .82 ? 'bat' : roll < .93 ? 'bury' : 'hairball';
+		if (atTop) { kind = 'bat'; }
 		var count = kind === 'bat' ? 2 : kind === 'bury' ? 5 : 1;
 		var small = vw() <= 760;
 		var reach = kind === 'bat' ? 41 * (small ? 36 : 44) / 84 : (small ? 23 : 27);
 		words.forEach(function (el) {
 			var rect = el.getBoundingClientRect();
-			if (rect.top < 110 || rect.bottom > vh() - 20 || !rect.width || getComputedStyle(el).visibility !== 'visible') { return; }
-			[1, -1].forEach(function (d) {
+			if (rect.top < (small ? 135 : 110) || rect.bottom > bottom - 20 || !rect.width || getComputedStyle(el).visibility !== 'visible') { return; }
+			/* 商品説明を読んでいるときは近くの日本語見出しを優先する。 */
+			var priority = el.matches('.mm-desc > h2,.mm-desc__body h3,.mm-kw__label') ? 260 :
+				el.matches('.mm-en') ? -140 : 0;
+			(atTop ? [1] : [1, -1]).forEach(function (d) {
 				var letters = wordEdge(el, d, count);
 				if (!letters) { return; }
 				var r = letters[0].rect, x = r.left + r.width / 2 + d * reach;
-				var distance = Math.abs(S.x - x) + Math.abs(S.y - sy() - r.bottom);
+				var distance = Math.abs(S.x - x) * .45 + Math.abs(S.y - sy() - r.bottom) - priority;
+				/* 折返しで行の反対側や隣のリンクに重なる場合は使わない。 */
+				var hit = document.elementFromPoint(x, r.bottom - 12);
+				if (hit && hit.closest('a,button,input,select,textarea,[role="button"]')) { return; }
 				if (x < 58 || x > vw() - 58 || distance >= score) { return; }
 				score = distance;
 				side = d;
@@ -890,12 +917,20 @@
 			});
 		});
 		if (!best) { return false; }
+		if (atTop) {
+			var home = markPos(top);
+			place(home.x, home.y);
+			S.mode = 'out';
+			top.classList.add('is-away');
+			b.style.opacity = 1;
+		}
 		hop(best, function () {
 			S.ledge = ledgeOf(best.el, true);
 			var letters = wordEdge(best.el, side, count);
 			if (!letters || !inView()) { finishAction(); return; }
 			var r = letters[0].rect, x = r.left + r.width / 2 + side * reach;
 			if (Math.abs(x - S.x) > 4 || Math.abs(r.bottom + sy() - S.y) > 4) { finishAction(); return; }
+			nextWord = Date.now() + (atTop ? rnd(5500, 9500) : rnd(17000, 31000));
 			letterPlay(best.el, letters, side, kind, 1);
 		});
 		return true;
@@ -908,7 +943,7 @@
 		var l = S.ledge && ledgeOf(S.ledge.el, S.ledge.bottom);
 		if (!inView()) { check(); idle(); return; }
 		if (S.ledge && (!l || S.x < l.x0 - 26 || S.x > l.x1 + 26)) { follow(); return; }
-		if (Math.random() < .16 && visitWord()) { return; }
+		if (Date.now() >= nextWord && Math.random() < (item ? .42 : .16) && visitWord()) { return; }
 		if (r < .055 && peekBetween(l)) { return; }
 		if (r < .15 && crossShelf(l)) { return; }
 		if (r >= .15 && r < .19 && pounceOnLedge(l, null)) { return; }
@@ -1104,5 +1139,11 @@
 	/* しっぽ・耳の動きを数秒ごとに入れ替える */
 	setInterval(function () { if (!S.busy && S.mode === 'out' && VAR[S.pose] && Math.random() < 0.7) { dress(); } }, 3800);
 	setTimeout(function () { if (S.mode === 'home') { hello(top); } }, 900);
+	/* 商品を最上部で眺めている時にも、一度だけパンくずの文字を叩いてロゴへ戻る。 */
+	if (item) {
+		setTimeout(function () {
+			if (!document.hidden && !S.busy && S.mode === 'home' && sy() < 60) { visitWord(true); }
+		}, rnd(8500, 14500));
+	}
 	check();
 })();

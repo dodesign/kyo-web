@@ -259,9 +259,10 @@ body.mm-has-buybar{padding-bottom:112px}
 	68%,82%{transform:translate(-1px,6px) rotate(26deg)}
 }
 /* 見出しの字幅と読み上げ用テキストを保ち、飾りの文字だけ動かす。 */
+.mm-crumb .mm-cat-letter,.mm-crumb .mm-cat-letter>span{margin-left:0;margin-right:0}
 .mm-cat-letter{position:relative;color:transparent!important;text-shadow:none}
 .mm-cat-letter>span{position:absolute;pointer-events:none;user-select:none}
-.mm-cat-letter>[data-glyph]{display:block;left:0;top:50%;height:1em;line-height:1;margin-top:-.5em;transform-origin:50% 68%;z-index:2}
+.mm-cat-letter>[data-glyph]{display:block;white-space:nowrap;left:0;top:50%;height:1em;line-height:1;margin-top:-.5em;transform-origin:50% 68%;z-index:2}
 .mm-cat-letter>[data-glyph]::before{content:attr(data-glyph)}
 .mm-cat-mound{width:11px;height:6px;bottom:1px;left:50%;margin-left:-5px;border-radius:65% 70% 40% 35%;background:#54332b;transform-origin:bottom;transform:scale(0)}
 .mm-cat-mound::before{content:"";position:absolute;width:7px;height:5px;bottom:4px;left:2px;border-radius:70% 40%;background:inherit}
