@@ -1051,3 +1051,9 @@ a.mm-linecp,a.mm-linecp:hover,a.mm-linecp span,a.mm-linecp b{text-decoration:non
 .customer_form .mm-addr-row td{display:table-cell}
 .customer_form .mm-addr-row select{display:inline-block;vertical-align:middle;margin-right:10px!important}
 .customer_form .mm-addr-row input{display:inline-block;vertical-align:middle;width:58%!important;max-width:340px}
+
+/* 姓と名を並べて近づける form-v3（姓・名は別々のマスに入っている） */
+.customer_form td.name_td{width:1%!important;white-space:nowrap;padding-right:0!important}
+.customer_form td.name_td+td.name_td{width:auto!important;padding-left:24px!important}
+.customer_form td.name_td input{width:150px!important;max-width:none;margin:0 0 0 8px!important}
+@media (max-width:760px){.customer_form td.name_td,.customer_form td.name_td+td.name_td{display:inline-block;width:auto!important;padding-left:0!important;margin-right:12px}.customer_form td.name_td input{width:110px!important}}
