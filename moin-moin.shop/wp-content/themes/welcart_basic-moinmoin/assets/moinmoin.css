@@ -547,3 +547,5 @@ body.mm-has-buybar .mm-totop{bottom:96px}
 .mm-totop{right:14px;bottom:16px;width:50px;height:50px}
 body.mm-has-buybar .mm-totop{bottom:126px}
 }
+
+html,body{overflow-x:clip}
