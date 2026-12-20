@@ -223,38 +223,62 @@ function moinmoin_mix_ids( $per = 4 ) {
 	return array_values( array_unique( $ids ) );
 }
 
-/** 吹き出し全体を個別レビューへのリンクにする。 */
+/** 掲載許可のある抜粋・お店による要約と、個別投稿へのリンク。商品写真はWelcartのメイン画像をまとめて取得する。 */
 function moinmoin_voices() {
+	global $wpdb;
 	$file = get_stylesheet_directory() . '/inc/voices.php';
 	$list = file_exists( $file ) ? include $file : array();
 	if ( ! is_array( $list ) || ! $list ) {
 		return;
 	}
+
+	// 商品のメイン画像はメディアのタイトルが商品コード。サブ画像や別の色を混ぜない。
+	$codes  = array_unique( array_filter( array_column( $list, 4 ) ) );
+	$photos = array();
+	if ( $codes ) {
+		$keys = implode( ',', array_fill( 0, count( $codes ), '%s' ) );
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				"SELECT ID, post_title FROM {$wpdb->posts}
+				WHERE post_type = 'attachment' AND post_status = 'inherit'
+				AND post_mime_type LIKE 'image/%%' AND post_title IN ($keys) ORDER BY ID ASC",
+				array_values( $codes )
+			)
+		);
+		foreach ( $rows as $row ) {
+			$photos[ strtolower( $row->post_title ) ] = (int) $row->ID;
+		}
+		if ( $photos ) {
+			update_meta_cache( 'post', array_values( $photos ) );
+		}
+	}
 	?>
-	<div class="mm-reviews">
-		<h3>お客さまのレビュー</h3>
-		<p>お店で選んだ投稿に、見出しを付けました。<br>吹き出しから、投稿の原文を新しいタブで読めます。</p>
-		<?php foreach ( array( array_slice( $list, 0, 6 ), array_slice( $list, 6 ) ) as $more => $group ) : ?>
-			<?php if ( ! $group ) { continue; } ?>
-			<?php if ( $more ) : ?>
-			<details>
-				<summary>ほかのレビュー<span>も見る</span><span>を閉じる</span></summary>
-			<?php endif; ?>
-			<div class="mm-voices">
-				<?php foreach ( $group as list( $title, $source, $date, $url ) ) : ?>
-					<a class="mm-voice" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">
-						<span class="mm-voice__title"><?php echo esc_html( $title ); ?></span>
-						<span class="mm-voice__meta">
-							<span><?php echo esc_html( $source ); ?>レビュー</span>
-							<time datetime="<?php echo esc_attr( $date ); ?>"><?php echo esc_html( str_replace( '-', '.', $date ) ); ?></time>
-						</span>
-						<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H3v13h13v-5M10 10l7-7m-6 0h6v6"/></svg>
-					</a>
-				<?php endforeach; ?>
-			</div>
-			<?php if ( $more ) : ?>
-			</details>
-			<?php endif; ?>
+	<div class="mm-voices">
+		<?php foreach ( $list as list( $text, $source, $date, $url, $sku, $kind ) ) : ?>
+			<?php
+			$id    = $photos[ strtolower( $sku ) ] ?? 0;
+			$image = $id ? wp_get_attachment_image_url( $id, 'medium' ) : '';
+			?>
+			<a class="mm-voice" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">
+				<?php if ( $image ) : ?>
+					<img class="mm-voice__photo" src="<?php echo esc_url( $image ); ?>" alt="" width="86" height="86" loading="lazy" decoding="async">
+				<?php else : ?>
+					<span class="mm-voice__shop" aria-hidden="true">
+						<img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark.png' ); ?>" alt="" width="47" height="47" loading="lazy">
+						<svg viewBox="0 0 76 42" width="76" height="42" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round">
+							<rect x="6" y="2" width="64" height="38" rx="4" fill="#fffcf7"/>
+							<path d="M7 38l23-20m39 20L46 18M7 4l31 22L69 4" fill="#fffcf7"/>
+							<path d="M38 32c-2-2-10-7-6-11 2-2 5-1 6 1 1-2 4-3 6-1 4 4-4 9-6 11z" fill="#edb9ad"/>
+						</svg>
+					</span>
+				<?php endif; ?>
+				<span class="mm-voice__text"><?php echo nl2br( esc_html( $text ) ); ?></span>
+				<span class="mm-voice__meta">
+					<span><?php echo esc_html( $source ); ?>・<?php echo esc_html( $kind ); ?></span>
+					<time datetime="<?php echo esc_attr( $date ); ?>"><?php echo esc_html( str_replace( '-', '.', $date ) ); ?></time>
+					<svg aria-hidden="true" viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H3v13h13v-5M10 10l7-7m-6 0h6v6"/></svg>
+				</span>
+			</a>
 		<?php endforeach; ?>
 	</div>
 	<?php

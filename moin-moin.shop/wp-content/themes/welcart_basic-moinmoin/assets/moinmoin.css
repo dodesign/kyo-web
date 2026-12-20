@@ -653,27 +653,39 @@ html,body{overflow-x:clip}
 .mm-pet.is-hop .mm-buddy__in{animation:mmHop .7s ease-in-out 2}
 @keyframes mmHop{0%,100%{transform:translateY(0) scaleY(1)}12%{transform:translateY(0) scaleY(.88)}50%{transform:translateY(-15px) scaleY(1.04)}88%{transform:translateY(0) scaleY(.92)}}
 .mm-story__flow{margin:34px 0 0;text-align:left}
-/* はじめての方へ。見出しから投稿元の一件へ。 */
-.mm-reviews{margin:42px 0 0}
-.mm-reviews h3{font:500 21px/1.6 var(--mm-min);letter-spacing:.07em;margin:0 0 8px;color:var(--mm-ink);border:0;padding:0;background:none}
-.mm-story .mm-reviews p{font-size:13px;line-height:1.9;text-wrap:balance}
-.mm-voices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 16px;margin:24px 0 36px;text-align:left}
-.mm-voices .mm-voice{--bubble:var(--mm-cream);position:relative;display:flex;flex-direction:column;justify-content:space-between;gap:13px;padding:18px 17px 14px;border-radius:19px;color:var(--mm-ink);background:var(--bubble);text-decoration:none;transition:box-shadow .2s}
-.mm-voice::after{content:"";position:absolute;left:26px;bottom:-11px;border:12px solid transparent;border-top-color:var(--bubble);border-bottom:0;border-left-width:4px}
+/* はじめての方へ。写真と感想の全体から原文を開く。 */
+.mm-voices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 22px;margin:32px 0 48px;text-align:left}
+.mm-voices .mm-voice{--bubble:var(--mm-cream);position:relative;isolation:isolate;display:grid;grid-template-columns:92px minmax(0,1fr);grid-template-rows:1fr auto;gap:9px 15px;align-items:center;padding:19px 20px 17px 16px;border-radius:23px;color:var(--mm-ink);background:var(--bubble);text-decoration:none}
+.mm-voice::after{content:"";position:absolute;left:38px;bottom:-12px;border:13px solid transparent;border-top-color:var(--bubble);border-bottom:0;border-left-width:3px}
+.mm-voices .mm-voice:nth-child(4n+2),.mm-voices .mm-voice:nth-child(4n+3){--bubble:var(--mm-tint)}
+.mm-voice:nth-child(even)::after{left:auto;right:38px;transform:scaleX(-1)}
+.mm-voice__text{font:500 15px/1.85 var(--mm-maru);letter-spacing:.025em;text-wrap:pretty;word-break:auto-phrase}
+.mm-voice__meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 7px;color:var(--mm-sub);font-size:11px;line-height:1.5}
+.mm-voice__meta time{white-space:nowrap;margin-left:auto}
+.mm-voice__meta svg{flex:none;color:var(--mm-mauve)}
+.mm-voice .mm-voice__photo,.mm-voice__shop{display:block;grid-row:1/3;position:relative;width:100%;height:auto;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
+.mm-voice .mm-voice__photo{transform:rotate(-5deg)}
+.mm-voice:nth-child(even) .mm-voice__photo{transform:rotate(5deg)}
+.mm-voice__shop{color:var(--mm-mauve);width:90%;justify-self:center;transform:rotate(-7deg)}
+.mm-voice__shop img{position:absolute;width:54%;height:auto;left:24%;top:5%}
+.mm-voice__shop svg{position:absolute;left:3%;bottom:7%;width:94%;height:auto}
+.mm-voices .mm-voice:hover,.mm-voices .mm-voice:focus-visible{text-decoration:none;box-shadow:inset 0 0 0 1px var(--mm-mauve)}
+.mm-voice:hover .mm-voice__text{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+.mm-voice:focus-visible{outline:2px solid var(--mm-mauve);outline-offset:4px}
+@media(max-width:820px){
+.mm-voices .mm-voice{grid-template-columns:76px minmax(0,1fr);gap:9px 13px;padding:16px}
+.mm-voice__text{font-size:14px}
+}
+@media(max-width:740px){
+.mm-voices{grid-template-columns:1fr;max-width:510px;margin:26px auto 40px;gap:24px}
+.mm-voices .mm-voice:nth-child(odd){--bubble:var(--mm-cream)}
 .mm-voices .mm-voice:nth-child(even){--bubble:var(--mm-tint)}
-.mm-voice:nth-child(even)::after{left:auto;right:26px;transform:scaleX(-1)}
-.mm-voice__title{font:500 15px/1.7 var(--mm-maru);padding-right:18px;text-wrap:balance;word-break:auto-phrase}
-.mm-voice svg{position:absolute;top:21px;right:14px;color:var(--mm-mauve)}
-.mm-voice__meta{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px;font-size:11px;line-height:1.5;color:var(--mm-sub)}
-.mm-voice__meta time{letter-spacing:.03em;white-space:nowrap}
-.mm-voices .mm-voice:hover,.mm-voices .mm-voice:focus-visible{box-shadow:inset 0 0 0 1px var(--mm-mauve);text-decoration:none}
-.mm-voice:hover .mm-voice__title{text-decoration:underline;text-underline-offset:4px}
-.mm-reviews summary{display:inline-block;cursor:pointer;font-size:14px;color:var(--mm-mauve);padding:11px 22px;border:1px solid var(--mm-line2);border-radius:30px}
-.mm-reviews summary::-webkit-details-marker{display:none}
-.mm-reviews summary::after{content:"＋";margin-left:12px}
-.mm-reviews details[open] summary::after{content:"−"}
-.mm-reviews details:not([open]) summary span:last-child,.mm-reviews details[open] summary span:first-child{display:none}
-.mm-reviews :focus-visible{outline:2px solid var(--mm-mauve);outline-offset:4px}
+.mm-voices .mm-voice{grid-template-columns:clamp(68px,21vw,92px) minmax(0,1fr);padding:16px 15px 14px 12px}
+}
+@media(max-width:380px){
+.mm-voice .mm-voice__photo,.mm-voice__shop{grid-row:1}
+.mm-voice__meta{grid-column:1/-1;padding-left:4px}
+}
 .mm-first-icon{display:block;flex:none;color:var(--mm-mauve)}
 .mm-first-icon__fill{fill:#f2c9ba}
 .mm-doc__cards .mm-en{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;line-height:1}
@@ -683,12 +695,7 @@ html,body{overflow-x:clip}
 .mm-doc__steps li::before{content:counter(st,decimal-leading-zero);font-size:24px;line-height:1}
 .mm-doc__steps b{font-size:15px}
 .mm-doc__steps li+li::after{content:"";position:absolute;left:31px;top:-9px;width:8px;height:8px;border:solid var(--mm-mauve);border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
-@media(max-width:800px){.mm-voices{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){
-.mm-voices{grid-template-columns:1fr;gap:23px}
-.mm-voices .mm-voice{gap:9px;padding:15px 18px}
-.mm-voice svg{top:19px}
-.mm-voice__meta{font-size:12px}
 .mm-doc__cards>div{display:grid;grid-template-columns:48px minmax(0,1fr);column-gap:15px;align-items:start;padding:18px 16px}
 .mm-doc__cards .mm-en{grid-row:1/3;flex-direction:column;gap:6px;margin:0}
 .mm-doc__cards h3{margin:0 0 6px}
