@@ -18,7 +18,7 @@ $mm_uri = get_stylesheet_directory_uri();
 		<h2>なくても困らない。<br>でも、あるとちょっと楽しい。</h2>
 		<p>moin moin が集めているのは、そういうものです。</p>
 		<p>開くと飛び出すカード。手のひらにのる小さな部屋。<br>ドールハウスだって、なくても困りません。でも、作ってみると楽しい。</p>
-		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいで<span class="mm-nowrap mm-catspot" data-cat-spot="tilt">しょう？</span></p>
+		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいで<span class="mm-nowrap">しょう？</span></p>
 		<p>そんな「ちょっとした楽しみ」を、あなたの毎日に置いてもらえたら。<br>それが moin moin です。</p>
 		<?php $mm_mix = moinmoin_mix_ids( 4 ); ?>
 		<?php if ( $mm_mix ) : ?>
