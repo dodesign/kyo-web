@@ -296,6 +296,9 @@
         var kids = td.querySelectorAll('span,p'); for (var k = 0; k < kids.length; k++) if (/新規会員登録する場合/.test(kids[k].textContent)) kids[k].style.display = 'none';
         td.appendChild(note);
         guest.className += ' mm-dim'; /* 会員登録のほうを濃く見せる form-v2 */
+        var wrap = document.createElement('span'); wrap.className = 'mm-regwrap'; reg.parentNode.insertBefore(wrap, reg); wrap.appendChild(reg);
+        var tip = document.createElement('span'); tip.className = 'mm-regtip'; var pt = (window.MM && +MM.cartpt) || 0;
+        tip.innerHTML = pt > 0 ? '今回のご注文で <b>' + pt.toLocaleString() + 'ポイント</b> たまります' : 'お買い物のたびに <b>1%のポイント</b> がたまります'; wrap.appendChild(tip); /* regtip-v1 */
         reg.addEventListener('click', function (e) { if (!p1.value) { e.preventDefault(); p1.focus(); note.className = 'mm-regnote is-warn'; note.innerHTML = '会員登録には、パスワード（6文字以上）をご入力ください。'; } });
       }
     }

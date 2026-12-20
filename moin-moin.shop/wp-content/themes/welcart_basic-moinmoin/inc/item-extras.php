@@ -49,6 +49,8 @@ add_action(
 				'ajax'  => admin_url( 'admin-ajax.php' ),
 				'nonce' => wp_create_nonce( 'mm_item' ),
 				'id'    => ( is_single() && function_exists( 'usces_is_item' ) && usces_is_item() ) ? get_the_ID() : 0,
+				/* カートの中身で付くポイント（1%）。会員登録のボタンの上に出す */
+				'cartpt' => ( function_exists( 'welcart_basic_is_cart_page' ) && welcart_basic_is_cart_page() && isset( $GLOBALS['usces'] ) && is_object( $GLOBALS['usces'] ) ) ? (int) floor( (float) $GLOBALS['usces']->get_total_price() * 0.01 ) : 0,
 			)
 		);
 	},
