@@ -507,11 +507,8 @@ function moinmoin_item_keywords( $post_id ) {
 	if ( ! $kw ) {
 		return;
 	}
-	echo '<div class="mm-kw"><p class="mm-kw__label">関連キーワード</p><div class="mm-tags">';
-	foreach ( array_slice( $kw, 0, 80 ) as $w ) {
-		echo '<a href="' . esc_url( home_url( '/?s=' . rawurlencode( $w ) ) ) . '">' . esc_html( $w ) . '</a>';
-	}
-	echo '</div></div>';
+	/* 検索エンジン向けにページへ書いておく言葉。押せる形にはせず、小さな文字で1段落にまとめる */
+	echo '<p class="mm-kwline"><span>キーワード</span>' . esc_html( implode( ' ', array_slice( $kw, 0, 80 ) ) ) . '</p>';
 }
 
 /* 検索は関連キーワードにも当てる */

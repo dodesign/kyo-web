@@ -27,7 +27,7 @@ $mm_login   = $mm_member && usces_is_login();
 <header id="masthead" class="mm-header" role="banner">
 	<div class="mm-header__row">
 		<div class="mm-header__search">
-		<?php if ( ! $mm_is_cart ) : ?>
+		<?php if ( true ) : // カート・購入手続きでも同じヘッダーを出す ?>
 			<form role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>">
 				<label class="screen-reader-text" for="mm-q">商品を探す</label>
 				<input id="mm-q" type="search" name="s" placeholder="商品を探す（例：メッセージカード）" value="<?php echo esc_attr( get_search_query() ); ?>">
@@ -45,7 +45,7 @@ $mm_login   = $mm_member && usces_is_login();
 		</<?php echo $mm_tag; // phpcs:ignore ?>>
 
 		<div class="mm-header__nav">
-		<?php if ( ! $mm_is_cart ) : ?>
+		<?php if ( true ) : // カート・購入手続きでも同じヘッダーを出す ?>
 			<?php if ( $mm_member ) : ?>
 				<a class="mm-hn" href="<?php echo esc_url( $mm_login ? USCES_MEMBER_URL : USCES_LOGIN_URL ); ?>" aria-label="<?php echo $mm_login ? 'マイページ' : 'ログイン'; ?>">
 					<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.2" r="3.7"/><path d="M4.5 20.5c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/></svg><span><?php echo $mm_login ? 'マイページ' : 'ログイン'; ?></span>
@@ -60,7 +60,7 @@ $mm_login   = $mm_member && usces_is_login();
 		</div>
 	</div>
 
-	<?php if ( ! $mm_is_cart ) : ?>
+	<?php if ( true ) : // カート・購入手続きでも同じヘッダーを出す ?>
 	<nav class="mm-gnav" aria-label="カテゴリ">
 		<?php foreach ( $mm_tree as $mm_n ) : ?>
 			<div class="mm-gnav__item">
