@@ -30,6 +30,7 @@
 		<a href="<?php echo esc_url( home_url( '/contact/' ) ); ?>">お問い合わせ</a>
 		<a href="<?php echo esc_url( home_url( '/favorites/' ) ); ?>">お気に入り</a>
 		<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>
+		<a href="<?php echo esc_url( home_url( '/law/' ) ); ?>">特定商取引法に基づく表記</a>
 	</nav>
 	<?php if ( has_nav_menu( 'footer' ) ) : ?>
 		<nav class="mm-footer__nav">

@@ -930,3 +930,6 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 .mm-closed .mm-buy__cart{flex-wrap:wrap}
 .mm-closed .mm-buy__qty{display:none}
 .mm-closed .mm-header__nav a.mm-hn[href*="usces-cart"],.mm-closed .mm-header__nav a.mm-hn[href*="usces-member"]{display:none}
+
+/* 特定商取引法 law-v1 */
+.mm-law{width:100%;border-collapse:collapse;border-top:1px solid var(--mm-line)}.mm-law th,.mm-law td{padding:16px 14px;border-bottom:1px solid var(--mm-line);text-align:left;vertical-align:top;font-size:14px;line-height:1.9;font-weight:400}.mm-law th{width:210px;background:var(--mm-cream);font-size:13px;letter-spacing:.06em;color:var(--mm-sub)}.mm-law__note{margin-top:22px;font-size:13px;color:var(--mm-sub)}@media (max-width:760px){.mm-law,.mm-law tbody,.mm-law tr,.mm-law th,.mm-law td{display:block;width:auto}.mm-law th{padding:9px 12px;border-bottom:0}.mm-law td{padding:12px 4px 16px}}

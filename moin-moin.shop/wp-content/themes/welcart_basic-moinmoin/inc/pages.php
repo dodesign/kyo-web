@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'init',
 	function () {
-		if ( '3' === get_option( 'moinmoin_info_pages_made' ) ) {
+		if ( '4' === get_option( 'moinmoin_info_pages_made' ) ) {
 			return;
 		}
-		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ', 'faq' => 'よくあるご質問', 'dollhouse-guide' => 'はじめてのドールハウス' ) as $slug => $title ) {
+		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ', 'faq' => 'よくあるご質問', 'dollhouse-guide' => 'はじめてのドールハウス', 'law' => '特定商取引法に基づく表記' ) as $slug => $title ) {
 			if ( ! get_page_by_path( $slug ) ) {
 				wp_insert_post(
 					array(
@@ -27,7 +27,7 @@ add_action(
 				);
 			}
 		}
-		update_option( 'moinmoin_info_pages_made', '3' );
+		update_option( 'moinmoin_info_pages_made', '4' );
 	},
 	21
 );
