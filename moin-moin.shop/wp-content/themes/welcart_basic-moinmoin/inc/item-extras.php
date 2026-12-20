@@ -283,6 +283,15 @@ function moinmoin_ajax_ask() {
 		. 'ページ: ' . ( $id ? get_permalink( $id ) : '' ) . "\n\n"
 		. "――――――――――\n" . $body . "\n――――――――――\n\n"
 		. 'このメールに返信すると、お客様へ届きます。';
+	/* 差出人をお店のアドレスにする（初期値の wordpress@ だと迷惑メールに入った。ask-from-v1） */
+	$mm_from = function () {
+		return 'info@moin-moin.shop';
+	};
+	$mm_name = function () use ( $name ) {
+		return $name . ' 様（公式サイト）';
+	};
+	add_filter( 'wp_mail_from', $mm_from, 99 );
+	add_filter( 'wp_mail_from_name', $mm_name, 99 );
 	$ok    = wp_mail(
 		MOINMOIN_ASK_TO,
 		$id ? '【商品の問い合わせ】' . mb_strimwidth( $title, 0, 40, '…' ) : '【お問い合わせ】' . $name . ' 様',
