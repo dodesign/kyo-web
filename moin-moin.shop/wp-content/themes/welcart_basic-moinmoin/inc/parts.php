@@ -268,6 +268,17 @@ add_action(
 					if ( is_readable( $file ) ) {
 						$out['define_lines'] = preg_match_all( '/^\s*define\(\s*[\'"]MM_/m', (string) file_get_contents( $file ) ); // phpcs:ignore
 					}
+					/* つながるかの確認（返ってきた状態だけを出す。鍵やトークンは出さない） */
+					$r = wp_remote_post( 'https://api.amazon.com/auth/o2/token', array( 'timeout' => 10, 'body' => array( 'grant_type' => 'refresh_token', 'refresh_token' => MM_LWA_REFRESH_TOKEN, 'client_id' => MM_LWA_CLIENT_ID, 'client_secret' => MM_LWA_CLIENT_SECRET ) ) );
+					if ( is_wp_error( $r ) ) {
+						$out['amazon_token'] = 'wp_error: ' . $r->get_error_message();
+					} else {
+						$j                   = json_decode( wp_remote_retrieve_body( $r ), true );
+						$out['amazon_token'] = wp_remote_retrieve_response_code( $r ) . ' ' . ( isset( $j['error'] ) ? $j['error'] . ' / ' . ( isset( $j['error_description'] ) ? $j['error_description'] : '' ) : ( empty( $j['access_token'] ) ? 'no token' : 'ok' ) );
+					}
+					$out['len'] = array( strlen( MM_LWA_CLIENT_ID ), strlen( MM_LWA_CLIENT_SECRET ), strlen( MM_LWA_REFRESH_TOKEN ), strlen( MM_RAKUTEN_SERVICE_SECRET ), strlen( MM_RAKUTEN_LICENSE_KEY ) );
+					$r2 = wp_remote_post( 'https://api.rms.rakuten.co.jp/es/2.0/order/getOrder/', array( 'timeout' => 10, 'headers' => array( 'Authorization' => 'ESA ' . base64_encode( MM_RAKUTEN_SERVICE_SECRET . ':' . MM_RAKUTEN_LICENSE_KEY ), 'Content-Type' => 'application/json; charset=utf-8' ), 'body' => wp_json_encode( array( 'orderNumberList' => array( '404477-20260805-0647846408' ), 'version' => 7 ) ) ) );
+					$out['rakuten'] = is_wp_error( $r2 ) ? 'wp_error: ' . $r2->get_error_message() : wp_remote_retrieve_response_code( $r2 ) . ' ' . substr( preg_replace( '/"(orderModelList)".*/s', '"$1":[…]}', wp_remote_retrieve_body( $r2 ) ), 0, 200 );
 					return $out;
 				},
 			)
