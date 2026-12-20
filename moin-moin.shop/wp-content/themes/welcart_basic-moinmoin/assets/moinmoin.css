@@ -165,3 +165,53 @@ body:not(.home):not(.category):not(.single) #main.wrapper{max-width:1160px;margi
 .mm-buy__name{font-size:19px}.mm-buy__price{font-size:26px}
 .mm-list .mm-shelf--grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}
 }
+
+/* 猫のシルエット */
+.mm-cat-host{position:relative}
+.mm-cat{position:absolute;bottom:100%;height:34px;color:#40222A;pointer-events:none;line-height:0;z-index:2}
+.mm-head>.mm-cat{bottom:-1px}
+.mm-cat svg{height:100%;width:auto;display:block;overflow:visible;fill:currentColor}
+.mm-cat.is-flip svg{transform:scaleX(-1)}
+.mm-cat--curl,.mm-cat--back{height:22px}
+.mm-footer>.mm-cat{height:44px}.mm-footer>.mm-cat--back{height:28px}
+.mm-cat path,.mm-cat g,.mm-cat ellipse{transform-box:fill-box}
+.mm-cat .c-tail{transform-origin:0% 100%;animation:mmTail 3.4s ease-in-out infinite}
+.mm-cat--back .c-tail{transform-origin:0% 60%}
+.mm-cat .c-ear{transform-origin:50% 100%;animation:mmEar 5s ease-in-out infinite}
+.mm-cat .c-breath{transform-origin:50% 100%;animation:mmBreath 3.8s ease-in-out infinite}
+.mm-cat--paw .c-arm{transform-origin:100% 0%;animation:mmSwipe 2.6s ease-in-out infinite}
+.mm-cat--back .c-arm{transform-origin:0% 100%;animation:mmTwitch 4s ease-in-out infinite}
+.mm-cat--back .c-arm2{transform-origin:0% 100%;animation:mmTwitch 4s ease-in-out 1.3s infinite}
+.mm-cat--walk{opacity:0}
+.mm-cat--walk.is-in{animation:mmGo 14s linear 1 both}
+.mm-cat--walk.is-still{opacity:1;animation:none}
+.mm-cat--walk svg{animation:mmBob .5s ease-in-out infinite}
+.mm-cat--walk .l1,.mm-cat--walk .l4{transform-origin:50% 0%;animation:mmLegA .5s ease-in-out infinite}
+.mm-cat--walk .l2,.mm-cat--walk .l3{transform-origin:50% 0%;animation:mmLegB .5s ease-in-out infinite}
+.mm-cat--walk .c-ball{transform-origin:50% 50%;animation:mmRoll .9s linear infinite}
+.mm-cat--walk .c-tail{transform-origin:100% 100%}
+.mm-cat.is-still *,.mm-cat.is-still svg{animation:none}
+@keyframes mmTail{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg)}}
+@keyframes mmEar{0%,88%,100%{transform:rotate(0)}92%{transform:rotate(-14deg)}96%{transform:rotate(4deg)}}
+@keyframes mmBreath{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.07)}}
+@keyframes mmSwipe{0%,55%,100%{transform:rotate(0)}65%{transform:rotate(38deg)}75%{transform:rotate(-8deg)}85%{transform:rotate(34deg)}}
+@keyframes mmTwitch{0%,80%,100%{transform:rotate(0)}86%{transform:rotate(-16deg)}92%{transform:rotate(8deg)}}
+@keyframes mmLegA{0%,100%{transform:rotate(24deg)}50%{transform:rotate(-24deg)}}
+@keyframes mmLegB{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(24deg)}}
+@keyframes mmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
+@keyframes mmRoll{to{transform:rotate(360deg)}}
+@keyframes mmGo{0%{opacity:0;transform:translateX(0)}4%{opacity:1}94%{opacity:1}100%{opacity:0;transform:translateX(var(--mm-go,300px))}}
+.mm-peek{position:fixed;bottom:0;left:80%;width:58px;line-height:0;color:#40222A;pointer-events:none;z-index:50;transform:translateY(105%);transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+.mm-peek svg{width:100%;height:auto;display:block;fill:currentColor}
+.mm-peek.is-up{transform:translateY(8%)}
+@media (max-width:760px){.mm-cat{height:26px}.mm-cat--curl,.mm-cat--back{height:17px}.mm-footer>.mm-cat{height:32px}.mm-footer>.mm-cat--back{height:20px}.mm-head>.mm-cat:not(.mm-cat--walk){right:96px!important}.mm-peek{width:46px}}
+
+.mm-cat--jump{bottom:auto;top:0;left:0;opacity:0;transform-origin:50% 100%;will-change:transform}
+.mm-cat--jump.mm-cat--walk.is-in{animation:none}
+.mm-cat--jump .c-ball{display:none}
+.mm-cat--jump.is-crouch svg{animation:none;transform:scaleY(.78);transform-origin:50% 100%;transition:transform .3s}
+.mm-cat--jump.is-crouch *,.mm-cat--jump.is-air *{animation-play-state:paused}
+.mm-cat--jump.is-air svg{animation:none}
+.mm-cat--jump.is-landed{opacity:1}
+.mm-bump{animation:mmBump .45s ease-out}
+@keyframes mmBump{0%{transform:translateY(0)}30%{transform:translateY(3px)}100%{transform:translateY(0)}}

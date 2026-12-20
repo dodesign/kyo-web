@@ -31,6 +31,8 @@ add_action(
 		$css = get_stylesheet_directory() . '/assets/moinmoin.css';
 		wp_enqueue_style( 'moinmoin-fonts', 'https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600&family=Zen+Maru+Gothic:wght@400;500&family=Cormorant+Garamond:ital,wght@0,500;1,500&display=swap', array(), null );
 		wp_enqueue_style( 'moinmoin', get_stylesheet_directory_uri() . '/assets/moinmoin.css', array( 'wc-basic-style' ), file_exists( $css ) ? filemtime( $css ) : '1' );
+		$cats = get_stylesheet_directory() . '/assets/cats.js';
+		wp_enqueue_script( 'moinmoin-cats', get_stylesheet_directory_uri() . '/assets/cats.js', array(), file_exists( $cats ) ? filemtime( $cats ) : '1', true );
 	},
 	30
 );
