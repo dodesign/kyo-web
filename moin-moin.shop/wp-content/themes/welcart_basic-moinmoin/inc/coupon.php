@@ -24,6 +24,23 @@ function moinmoin_coupon_current() {
 	return isset( $_COOKIE['mm_coupon'] ) ? moinmoin_coupon_norm( wp_unslash( $_COOKIE['mm_coupon'] ) ) : ''; // phpcs:ignore
 }
 
+/* いまのお客様を見分ける印（メールアドレスを小文字にして要約したもの）。まだ分からなければ '' */
+function moinmoin_coupon_who() {
+	global $usces;
+	$mail = '';
+	if ( is_object( $usces ) && isset( $usces->cart ) ) {
+		$e = $usces->cart->get_entry();
+		if ( ! empty( $e['customer']['mailaddress1'] ) ) {
+			$mail = $e['customer']['mailaddress1'];
+		}
+	}
+	if ( '' === $mail && is_object( $usces ) && method_exists( $usces, 'is_member_logged_in' ) && $usces->is_member_logged_in() && ! empty( $_SESSION['usces_member']['mailaddress1'] ) ) {
+		$mail = $_SESSION['usces_member']['mailaddress1'];
+	}
+	$mail = strtolower( trim( (string) $mail ) );
+	return '' === $mail ? '' : md5( 'mmcp' . $mail );
+}
+
 /* 使えるかどうか。使えるなら '' を、使えないなら理由の文を返す */
 function moinmoin_coupon_error( $code, $total = null ) {
 	$all = moinmoin_coupons();
@@ -40,6 +57,10 @@ function moinmoin_coupon_error( $code, $total = null ) {
 	}
 	if ( ! empty( $c['limit'] ) && (int) $c['used'] >= (int) $c['limit'] ) {
 		return 'このクーポンは、ご利用上限に達しました。';
+	}
+	$who = moinmoin_coupon_who();
+	if ( ! empty( $c['once'] ) && '' !== $who && ! empty( $c['users'] ) && in_array( $who, (array) $c['users'], true ) ) {
+		return 'このクーポンは、お一人様1回までです（すでにご利用済みです）。';
 	}
 	if ( null !== $total && ! empty( $c['min'] ) && $total < (int) $c['min'] ) {
 		return 'このクーポンは、商品合計 ' . number_format( (int) $c['min'] ) . '円以上でご利用いただけます。';
@@ -150,6 +171,12 @@ add_action(
 		$all = moinmoin_coupons();
 		if ( isset( $all[ $code ] ) ) {
 			$all[ $code ]['used'] = (int) $all[ $code ]['used'] + 1;
+			$who                  = moinmoin_coupon_who();
+			if ( '' !== $who ) {
+				$users                 = isset( $all[ $code ]['users'] ) ? (array) $all[ $code ]['users'] : array();
+				$users[]               = $who;
+				$all[ $code ]['users'] = array_values( array_unique( $users ) );
+			}
 			update_option( 'moinmoin_coupons', $all, false );
 		}
 		$order_id = ( is_array( $args ) && isset( $args['order_id'] ) ) ? (int) $args['order_id'] : 0;
@@ -195,6 +222,8 @@ function moinmoin_coupon_admin() {
 				'limit'  => max( 0, (int) ( isset( $_POST['limit'] ) ? $_POST['limit'] : 0 ) ),
 				'used'   => isset( $all[ $code ]['used'] ) ? (int) $all[ $code ]['used'] : 0,
 				'note'   => isset( $_POST['note'] ) ? sanitize_text_field( wp_unslash( $_POST['note'] ) ) : '',
+				'once'   => empty( $_POST['once'] ) ? 0 : 1,
+				'users'  => isset( $all[ $code ]['users'] ) ? (array) $all[ $code ]['users'] : array(),
 				'active' => 1,
 			);
 			$msg = $code . ' を保存しました。';
@@ -220,6 +249,7 @@ function moinmoin_coupon_admin() {
 	echo '<tr><th>使える最低金額</th><td><input name="min" type="number" min="0" value="0" style="width:110px"> 円以上（商品合計。0 は制限なし）</td></tr>';
 	echo '<tr><th>期間</th><td><input name="start" type="date"> 〜 <input name="end" type="date">（空欄は制限なし）</td></tr>';
 	echo '<tr><th>使える回数（全体）</th><td><input name="limit" type="number" min="0" value="0" style="width:110px"> 回（0 は制限なし）</td></tr>';
+	echo '<tr><th>お一人様</th><td><label><input type="checkbox" name="once" value="1" checked> 1回まで（同じメールアドレスの方は2回目から使えません）</label></td></tr>';
 	echo '<tr><th>メモ</th><td><input name="note" class="regular-text" placeholder="例：Instagram フォロワー向け"></td></tr>';
 	echo '</tbody></table><p><button class="button button-primary">保存する</button></p></form>';
 	echo '<h2>いまのクーポン</h2><table class="widefat striped"><thead><tr><th>コード</th><th>割引</th><th>最低金額</th><th>期間</th><th>使われた回数</th><th>状態</th><th>メモ</th><th></th></tr></thead><tbody>';
@@ -229,7 +259,7 @@ function moinmoin_coupon_admin() {
 	foreach ( $all as $code => $c ) {
 		echo '<tr><td><b>' . esc_html( $code ) . '</b></td><td>' . esc_html( 'percent' === $c['type'] ? $c['value'] . '％引き' : number_format( $c['value'] ) . '円引き' ) . '</td>';
 		echo '<td>' . ( $c['min'] ? esc_html( number_format( $c['min'] ) ) . '円以上' : '—' ) . '</td><td>' . esc_html( ( $c['start'] ? $c['start'] : '' ) . ' 〜 ' . ( $c['end'] ? $c['end'] : '' ) ) . '</td>';
-		echo '<td>' . (int) $c['used'] . ( $c['limit'] ? ' / ' . (int) $c['limit'] : '' ) . '</td><td>' . ( empty( $c['active'] ) ? '停止中' : '使える' ) . '</td><td>' . esc_html( $c['note'] ) . '</td><td>';
+		echo '<td>' . (int) $c['used'] . ( $c['limit'] ? ' / ' . (int) $c['limit'] : '' ) . '</td><td>' . ( empty( $c['active'] ) ? '停止中' : '使える' ) . ( empty( $c['once'] ) ? '' : '・1人1回' ) . '</td><td>' . esc_html( $c['note'] ) . '</td><td>';
 		foreach ( array( 'toggle' => ( empty( $c['active'] ) ? '使えるようにする' : '止める' ), 'delete' => '消す' ) as $act => $label ) {
 			echo '<form method="post" style="display:inline;margin-right:6px"' . ( 'delete' === $act ? ' onsubmit="return confirm(\'このクーポンを消しますか？\')"' : '' ) . '>';
 			wp_nonce_field( 'mm_coupon' );

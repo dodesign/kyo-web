@@ -81,6 +81,10 @@ if ( have_posts() ) :
 						<?php usces_the_itemPriceCr(); ?><small>税込</small>
 					</p>
 					<?php $mm_cp = (int) floor( (float) usces_the_itemPrice( 'return' ) * 0.95 ); ?>
+					<?php $mm_pt = (int) floor( (float) usces_the_itemPrice( 'return' ) * 0.01 ); ?>
+					<?php if ( $mm_pt > 0 ) : ?>
+					<p class="mm-buy__point">会員登録で <b><?php echo esc_html( number_format( $mm_pt ) ); ?>ポイント</b>（1%）たまります</p>
+					<?php endif; ?>
 					<?php if ( $mm_cp > 0 ) : ?>
 					<p class="mm-buy__linecp"><a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE友だちクーポン利用で</a> <b>¥<?php echo esc_html( number_format( $mm_cp ) ); ?></b><small>税込・5%OFF</small></p>
 					<?php endif; ?>

@@ -318,3 +318,15 @@ add_action(
 	},
 	4
 );
+
+/* 会員登録・ログインの画面に、ポイントの案内を出す */
+function moinmoin_point_note() {
+	static $done = false;
+	if ( $done ) {
+		return;
+	}
+	$done = true;
+	echo '<p class="mm-pointnote">会員登録をすると、お買い物のたびに <b>1%のポイント</b> がたまります。たまったポイントは、次回からのお買い物に 1ポイント＝1円 でお使いいただけます。</p>';
+}
+add_action( 'usces_action_newmember_page_header', 'moinmoin_point_note' );
+add_action( 'usces_action_login_page_header', 'moinmoin_point_note' );

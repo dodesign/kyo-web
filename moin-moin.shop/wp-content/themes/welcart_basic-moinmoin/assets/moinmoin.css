@@ -968,3 +968,9 @@ a.mm-linecp,a.mm-linecp:hover,a.mm-linecp span,a.mm-linecp b{text-decoration:non
 .mm-ask .mm-ask__line{position:relative;margin-top:40px}
 .mm-ask__tip{position:absolute;left:50%;bottom:calc(100% + 9px);transform:translateX(-50%);padding:6px 12px;background:#fff;border:1px solid #06C755;color:#058c3d;font-size:11px;line-height:1.4;letter-spacing:.04em;white-space:nowrap;border-radius:14px}
 .mm-ask__tip:after{content:"";position:absolute;left:50%;top:100%;width:8px;height:8px;margin:-4px 0 0 -4px;background:#fff;border-right:1px solid #06C755;border-bottom:1px solid #06C755;transform:rotate(45deg)}
+
+/* ポイントの案内 point-v1 */
+.mm-buy__point{margin:4px 0 0;font-size:12px;color:var(--mm-sub);letter-spacing:.04em}
+.mm-buy__point b{font-weight:500;color:var(--mm-mauve)}
+.mm-pointnote{max-width:640px;margin:0 auto 26px;padding:14px 20px;background:var(--mm-cream);font-size:13px;line-height:1.9;text-align:center}
+.mm-pointnote b{font-weight:500;color:var(--mm-mauve)}
