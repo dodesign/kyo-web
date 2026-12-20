@@ -77,7 +77,7 @@ function moinmoin_new_ids( $count = 16 ) {
 function moinmoin_hero_slides() {
 	$slides = array(
 		array( 'en' => 'Welcome', 'title' => "机の上に、\nちいさな楽しみを。", 'lead' => 'ドールハウスの手作りキットと、手紙まわりの雑貨のお店です。はじめての方はこちらから。', 'url' => home_url( '/first/' ), 'img' => get_stylesheet_directory_uri() . '/assets/hero.jpg', 'btn' => 'はじめての方へ' ),
-		array( 'en' => 'Christmas', 'title' => "クリスマスの、\nカードと包み。", 'lead' => '飛び出すカード、シール、ラッピング袋。贈る準備をまとめてどうぞ。', 'url' => home_url( '/?s=' . rawurlencode( 'クリスマス' ) ), 'word' => 'クリスマス', 'btn' => 'クリスマスの商品を見る', 'until' => '12-25' ),
+		array( 'en' => 'Christmas', 'title' => "クリスマスの、\nカードと包み。", 'lead' => '飛び出すカード、シール、ラッピング袋。贈る準備をまとめてどうぞ。', 'url' => home_url( '/?s=' . rawurlencode( 'クリスマス' ) ), 'word' => 'クリスマス', 'cat' => 'paper', 'btn' => 'クリスマスの商品を見る', 'until' => '12-25' ),
 	);
 	$copy   = array(
 		'dollhouse' => "作りはじめたら、\n止まらない。",
