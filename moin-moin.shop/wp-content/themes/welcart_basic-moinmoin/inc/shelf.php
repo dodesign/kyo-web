@@ -61,6 +61,7 @@ function moinmoin_shelf( $slug, $args = array() ) {
 		'ignore_sticky_posts' => true,
 		'no_found_rows'       => true,
 		'orderby'             => $args['orderby'],
+		'mm_stock_first'      => 1,
 	);
 	if ( $args['exclude'] ) {
 		$query['post__not_in'] = array( (int) $args['exclude'] );
@@ -122,6 +123,28 @@ add_action(
 	function ( $q ) {
 		if ( ! is_admin() && $q->is_main_query() && $q->is_category() ) {
 			$q->set( 'posts_per_page', 24 );
+			$q->set( 'mm_stock_first', 1 );
 		}
 	}
+);
+
+/**
+ * 在庫のある商品を先に並べる（mm_stock_first を付けた問い合わせだけ）。
+ * Welcart は SKU を postmeta「_isku_」に入れていて、在庫状態は stock（0 在庫有り・1 僅少・2以上は買えない）。
+ */
+add_filter(
+	'posts_clauses',
+	function ( $clauses, $q ) {
+		if ( ! $q->get( 'mm_stock_first' ) ) {
+			return $clauses;
+		}
+		global $wpdb;
+		$has = "( EXISTS ( SELECT 1 FROM {$wpdb->postmeta} mmsk WHERE mmsk.post_id = {$wpdb->posts}.ID AND mmsk.meta_key = '_isku_'"
+			. " AND ( mmsk.meta_value LIKE '%\"stock\";s:1:\"0\"%' OR mmsk.meta_value LIKE '%\"stock\";s:1:\"1\"%'"
+			. " OR mmsk.meta_value LIKE '%\"stock\";i:0;%' OR mmsk.meta_value LIKE '%\"stock\";i:1;%' ) ) )";
+		$clauses['orderby'] = $has . ' DESC' . ( $clauses['orderby'] ? ', ' . $clauses['orderby'] : '' );
+		return $clauses;
+	},
+	10,
+	2
 );
