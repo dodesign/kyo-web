@@ -8,15 +8,33 @@ $mm_uri = get_stylesheet_directory_uri();
 ?>
 <div id="primary" class="mm-inner mm-doc">
 	<nav class="mm-crumb"><a href="<?php echo esc_url( home_url( '/' ) ); ?>">ホーム</a><span>›</span>はじめての方へ</nav>
-	<header class="mm-list__head">
-		<p class="mm-en">Welcome</p>
-		<h1>はじめての方へ</h1>
-		<p class="mm-list__lead">moin moin（モインモイン）は、雑貨とドールハウスのお店です。</p>
+	<header class="mm-hello">
+		<span class="mm-mark mm-mark--big"><img src="<?php echo esc_url( $mm_uri . '/assets/mark-body.png' ); ?>" alt=""><img class="mk-e1" src="<?php echo esc_url( $mm_uri . '/assets/mark.png' ); ?>" alt=""><img class="mk-e2" src="<?php echo esc_url( $mm_uri . '/assets/mark.png' ); ?>" alt=""><img class="mk-h" src="<?php echo esc_url( $mm_uri . '/assets/mark.png' ); ?>" alt=""></span>
+		<h1>moin moin！</h1>
+		<p>「やあ」という挨拶です。<br>ようこそ、来てくれてうれしいです。</p>
 	</header>
 
-	<section class="mm-doc__sec">
-		<h2>moin moin のこと</h2>
-		<p>机の上に置いて、ついじっくり見てしまうもの。開いた瞬間に、ちょっと驚くもの。<br>そんな「ちいさな楽しみ」を集めて、2017年からお届けしています。ドールハウスの手作りキット、飛び出すメッセージカードやシール、ラッピング用品、小動物のおうち、アクセサリーやインテリア雑貨を扱っています。</p>
+	<section class="mm-doc__sec mm-story">
+		<h2>なくても困らない。<br>でも、あるとちょっと楽しい。</h2>
+		<p>moin moin が集めているのは、そういうものです。</p>
+		<p>開くと飛び出すカード。手のひらにのる小さな部屋。<br>ドールハウスだって、なくても困りません。でも、作ってみると楽しい。</p>
+		<p>このページの猫も、正直いなくても困りません。でも、いたほうが楽しいでしょう？</p>
+		<p>そんな「ちょっとした楽しみ」を、あなたの毎日に置いてもらえたら。<br>それが moin moin です。</p>
+	</section>
+
+	<section class="mm-doc__sec mm-story">
+		<h2>はじまりは、楽しいシールでした。</h2>
+		<p>「これもあったら楽しい」「あれもあったら」。<br>そうやって集めていくうちに、気づけばいろんなものが並ぶお店になりました。</p>
+		<p>カードも、ドールハウスも、小さな動物のおうちも。<br>見た目はばらばらですが、ひとつだけ同じところがあります。<br>どれも「ちょっと楽しくなりました」という声をいただいたものです。</p>
+		<p>あなたの毎日がちょっと楽しくなると、私たちの毎日もちょっと楽しくなります。<br>そう言ってくださるみなさまのおかげで、moin moin は続いています。</p>
+	</section>
+
+	<section class="mm-doc__sec mm-story">
+		<h2>箱を開けるところは、<br>見られないけれど</h2>
+		<p>あなたが箱を開ける瞬間を、私たちは見ることができません。</p>
+		<p>だから、どんな顔をしてくれるかなと想像しながら、ひとつずつ準備しています。<br>ちょっと驚いてもらえたら、こっそり喜びます。</p>
+		<p>この世界を、一緒にちょっとだけ楽しくしましょう。</p>
+		<p class="mm-doc__btns"><a class="mm-btn" href="<?php echo esc_url( home_url( '/' ) ); ?>">お店を見てまわる</a></p>
 	</section>
 
 	<section class="mm-doc__sec">
@@ -48,7 +66,7 @@ $mm_uri = get_stylesheet_directory_uri();
 		<div class="mm-doc__imgs">
 			<img src="<?php echo esc_url( $mm_uri . '/assets/common/dh-guide.jpg' ); ?>" alt="日本語スタートガイドつき" loading="lazy">
 		</div>
-		<p class="mm-doc__btns"><a class="mm-btn" href="<?php echo esc_url( home_url( '/category/item/itemgenre/dollhouse/' ) ); ?>">ドールハウスを見る</a></p>
+		<p class="mm-doc__btns"><a class="mm-btn" href="<?php echo esc_url( home_url( '/dollhouse-guide/' ) ); ?>">はじめてのドールハウス</a></p>
 	</section>
 
 	<section class="mm-doc__sec">

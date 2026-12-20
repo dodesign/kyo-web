@@ -117,7 +117,7 @@ $mm_login   = $mm_member && usces_is_login();
 </header>
 
 <?php
-if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || is_search() || get_query_var( 'mm_page' ) || is_page( array( 'guide', 'first', 'contact', 'faq' ) ) || ( is_single() && usces_is_item() ) ) {
+if ( is_front_page() || is_home() || $mm_is_cart || welcart_basic_is_member_page() || is_category() || is_search() || get_query_var( 'mm_page' ) || is_page( array( 'guide', 'first', 'contact', 'faq', 'dollhouse-guide' ) ) || ( is_single() && usces_is_item() ) ) {
 	$mm_class = 'one-column';
 } else {
 	$mm_class = 'two-column right-set';

@@ -11,10 +11,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 add_action(
 	'init',
 	function () {
-		if ( '2' === get_option( 'moinmoin_info_pages_made' ) ) {
+		if ( '3' === get_option( 'moinmoin_info_pages_made' ) ) {
 			return;
 		}
-		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ', 'faq' => 'よくあるご質問' ) as $slug => $title ) {
+		foreach ( array( 'first' => 'はじめての方へ', 'guide' => 'ご利用ガイド', 'contact' => 'お問い合わせ', 'faq' => 'よくあるご質問', 'dollhouse-guide' => 'はじめてのドールハウス' ) as $slug => $title ) {
 			if ( ! get_page_by_path( $slug ) ) {
 				wp_insert_post(
 					array(
@@ -27,7 +27,7 @@ add_action(
 				);
 			}
 		}
-		update_option( 'moinmoin_info_pages_made', '2' );
+		update_option( 'moinmoin_info_pages_made', '3' );
 	},
 	21
 );
@@ -116,3 +116,24 @@ function moinmoin_hero_slides() {
 	}
 	return $out;
 }
+
+/* 商品コードから投稿の番号を引く */
+function moinmoin_id_by_code( $code ) {
+	global $wpdb;
+	return (int) $wpdb->get_var( $wpdb->prepare( "SELECT i.post_id FROM {$wpdb->prefix}usces_item i INNER JOIN {$wpdb->posts} p ON p.ID = i.post_id AND p.post_status = 'publish' WHERE i.itemCode = %s LIMIT 1", $code ) );
+}
+
+/**
+ * 商品説明から「対象年齢：6歳（才）以上」を外す（2026-12-20 沙織さん決定。Amazonは14歳以上で登録していて食い違うため）。
+ * 元の商品マスタを直すまで、作り直しても戻らないようにここで落とす。14歳以上の表記はそのまま。
+ */
+add_filter(
+	'the_content',
+	function ( $c ) {
+		if ( false === mb_strpos( $c, '対象年齢' ) ) {
+			return $c;
+		}
+		return preg_replace( '/対象年齢\s*[：:]\s*[6６]\s*[歳才]\s*以上[ 　]*(<br\s*\/?>)?/u', '', $c );
+	},
+	5
+);

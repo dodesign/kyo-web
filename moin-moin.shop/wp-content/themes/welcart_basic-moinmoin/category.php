@@ -42,6 +42,10 @@ global $wp_query;
 	<?php endforeach; ?>
 	</nav>
 
+	<?php if ( $mm_top && 'dollhouse' === $mm_top->slug ) : ?>
+	<a class="mm-dhg__entry" href="<?php echo esc_url( home_url( '/dollhouse-guide/' ) ); ?>"><b>はじめてのドールハウス</b><span>不器用でも作れる？ どれから始める？　→</span></a>
+	<?php endif; ?>
+
 	<?php if ( $mm_subs ) : ?>
 	<nav class="mm-subcats">
 		<a href="<?php echo esc_url( get_category_link( $mm_top ) ); ?>"<?php echo ( $mm_top->term_id === $mm_cat->term_id ) ? ' class="is-on"' : ''; ?>>すべて</a>

@@ -175,3 +175,10 @@
   window.addEventListener('scroll', function () { if (!t) t = requestAnimationFrame(upd); }, { passive: true });
   upd();
 })();
+
+/* はじめての方へ: 大きなロゴの猫が、ときどき手を振る */
+(function () {
+  var m = document.querySelector('.mm-mark--big'); if (!m) return;
+  function wave() { m.classList.remove('is-hello'); void m.offsetWidth; m.classList.add('is-hello'); }
+  setTimeout(wave, 500); setInterval(wave, 4200); m.addEventListener('click', wave);
+})();

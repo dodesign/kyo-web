@@ -550,3 +550,39 @@ body.mm-has-buybar .mm-totop{bottom:126px}
 
 html,body{overflow-x:clip}
 @media (max-width:760px){body.mm-has-buybar .mm-totop{bottom:178px}}
+
+/* ===== はじめての方へ（挨拶）・ドールハウスの案内（2026-12-20） ===== */
+.mm-hello{text-align:center;padding:36px 0 8px}
+.mm-mark--big{width:132px;height:132px;margin:0;vertical-align:top;cursor:pointer}
+.mm-hello h1{margin:18px 0 12px;padding:0;border:0;background:none;font-family:var(--mm-en);font-style:italic;font-weight:500;font-size:52px;letter-spacing:.04em;color:var(--mm-ink)}
+.mm-hello p{margin:0;font-size:15px;line-height:2.1;color:var(--mm-sub)}
+.mm-story{text-align:center}
+.mm-story h2{border:0;padding:0;margin-bottom:22px;font-size:24px;line-height:1.7}
+.mm-story p{margin:0 0 16px;font-size:15px;line-height:2.2}
+.mm-dhg__hero{display:flex;flex-wrap:wrap;align-items:center;background:var(--mm-tint);margin-top:8px}
+.mm-dhg__heroimg{flex:1 1 320px;background:#fff}.mm-dhg__heroimg img{display:block;width:100%;height:auto;aspect-ratio:1/1;object-fit:contain}
+.mm-dhg__herotext{flex:1 1 320px;padding:40px 36px;box-sizing:border-box}
+.mm-dhg__herotext h1{margin:6px 0 18px;padding:0;border:0;background:none;font-family:var(--mm-min);font-weight:500;font-size:32px;line-height:1.6;letter-spacing:.06em;color:var(--mm-ink)}
+.mm-dhg__herotext p{font-size:14px;line-height:2.1;color:var(--mm-sub);margin:0 0 22px}
+.mm-dhg .mm-btn{display:inline-block;color:#fff}
+.mm-btn--line{background:#fff!important;color:var(--mm-ink)!important;border:1px solid var(--mm-ink)}
+.mm-dhg__joys{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.mm-dhg__joys>div{padding:26px 24px;background:var(--mm-cream)}
+.mm-dhg__joys .mm-en{margin:0;font-size:26px}
+.mm-dhg__joys h3{margin:4px 0 10px;padding:0;border:0;background:none;font-family:var(--mm-min);font-size:17px;font-weight:500;color:var(--mm-ink)}
+.mm-dhg__joys p{margin:0;font-size:13px;line-height:2}
+.mm-dhg__picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-bottom:26px}
+.mm-dhg__pick{display:flex;flex-direction:column;gap:8px;text-decoration:none;color:var(--mm-ink)!important}
+.mm-dhg__tag{align-self:flex-start;padding:3px 12px;background:var(--mm-ink);color:var(--mm-cream);font-size:11px;letter-spacing:.1em}
+.mm-dhg__pick b{font-family:var(--mm-min);font-weight:500;font-size:16px;line-height:1.6}
+.mm-dhg__meta{font-size:12px;color:var(--mm-sub)}
+.mm-dhg__say{font-size:13px;line-height:1.9;color:var(--mm-sub)}
+.mm-dhg__parts{padding:36px 32px;background:var(--mm-tint)}
+.mm-dhg__parts h2{border:0;padding:0;margin-bottom:8px}
+.mm-dhg__lead{font-family:var(--mm-min);font-size:18px!important;color:var(--mm-ink)!important}
+.mm-dhg__parts ul{margin:14px 0;padding:0 0 0 1.2em}
+.mm-dhg__last{text-align:center}.mm-dhg__last h2{border:0}
+.mm-dhg__entry{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 18px;margin:0 0 22px;padding:16px 20px;background:var(--mm-tint);text-decoration:none;color:var(--mm-ink)}
+.mm-dhg__entry b{font-family:var(--mm-min);font-weight:500;font-size:16px;letter-spacing:.08em}
+.mm-dhg__entry span{font-size:13px;color:var(--mm-sub)}
+@media (max-width:760px){.mm-hello h1{font-size:40px}.mm-story h2{font-size:20px}.mm-story p{font-size:14px}.mm-dhg__herotext{padding:28px 22px}.mm-dhg__herotext h1{font-size:26px}.mm-dhg__joys,.mm-dhg__picks{grid-template-columns:1fr}.mm-dhg__parts{padding:28px 20px}}

@@ -62,7 +62,7 @@ get_header();
 				<?php endif; ?>
 			</div>
 			<?php if ( 'dollhouse' === $mm_slug ) : ?>
-				<p class="mm-note">説明書の言語はキットごとに違います。日本語説明書つきのキットには印をつけているので、はじめての方はそちらからどうぞ。組み立て中に足りないパーツや破損が見つかったときは、<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>でそのパーツをお送りします。</p>
+				<p class="mm-note">説明書の言語はキットごとに違います。日本語説明書つきのキットには印をつけているので、はじめての方はそちらからどうぞ。組み立て中に足りないパーツや破損が見つかったときは、<a href="https://moin-moin.shop/dh-parts/">パーツ保証</a>でそのパーツをお送りします。　<a href="<?php echo esc_url( home_url( '/dollhouse-guide/' ) ); ?>">はじめてのドールハウス　→</a></p>
 			<?php endif; ?>
 			<?php moinmoin_shelf( $mm_slug, array( 'count' => 6, 'layout' => 'five', 'orderby' => 'none', 'sort' => 'popular' ) ); ?>
 		</section>
