@@ -223,24 +223,68 @@ function moinmoin_mix_ids( $per = 4 ) {
 	return array_values( array_unique( $ids ) );
 }
 
-/**
- * お客様の声の吹き出し。中身は inc/voices.php（array( '声', '出どころ', 'リンク' ) の並び）。空なら何も出さない。
- */
+/** 吹き出し全体を個別レビューへのリンクにする。 */
 function moinmoin_voices() {
 	$file = get_stylesheet_directory() . '/inc/voices.php';
 	$list = file_exists( $file ) ? include $file : array();
 	if ( ! is_array( $list ) || ! $list ) {
 		return;
 	}
-	echo '<div class="mm-voices" data-mm-reveal>';
-	foreach ( $list as $v ) {
-		echo '<figure class="mm-voice"><blockquote>' . esc_html( $v[0] ) . '</blockquote><figcaption>';
-		if ( ! empty( $v[2] ) ) {
-			echo '<a href="' . esc_url( $v[2] ) . '" target="_blank" rel="noopener">' . esc_html( $v[1] ) . '</a>';
-		} else {
-			echo esc_html( $v[1] );
-		}
-		echo '</figcaption></figure>';
-	}
-	echo '</div>';
+	?>
+	<div class="mm-reviews">
+		<h3>お客さまのレビュー</h3>
+		<p>お店で選んだ投稿に、見出しを付けました。<br>吹き出しから、投稿の原文を新しいタブで読めます。</p>
+		<?php foreach ( array( array_slice( $list, 0, 6 ), array_slice( $list, 6 ) ) as $more => $group ) : ?>
+			<?php if ( ! $group ) { continue; } ?>
+			<?php if ( $more ) : ?>
+			<details>
+				<summary>ほかのレビュー<span>も見る</span><span>を閉じる</span></summary>
+			<?php endif; ?>
+			<div class="mm-voices">
+				<?php foreach ( $group as list( $title, $source, $date, $url ) ) : ?>
+					<a class="mm-voice" href="<?php echo esc_url( $url ); ?>" target="_blank" rel="noopener noreferrer">
+						<span class="mm-voice__title"><?php echo esc_html( $title ); ?></span>
+						<span class="mm-voice__meta">
+							<span><?php echo esc_html( $source ); ?>レビュー</span>
+							<time datetime="<?php echo esc_attr( $date ); ?>"><?php echo esc_html( str_replace( '-', '.', $date ) ); ?></time>
+						</span>
+						<svg aria-hidden="true" viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4H3v13h13v-5M10 10l7-7m-6 0h6v6"/></svg>
+					</a>
+				<?php endforeach; ?>
+			</div>
+			<?php if ( $more ) : ?>
+			</details>
+			<?php endif; ?>
+		<?php endforeach; ?>
+	</div>
+	<?php
+}
+
+/** はじめての方へ。意味は隣の見出しで伝える。 */
+function moinmoin_first_icon( $name ) {
+	?>
+	<svg class="mm-first-icon" aria-hidden="true" viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2">
+		<?php if ( 'inspect' === $name ) : ?>
+			<circle cx="20" cy="20" r="14"/><path class="mm-first-icon__fill" d="M29 33l4-4 9 9a3 3 0 0 1-4 4z"/><path d="M13 20l5 5 9-10"/>
+		<?php elseif ( 'ship' === $name ) : ?>
+			<path class="mm-first-icon__fill" d="M10 16v-5h18v21H10v-4"/><path d="M28 17h8l7 9v6h-3m-9 0h-3m5-14v8h9M4 18h13M2 23h10"/><circle cx="16" cy="34" r="4"/><circle cx="36" cy="34" r="4"/>
+		<?php elseif ( 'shipping-fee' === $name ) : ?>
+			<path class="mm-first-icon__fill" d="M5 13l16-7 16 7-16 8z"/><path d="M5 13v18l16 9V21m16-8v7M13 10l16 7v6"/><circle cx="34" cy="32" r="11"/><path d="M30 27l4 5 4-5m-4 5v6m-4-6h8m-8 3h8"/>
+		<?php elseif ( 'support' === $name ) : ?>
+			<path d="M24 5c5 4 11 6 17 7 0 16-5 24-17 31C12 36 7 28 7 12c6-1 12-3 17-7z"/><path class="mm-first-icon__fill" d="M24 32C20 28 11 22 16 17q4-4 8 1 4-5 8-1c5 5-4 11-8 15z"/>
+		<?php elseif ( 'parts' === $name ) : ?>
+			<path d="M6 22L24 6l18 16M10 19v22h28V19"/><path class="mm-first-icon__fill" d="M17 22h5a3 3 0 1 1 5 0h4v5a3 3 0 1 1 0 5v4H17v-5a3 3 0 1 0 0-5z"/>
+		<?php elseif ( 'contact' === $name ) : ?>
+			<path class="mm-first-icon__fill" d="M19 30v3a4 4 0 0 0 4 4h9l7 5v-5a5 5 0 0 0 4-5V22a5 5 0 0 0-5-5h-5"/><path d="M11 35v-7a6 6 0 0 1-6-6V13a6 6 0 0 1 6-6h16a6 6 0 0 1 6 6v9a6 6 0 0 1-6 6h-8z"/><path stroke-width="3.5" d="M13 18h.1m6 0h.1m6 0h.1"/>
+		<?php elseif ( 'cart' === $name ) : ?>
+			<path class="mm-first-icon__fill" d="M11 14h32l-5 15H15z"/><path d="M4 7h5l7 27h22M21 19v5m7-5v5m7-5v5"/><circle cx="20" cy="40" r="2.5"/><circle cx="35" cy="40" r="2.5"/>
+		<?php elseif ( 'order' === $name ) : ?>
+			<rect x="9" y="8" width="30" height="35" rx="4"/><rect class="mm-first-icon__fill" x="17" y="4" width="14" height="9" rx="3"/><path d="M15 21l2 2 4-5m4 3h8M15 32l2 2 4-5m4 3h8"/>
+		<?php elseif ( 'payment' === $name ) : ?>
+			<rect x="4" y="10" width="40" height="28" rx="4"/><path class="mm-first-icon__fill" d="M4 16h40v6H4z"/><path d="M10 31h9m4 0h3"/><circle cx="35" cy="30" r="3"/>
+		<?php elseif ( 'delivery' === $name ) : ?>
+			<path d="M4 22L24 5l20 17M9 19v22h30V19"/><path class="mm-first-icon__fill" d="M14 25h20v16H14z"/><path d="M21 25v7l3-2 3 2v-7M18 36h4"/>
+		<?php endif; ?>
+	</svg>
+	<?php
 }
