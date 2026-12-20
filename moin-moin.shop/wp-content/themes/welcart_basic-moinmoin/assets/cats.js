@@ -1,231 +1,264 @@
-/* 猫のシルエット。区切りの線の上で座る・寝る・歩く。スクロール中にときどき顔を出す。 */
+/*
+ * ロゴの猫が1匹だけ、ページの中をついてくる。
+ * ・いちばん上ではヘッダーのロゴマーク。スクロールするとマークが細身の猫になって、区切りの線や写真の上へ飛び降りる
+ * ・その場で座る・歩く・丸まって寝る。寝ているときは遅れてついてくる
+ * ・マウスが近づくと猫パンチか「シャー」
+ * ・フッターのロゴが見えたら飛びこんで、白いロゴマークに戻る
+ */
 (function () {
-	var S = 'fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"';
+	var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var top = document.querySelector('.mm-logo .mm-mark');
+	var foot = document.querySelector('.mm-footer__logo .mm-mark');
+	if (still || !top || !foot || !document.body.animate) { return; }
+
+	var K = 'fill="none" stroke="currentColor" stroke-linecap="round" stroke-width=';
 	var SVG = {
-		sit: '<svg viewBox="0 0 100 80"><path class="c-tail" d="M70 73 C92 77 99 58 88 50" ' + S + '/><path d="M33 38 C24 50 23 72 33 77 L72 77 C81 70 79 52 68 42 C60 34 46 32 40 34 Z"/><circle cx="38" cy="26" r="13"/><path class="c-ear" d="M27 20 L26 5 L38 14 Z"/><path d="M40 14 L50 5 L50 20 Z"/></svg>',
-		paw: '<svg viewBox="0 0 100 80"><path class="c-tail" d="M70 73 C92 77 99 58 88 50" ' + S + '/><path d="M33 38 C24 50 23 72 33 77 L72 77 C81 70 79 52 68 42 C60 34 46 32 40 34 Z"/><circle cx="38" cy="26" r="13"/><path d="M27 20 L26 5 L38 14 Z"/><path d="M40 14 L50 5 L50 20 Z"/><path class="c-arm" d="M34 46 L16 52" ' + S + '/></svg>',
-		curl: '<svg viewBox="0 0 110 52"><g class="c-breath"><ellipse cx="60" cy="34" rx="40" ry="17"/></g><circle cx="26" cy="35" r="12"/><path d="M16 29 L15 17 L25 24 Z"/><path d="M27 23 L36 16 L36 28 Z"/><path d="M98 38 C92 51 50 51 34 45" ' + S + '/></svg>',
-		back: '<svg viewBox="0 0 122 52"><ellipse cx="64" cy="38" rx="34" ry="12"/><circle cx="24" cy="38" r="11"/><path d="M15 32 L5 27 L13 42 Z"/><path d="M15 43 L7 51 L23 49 Z"/><path class="c-arm" d="M46 30 C44 22 46 16 50 13" ' + S + '/><path d="M57 28 C57 20 59 16 63 14" ' + S + '/><path class="c-arm2" d="M80 29 C82 20 86 16 90 16" ' + S + '/><path d="M88 32 C94 26 98 24 102 24" ' + S + '/><path class="c-tail" d="M96 42 C108 44 114 40 117 32" ' + S + '/></svg>',
-		walk: '<svg viewBox="0 0 136 72"><path class="c-tail" d="M26 34 C14 32 10 18 16 6" ' + S + '/><path class="l2" d="M74 44 L74 66" ' + S + '/><path class="l4" d="M30 44 L30 66" ' + S + '/><path d="M22 36 C30 26 70 24 88 30 C96 34 94 48 84 50 L32 50 C22 50 18 44 22 36 Z"/><circle cx="96" cy="24" r="11"/><path d="M88 18 L88 5 L97 13 Z"/><path d="M98 13 L106 5 L106 18 Z"/><path class="l1" d="M84 44 L84 66" ' + S + '/><path class="l3" d="M40 44 L40 66" ' + S + '/><g class="c-ball"><circle cx="124" cy="60" r="8"/><path d="M118 60 C122 56 126 56 130 60" fill="none" stroke="#FBF1EF" stroke-width="1.4"/></g></svg>',
-		peek: '<svg viewBox="0 0 64 36"><circle cx="32" cy="32" r="17"/><path d="M18 22 L15 4 L29 16 Z"/><path d="M35 16 L49 4 L46 22 Z"/><ellipse cx="9" cy="33" rx="6" ry="4"/><ellipse cx="55" cy="33" rx="6" ry="4"/><ellipse cx="25" cy="29" rx="2.2" ry="3" fill="#FBF1EF"/><ellipse cx="39" cy="29" rx="2.2" ry="3" fill="#FBF1EF"/></svg>'
+		sit: '<svg viewBox="0 0 64 83"><path class="c-tail" d="M16 79 C2 80 0 66 8 58" ' + K + '"4.5"/><path d="M14 80 C8 66 14 46 28 36 C32 30 36 26 40 24 L48 28 C48 40 45 50 45 80 Z"/><ellipse cx="22" cy="70" rx="12" ry="11"/><path d="M38 44 L40 80" ' + K + '"4.5"/><path class="c-arm" d="M44 44 L45 80" ' + K + '"4.5"/><ellipse cx="46" cy="18" rx="10" ry="8.5"/><path d="M39 13 L38 1 L46 9 Z"/><path class="c-ear" d="M48 9 L55 1 L55 13 Z"/><path d="M54 17 L59 21 L54 23 Z"/></svg>',
+		walk: '<svg viewBox="0 0 118 65"><path class="c-tail" d="M22 30 C8 30 2 18 8 6" ' + K + '"4.5"/><path class="l2" d="M78 40 L78 62" ' + K + '"4.5"/><path class="l4" d="M30 40 L30 62" ' + K + '"4.5"/><path d="M20 30 C34 22 66 22 84 26 L96 14 L102 28 C96 40 90 44 82 46 C64 50 40 50 28 46 C18 44 14 34 20 30 Z"/><ellipse cx="100" cy="20" rx="9.5" ry="8"/><path d="M93 15 L93 3 L100 11 Z"/><path d="M101 11 L108 3 L108 15 Z"/><path d="M108 19 L113 23 L108 25 Z"/><path class="l1" d="M84 40 L84 62" ' + K + '"4.5"/><path class="l3" d="M36 40 L36 62" ' + K + '"4.5"/></svg>',
+		sleep: '<svg viewBox="0 0 96 41"><g class="c-breath"><path d="M12 39 C8 21 30 9 54 9 C78 9 92 23 88 39 Z"/></g><ellipse cx="20" cy="29" rx="11" ry="9"/><path d="M11 24 L9 13 L18 20 Z"/><path d="M21 19 L29 13 L29 23 Z"/><path class="c-tip" d="M86 35 C80 43 44 42 30 38" ' + K + '"4.5"/></svg>',
+		hiss: '<svg viewBox="0 0 112 71"><path class="c-tail" d="M20 44 C12 34 12 16 20 4" ' + K + '"8"/><path d="M26 44 L24 68" ' + K + '"4.5"/><path d="M34 44 L34 68" ' + K + '"4.5"/><path d="M80 44 L82 68" ' + K + '"4.5"/><path d="M88 42 L92 68" ' + K + '"4.5"/><path d="M18 48 C18 22 38 6 58 6 C76 6 90 18 94 36 L96 48 L84 50 C76 40 44 38 30 50 Z"/><ellipse cx="98" cy="40" rx="9.5" ry="8"/><path d="M90 36 L84 28 L95 32 Z"/><path d="M98 32 L102 24 L105 34 Z"/><path d="M103 42 L109 44.5 L103 47 Z" fill="#FBF1EF"/></svg>'
 	};
 
-	var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	var io = ('IntersectionObserver' in window) ? new IntersectionObserver(function (es) {
-		es.forEach(function (e) {
-			var el = e.target;
-			if (!e.isIntersecting) { return; }
-			if (el.className.indexOf('mm-cat--walk') > -1) {
-				if (el.getAttribute('data-busy')) { return; }
-				var w = el.parentNode.offsetWidth - el.offsetLeft - el.offsetWidth - (parseInt(el.getAttribute('data-pad'), 10) || 8);
-				el.style.setProperty('--mm-go', Math.max(60, w) + 'px');
-				el.style.animationDuration = Math.max(8, Math.round(w / 38)) + 's';
-				el.classList.remove('is-in');
-				void el.offsetWidth;
-				el.classList.add('is-in');
-				el.setAttribute('data-busy', '1');
-			} else {
-				el.classList.add('is-in');
-			}
-		});
-	}, { threshold: 0.6 }) : null;
+	var b = document.createElement('span');
+	b.className = 'mm-buddy';
+	b.setAttribute('aria-hidden', 'true');
+	b.innerHTML = '<span class="mm-buddy__flip"><span class="mm-buddy__in"></span></span>';
+	document.body.appendChild(b);
+	var inn = b.querySelector('.mm-buddy__in');
+	foot.classList.add('is-away');
 
-	function put(host, pose, css, flip) {
-		if (!host) { return; }
-		host.classList.add('mm-cat-host');
-		var el = document.createElement('span');
-		el.className = 'mm-cat mm-cat--' + pose + (flip ? ' is-flip' : '');
-		el.setAttribute('aria-hidden', 'true');
-		el.innerHTML = SVG[pose];
-		for (var k in css) { el.style[k] = css[k]; }
-		host.appendChild(el);
-		if (pose === 'walk') {
-			el.addEventListener('animationend', function (ev) { if (ev.target === el) { el.removeAttribute('data-busy'); } });
-		}
-		if (io && !still) { io.observe(el); } else { el.classList.add('is-in', 'is-still'); }
+	var S = { mode: 'home', pose: '', x: 0, y: 0, ledge: null, busy: false, cool: 0, timer: null, pending: null, mouse: null };
+	var TOPS = '.mm-band,.mm-guide,.mm-othershops,.mm-footer,.mm-desc,.mm-buy__notes,.mm-buy .skubutton,.mm-gallery__main,.mm-pager,.mm-note,.mm-card__img,.mm-hero__img';
+	var BOTS = '.mm-front .mm-head';
+
+	function rnd(a, c) { return a + Math.random() * (c - a); }
+	function clamp(v, a, c) { return Math.max(a, Math.min(c, v)); }
+	function sy() { return window.pageYOffset; }
+	function vh() { return window.innerHeight; }
+	function tr(p) { return 'translate(' + Math.round(p.x) + 'px,' + Math.round(p.y) + 'px)'; }
+	function place(x, y) { S.x = x; S.y = y; b.style.transform = tr(S); }
+	function pose(p) {
+		if (S.pose !== p) { S.pose = p; inn.innerHTML = SVG[p]; }
+		inn.className = 'mm-buddy__in is-' + p;
 	}
-	function q(s) { return document.querySelector(s); }
+	function face(d) { b.classList.toggle('is-left', d < 0); }
+	function stopIdle() { clearTimeout(S.timer); S.timer = null; }
 
-	/* 商品ページ：「商品について」の線を歩いて、カートのボタンへ飛び乗る */
-	function jumpCat() {
-		var wrap = q('.mm-item__wrap'), desc = q('.mm-desc'), btn = q('.mm-buy .skubutton');
-		if (!desc) { return; }
-		if (!wrap || !btn || still || !io || !document.body.animate) { put(desc, 'walk', { left: '0' }); return; }
-		wrap.classList.add('mm-cat-host');
-		var el = document.createElement('span');
-		el.className = 'mm-cat mm-cat--walk mm-cat--jump';
-		el.setAttribute('aria-hidden', 'true');
-		el.innerHTML = SVG.walk;
-		wrap.appendChild(el);
-		var done = false;
-		var ob = new IntersectionObserver(function (es) {
-			if (done || !es[0].isIntersecting) { return; }
-			done = true;
-			ob.disconnect();
-			var wr = wrap.getBoundingClientRect(), dr = desc.getBoundingClientRect(), br = btn.getBoundingClientRect();
-			var h = el.offsetHeight, w = el.offsetWidth;
-			var y0 = dr.top - wr.top - h + 1;
-			var x1 = Math.max(40, Math.min(br.left - wr.left + br.width * 0.25, wr.width - w - 10));
-			var x2 = br.left - wr.left + br.width * 0.72 - w / 2;
-			var y2 = br.top - wr.top - h + 2;
-			function t(x, y, r) { return 'translate(' + x + 'px,' + y + 'px) rotate(' + (r || 0) + 'deg)'; }
-			var a1 = el.animate(
-				[{ transform: t(-10, y0), opacity: 0 }, { transform: t(x1 * 0.06, y0), opacity: 1, offset: 0.06 }, { transform: t(x1, y0), opacity: 1 }],
-				{ duration: Math.max(2500, x1 * 24), easing: 'linear', fill: 'forwards' }
-			);
-			a1.onfinish = function () {
-				el.classList.add('is-crouch');
-				setTimeout(function () {
-					el.classList.remove('is-crouch');
-					el.classList.add('is-air');
-					var top = Math.min(y0, y2) - 70;
-					var a2 = el.animate(
-						[
-							{ transform: t(x1, y0, 0), opacity: 1, easing: 'cubic-bezier(.2,.7,.4,1)' },
-							{ transform: t((x1 + x2) / 2, top, -24), opacity: 1, offset: 0.55, easing: 'cubic-bezier(.5,0,.8,.5)' },
-							{ transform: t(x2, y2, 6), opacity: 1 }
-						],
-						{ duration: 900, fill: 'forwards' }
-					);
-					a2.onfinish = function () {
-						el.className = 'mm-cat mm-cat--sit mm-cat--jump is-in is-landed';
-						el.innerHTML = SVG.sit;
-						a1.cancel(); a2.cancel();
-						el.style.transform = t(br.left - wr.left + br.width * 0.72 - el.offsetWidth / 2, br.top - wr.top - el.offsetHeight + 3);
-						btn.classList.add('mm-bump');
-						setTimeout(function () { btn.classList.remove('mm-bump'); }, 500);
-					};
-				}, 420);
-			};
-		}, { threshold: 0.2, rootMargin: '0px 0px -25% 0px' });
-		ob.observe(desc);
-		window.addEventListener('resize', function () { if (el.className.indexOf('is-landed') > -1) { el.style.display = 'none'; } });
+	function ledgeOf(el, bottom) {
+		var r = el.getBoundingClientRect();
+		if (r.width < 50 || r.height === 0) { return null; }
+		var pad = Math.min(24, r.width * 0.2);
+		return { el: el, bottom: bottom, y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: r.left + window.pageXOffset + pad, x1: r.right + window.pageXOffset - pad };
+	}
+	function ledges() {
+		var out = [], i, l, a = document.querySelectorAll(TOPS), c = document.querySelectorAll(BOTS);
+		for (i = 0; i < a.length; i++) { l = ledgeOf(a[i], false); if (l) { out.push(l); } }
+		for (i = 0; i < c.length; i++) { l = ledgeOf(c[i], true); if (l) { out.push(l); } }
+		return out;
+	}
+	function inView() { return S.y > sy() + 80 && S.y < sy() + vh() - 10; }
+	function recentMouse() { return S.mouse && Date.now() - S.mouse.t < 5000 ? S.mouse : null; }
+
+	/* 画面の中から、次に乗る場所を選ぶ */
+	function pick() {
+		var all = ledges(), y0 = sy() + 130, y1 = sy() + vh() - 30, c = [], i;
+		for (i = 0; i < all.length; i++) { if (all[i].y > y0 && all[i].y < y1 && all[i].el !== (S.ledge && S.ledge.el)) { c.push(all[i]); } }
+		if (!c.length) { return null; }
+		var m = recentMouse(), ref = m ? m.y : sy() + vh() * 0.55;
+		c.sort(function (p, q) { return Math.abs(p.y - ref) - Math.abs(q.y - ref); });
+		var l = c[Math.floor(Math.pow(Math.random(), 2) * Math.min(3, c.length))];
+		var x = m ? clamp(m.x + (Math.random() < 0.5 ? -1 : 1) * rnd(70, 150), l.x0, l.x1) : rnd(l.x0, l.x1);
+		return { ledge: l, x: clamp(x, 20, document.documentElement.clientWidth - 20), y: l.y, all: all };
 	}
 
-	/* トップ */
-	put(q('.mm-band'), 'curl', { right: '9%' });
-	var heads = document.querySelectorAll('.mm-front .mm-section > .mm-head');
-	var poses = [['walk'], ['sit', true], ['back'], ['paw'], ['curl', true], ['sit']];
-	for (var i = 0; i < heads.length; i++) {
-		var p = poses[i % poses.length];
-		put(heads[i], p[0], p[0] === 'walk' ? { left: '42%' } : { right: (150 + (i % 3) * 40) + 'px' }, p[1]);
-		if (p[0] === 'walk') { heads[i].lastChild.setAttribute('data-pad', '120'); }
-	}
-	/* 商品ページ */
-	jumpCat();
-	put(q('.mm-desc'), 'curl', { right: '5%' });
-	put(q('.mm-buy__notes'), 'sit', { right: '6px' }, true);
-	put(q('.mm-item > .mm-section > .mm-head'), 'back', { right: '160px' });
-	/* 一覧 */
-	put(q('.mm-pager'), 'paw', { left: '50%', marginLeft: '120px' });
-	/* フッターの上 */
-	put(q('.mm-othershops'), 'sit', { left: '8%' });
-	put(q('.mm-footer'), 'walk', { left: '0' });
-	put(q('.mm-footer'), 'back', { right: '10%' });
-
-	/* ロゴマークが猫になって、スクロールに合わせてピョンピョン降りてくる。フッターに着いたら白いマークに戻る */
-	(function () {
-		var top = q('.mm-logo .mm-mark'), foot = q('.mm-footer__logo .mm-mark');
-		if (!top || !foot || still || !document.body.animate) { return; }
-		var b = document.createElement('span');
-		b.className = 'mm-buddy';
-		b.setAttribute('aria-hidden', 'true');
-		b.innerHTML = SVG.sit;
-		document.body.appendChild(b);
-		foot.classList.add('is-away');
-		var state = 'home', pos = null, step = -1, busy = false, queued = false;
-
-		function at(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2 - b.offsetWidth / 2, y: r.bottom - b.offsetHeight }; }
-		function gutter(n) {
-			var vw = window.innerWidth, vh = window.innerHeight;
-			var max = Math.max(1, document.documentElement.scrollHeight - vh);
-			var x = Math.min(vw - b.offsetWidth - 10, vw / 2 + 600) + (n % 2 ? -16 : 0);
-			return { x: x, y: vh * (0.2 + 0.56 * Math.min(1, window.pageYOffset / max)) };
-		}
-		function tr(p, r) { return 'translate(' + p.x + 'px,' + p.y + 'px) rotate(' + (r || 0) + 'deg)'; }
-		function hop(to, after, big) {
-			busy = true;
-			var from = pos || to;
-			var lift = (big ? 70 : 26) + Math.abs(to.y - from.y) * 0.15;
-			var mid = { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - lift };
-			if (Math.abs(to.x - from.x) > 3) { b.classList.toggle('is-flip', to.x > from.x); }
+	/* 1回の跳躍。しゃがむ → 弧を描いて飛ぶ（降りるときは頭から）→ 着地で沈む */
+	function hop(to, cb) {
+		S.busy = true;
+		stopIdle();
+		face(to.x >= S.x ? 1 : -1);
+		pose('walk');
+		inn.classList.add('is-crouch');
+		setTimeout(function () {
+			inn.classList.remove('is-crouch');
+			inn.classList.add('is-air');
+			var from = { x: S.x, y: S.y }, dx = to.x - from.x, dy = to.y - from.y;
+			var dist = Math.sqrt(dx * dx + dy * dy), down = dy > 30;
+			var dur = clamp(300 + dist * 0.75, 380, 980);
+			var mid = { x: from.x + dx * (down ? 0.38 : 0.62), y: Math.min(from.y, to.y) - (26 + Math.min(70, Math.abs(dx) * 0.18 + Math.abs(dy) * 0.08)) };
 			var a = b.animate(
 				[
-					{ transform: tr(from, 0), easing: 'cubic-bezier(.2,.7,.4,1)' },
-					{ transform: tr(mid, to.x > from.x ? 10 : -10), offset: 0.5, easing: 'cubic-bezier(.5,0,.8,.5)' },
-					{ transform: tr(to, 0) }
+					{ transform: tr(from), easing: 'cubic-bezier(.25,.6,.5,1)' },
+					{ transform: tr(mid), offset: down ? 0.36 : 0.6, easing: 'cubic-bezier(.5,0,.85,.55)' },
+					{ transform: tr(to) }
 				],
-				{ duration: big ? 620 : 360 }
+				{ duration: dur }
 			);
-			b.style.transform = tr(to, 0);
-			pos = to;
-			a.onfinish = function () { busy = false; if (after) { after(); } if (queued) { queued = false; tick(); } };
-		}
-		function want() {
-			if (window.pageYOffset < 90) { return 'home'; }
-			var r = foot.getBoundingClientRect();
-			return (r.top < window.innerHeight - 50) ? 'foot' : 'out';
-		}
-		function tick() {
-			if (busy) { queued = true; return; }
-			var w = want();
-			if (w === 'out') {
-				var n = Math.floor(window.pageYOffset / 320);
-				if (state !== 'out') {
-					var src = state === 'home' ? top : foot;
-					pos = at(src);
-					src.classList.add('is-away');
-					b.classList.toggle('is-white', state === 'foot');
-					b.style.transform = tr(pos, 0);
-					b.style.opacity = 1;
-					state = 'out'; step = n;
-					hop(gutter(n), function () { b.classList.remove('is-white'); }, true);
-				} else if (n !== step) {
-					step = n;
-					hop(gutter(n));
-				}
-			} else if (state === 'out') {
-				var dst = w === 'home' ? top : foot;
-				state = w;
-				if (w === 'foot') { b.classList.add('is-white'); }
-				hop(at(dst), function () {
-					if (want() !== state) { state = 'out'; step = -1; b.classList.remove('is-white'); tick(); return; }
-					b.style.opacity = 0;
-					b.classList.remove('is-white');
-					dst.classList.remove('is-away');
-				}, true);
-			} else if (w !== state) {
-				/* 上から下へ一気に飛んだとき */
-				(state === 'home' ? top : foot).classList.add('is-away');
-				(w === 'home' ? top : foot).classList.remove('is-away');
-				state = w;
-			}
-		}
-		var raf = null;
-		function onScroll() { if (raf) { return; } raf = requestAnimationFrame(function () { raf = null; tick(); }); }
-		window.addEventListener('scroll', onScroll, { passive: true });
-		window.addEventListener('resize', function () { if (state === 'out' && !busy) { pos = gutter(step); b.style.transform = tr(pos, 0); } });
-		tick();
-	})();
-
-	/* スクロール中にときどき顔を出す */
-	if (!still) {
-		var pk = document.createElement('span');
-		pk.className = 'mm-peek';
-		pk.setAttribute('aria-hidden', 'true');
-		pk.innerHTML = SVG.peek;
-		document.body.appendChild(pk);
-		var last = window.pageYOffset, moved = 0, timer = null;
-		window.addEventListener('scroll', function () {
-			var y = window.pageYOffset;
-			moved += Math.abs(y - last);
-			last = y;
-			if (moved > 1500 && !timer) {
-				moved = 0;
-				pk.style.left = (8 + Math.random() * 78) + '%';
-				pk.classList.add('is-up');
-				timer = setTimeout(function () { pk.classList.remove('is-up'); timer = null; }, 2600);
-			}
-		}, { passive: true });
+			inn.animate(
+				[{ transform: 'rotate(-20deg)' }, { transform: 'rotate(' + (down ? 34 : 6) + 'deg)', offset: 0.72 }, { transform: 'rotate(4deg)' }],
+				{ duration: dur }
+			);
+			place(to.x, to.y);
+			a.onfinish = function () {
+				inn.classList.remove('is-air');
+				inn.classList.add('is-land');
+				setTimeout(function () { inn.classList.remove('is-land'); cb(); }, 190);
+			};
+		}, 200);
 	}
+
+	/* 画面の外にいるときは、端まで来てから、途中の段をはさんでピョンピョンと追いつく */
+	function follow() {
+		var t = pick();
+		if (!t) { S.busy = false; return; }
+		if (S.y < sy() - 60) { place(clamp(S.x, 30, document.documentElement.clientWidth - 30), sy() - 50); }
+		if (S.y > sy() + vh() + 60) { place(clamp(S.x, 30, document.documentElement.clientWidth - 30), sy() + vh() + 60); }
+		var lo = Math.min(S.y, t.y) + 90, hi = Math.max(S.y, t.y) - 90, mids = [], i;
+		for (i = 0; i < t.all.length; i++) {
+			var l = t.all[i];
+			if (l.y > lo && l.y < hi && l.y > sy() + 60 && l.y < sy() + vh() - 20) { mids.push(l); }
+		}
+		mids.sort(function (p, q) { return (p.y - q.y) * (t.y > S.y ? 1 : -1); });
+		var steps = [];
+		if (mids.length) {
+			var m = mids[Math.floor(mids.length / 2)];
+			steps.push({ x: clamp((S.x + t.x) / 2 + rnd(-60, 60), m.x0, m.x1), y: m.y });
+		}
+		steps.push({ x: t.x, y: t.y });
+		(function next() {
+			var s = steps.shift();
+			hop(s, function () {
+				if (steps.length) { setTimeout(next, 140); return; }
+				S.ledge = t.ledge;
+				S.busy = false;
+				pose('sit');
+				idle();
+				check();
+			});
+		})();
+	}
+
+	/* その場での過ごし方 */
+	function idle() {
+		stopIdle();
+		S.timer = setTimeout(act, rnd(3500, 8000));
+	}
+	function act() {
+		if (S.busy || S.mode !== 'out') { return; }
+		resync();
+		var r = Math.random();
+		if (S.pose === 'sleep') { pose('sit'); idle(); return; }
+		if (r < 0.42 && S.ledge) {
+			var l = ledgeOf(S.ledge.el, S.ledge.bottom);
+			if (l && l.x1 - l.x0 > 70) {
+				var x = rnd(l.x0, l.x1);
+				if (Math.abs(x - S.x) < 40) { x = (S.x - l.x0 > l.x1 - S.x) ? l.x0 : l.x1; }
+				walkTo(clamp(x, S.x - 260, S.x + 260));
+				return;
+			}
+		}
+		if (r < 0.72) {
+			pose('sleep');
+			S.timer = setTimeout(function () { if (!S.busy) { pose('sit'); idle(); } }, rnd(9000, 18000));
+			return;
+		}
+		if (r > 0.92) { S.busy = true; follow(); return; }
+		idle();
+	}
+	function walkTo(x) {
+		S.busy = true;
+		face(x >= S.x ? 1 : -1);
+		pose('walk');
+		var a = b.animate([{ transform: tr(S) }, { transform: tr({ x: x, y: S.y }) }], { duration: Math.abs(x - S.x) / 40 * 1000, easing: 'linear' });
+		place(x, S.y);
+		a.onfinish = function () { S.busy = false; pose('sit'); idle(); check(); };
+	}
+	/* 画像の読み込みなどで段の高さが変わったら合わせ直す */
+	function resync() {
+		if (S.busy || S.mode !== 'out' || !S.ledge) { return; }
+		var l = ledgeOf(S.ledge.el, S.ledge.bottom);
+		if (l && Math.abs(l.y - S.y) > 1) { place(clamp(S.x, l.x0, l.x1), l.y); }
+	}
+
+	/* ロゴマークへ出入りする */
+	function markPos(el) { var r = el.getBoundingClientRect(); return { x: r.left + window.pageXOffset + r.width / 2, y: r.bottom + sy() }; }
+	function goMark(el, mode) {
+		S.busy = true;
+		stopIdle();
+		clearTimeout(S.pending); S.pending = null;
+		(el === top ? foot : top).classList.add('is-away');
+		var to = markPos(el);
+		if (!inView()) { place(to.x + (Math.random() < 0.5 ? -170 : 170), mode === 'home' ? sy() + vh() * 0.7 : sy() + 40); }
+		if (mode === 'foot') { b.classList.add('is-white'); }
+		b.style.opacity = 1;
+		hop(to, function () {
+			b.style.opacity = 0;
+			b.classList.remove('is-white');
+			el.classList.remove('is-away');
+			S.mode = mode; S.ledge = null; S.busy = false;
+			check();
+		});
+	}
+	function leaveMark() {
+		var el = S.mode === 'home' ? top : foot, p = markPos(el);
+		place(p.x, p.y);
+		el.classList.add('is-away');
+		b.classList.toggle('is-white', S.mode === 'foot');
+		setTimeout(function () { b.classList.remove('is-white'); }, 350);
+		b.style.opacity = 1;
+		S.mode = 'out'; S.ledge = null; S.busy = true;
+		pose('sit');
+		setTimeout(follow, 260);
+	}
+
+	function want() {
+		if (sy() < 60) { return 'home'; }
+		return foot.getBoundingClientRect().top < vh() - 40 ? 'foot' : 'out';
+	}
+	function check() {
+		if (S.busy) { return; }
+		var w = want();
+		if (w !== 'out') { if (S.mode !== w) { goMark(w === 'home' ? top : foot, w); } return; }
+		if (S.mode !== 'out') { leaveMark(); return; }
+		if (inView() || S.pending) { return; }
+		/* 寝ていたら、しばらくしてから起きて追いかける */
+		var asleep = S.pose === 'sleep';
+		S.pending = setTimeout(function () {
+			S.pending = null;
+			if (S.busy || want() !== 'out' || inView()) { check(); return; }
+			S.busy = true;
+			stopIdle();
+			if (asleep) { pose('sit'); setTimeout(follow, 500); } else { follow(); }
+		}, asleep ? rnd(1600, 3200) : rnd(350, 1000));
+	}
+
+	/* マウスが近づいたら、猫パンチか「シャー」 */
+	function react(dx) {
+		stopIdle();
+		face(dx >= 0 ? 1 : -1);
+		if (S.pose === 'sleep') { pose('sit'); inn.classList.add('is-startle'); idle(); return; }
+		S.busy = true;
+		if (Math.random() < 0.3) {
+			pose('hiss');
+			setTimeout(function () { S.busy = false; pose('sit'); idle(); check(); }, 1100);
+		} else {
+			pose('sit');
+			inn.classList.add('is-punch');
+			setTimeout(function () { S.busy = false; pose('sit'); idle(); check(); }, 900);
+		}
+	}
+	document.addEventListener('mousemove', function (e) {
+		S.mouse = { x: e.pageX, y: e.pageY, t: Date.now() };
+		if (S.mode !== 'out' || S.busy || Date.now() < S.cool) { return; }
+		var dx = e.pageX - S.x, dy = e.pageY - (S.y - 18);
+		if (dx * dx + dy * dy < 75 * 75) { S.cool = Date.now() + 1700; react(dx); }
+	}, { passive: true });
+
+	var raf = null;
+	window.addEventListener('scroll', function () {
+		if (raf) { return; }
+		raf = requestAnimationFrame(function () { raf = null; check(); });
+	}, { passive: true });
+	window.addEventListener('resize', function () { resync(); check(); });
+	setInterval(function () { resync(); check(); }, 900);
+	check();
 })();
