@@ -508,7 +508,7 @@ function moinmoin_item_keywords( $post_id ) {
 		return;
 	}
 	echo '<div class="mm-kw"><p class="mm-kw__label">関連キーワード</p><div class="mm-tags">';
-	foreach ( array_slice( $kw, 0, 30 ) as $w ) {
+	foreach ( array_slice( $kw, 0, 80 ) as $w ) {
 		echo '<a href="' . esc_url( home_url( '/?s=' . rawurlencode( $w ) ) ) . '">' . esc_html( $w ) . '</a>';
 	}
 	echo '</div></div>';
