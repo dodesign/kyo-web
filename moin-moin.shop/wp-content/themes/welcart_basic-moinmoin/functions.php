@@ -7,6 +7,19 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+/*
+ * ロリポップは Authorization 見出しを PHP に渡さないので、アプリケーションパスワードが使えない。
+ * REST API への要求に限り、別名の見出し X-MM-Auth（中身は同じ Basic 認証）を WordPress が読む場所へ写す。
+ * 認証そのものは WordPress のアプリケーションパスワードの仕組みがそのまま行う。
+ */
+if ( empty( $_SERVER['PHP_AUTH_USER'] ) && ! empty( $_SERVER['HTTP_X_MM_AUTH'] ) && isset( $_SERVER['REQUEST_URI'] ) && false !== strpos( $_SERVER['REQUEST_URI'], '/wp-json/' ) ) {
+	$mm_auth = base64_decode( preg_replace( '/^Basic\s+/i', '', $_SERVER['HTTP_X_MM_AUTH'] ), true );
+	if ( $mm_auth && false !== strpos( $mm_auth, ':' ) ) {
+		list( $_SERVER['PHP_AUTH_USER'], $_SERVER['PHP_AUTH_PW'] ) = explode( ':', $mm_auth, 2 );
+	}
+	unset( $mm_auth );
+}
+
 require_once get_stylesheet_directory() . '/inc/shelf.php';
 require_once get_stylesheet_directory() . '/inc/other-shops.php';
 if ( is_admin() ) {
