@@ -71,7 +71,7 @@
 		walk: '<svg viewBox="0 0 142 72"><g class="c-spine">'
 			+ '<path class="c-tail" ' + K + '"5.4"/><g opacity=".82"><path class="c-leg"/><path class="c-leg"/></g>'
 			+ '<path class="c-body"/><path class="c-leg"/><path class="c-leg"/>'
-			+ '<g class="c-head">' + PROFILE + '</g>'
+			+ '<g class="c-head">' + PROFILE + '<path class="c-smile" d="M2 0q3 3 6 0" stroke="#FBF1EF" stroke-width="1.8" fill="none" stroke-linecap="round" opacity="0"/></g>'
 			+ '</g></svg>',
 		curl: '<svg viewBox="0 0 100 62">'
 			+ '<path class="c-breath" d="M9 41C5 20 20 5 42 5C63 4 76 15 82 32Q92 55 64 58H32Q12 58 9 41Z"/>'
@@ -266,8 +266,18 @@
 			hip += 4 * heave;
 			chest -= 5 * heave;
 			var nx = chest + 18 - low * 3, ny = b - 14 + bow * 16 + sniff * 20 + low * 7;
+			var rub = o.rub;
+			if (rub) {
+				hip -= 3 * rub.lean - 6 * rub.flank;
+				a -= 6 * rub.lean - 5 * rub.flank;
+				chest += 6 * rub.shoulder + 3 * rub.lean;
+				b += 9 * rub.lean + 6 * rub.shoulder;
+				nx += 7 * rub.lean + 5 * rub.cheek - 5 * rub.shoulder;
+				ny = mix(ny, 66 - rub.level, rub.lean) - 6 * rub.cheek;
+			}
 			if (o.knead) { b += 2 * Math.abs(o.knead); ny += 4 * Math.abs(o.knead); }
 			var arch = (a + b) / 2 - 13 + bow * 7 - tuck * 20 - heave * 21;
+			if (rub) { arch -= 8 * rub.shoulder + 10 * rub.flank; }
 			if (running) { arch += 7 * bound - 4; ny += 6; }
 			var sway = Math.sin(beat - .7) * 4 + (o.sway || 0);
 			var tip = (running ? 25 : 7) + 23 * kick + sway + (walking ? 4 * Math.cos(beat) : 0);
@@ -275,6 +285,14 @@
 			tail.setAttribute('d', ['M', hip - 9, a - 4,
 				'C', hip - 33, a - 5, 24 + sway, tip - 4, 11 + sway, tip,
 				'Q', 4 + sway, tip + 1, 5 + sway, tip + 7].join(' '));
+			if (rub) {
+				var up = ease(rub.t / .27) * (1 - ease((rub.t - .79) / .21));
+				var curl = Math.sin(rub.t * tau * 1.6) * 4 * up;
+				path(tail, ['M', hip - 9, a - 4,
+					'C', hip - 33 + 29 * up, a - 5 - 16 * up, 24 + sway + 12 * up, tip - 4 - 13 * up,
+					11 + sway + 16 * up + curl, tip - 16 * up,
+					'Q', 4 + sway + 15 * up + curl, tip + 1 - 15 * up, 5 + sway + 14 * up + curl, tip + 7 - 14 * up]);
+			}
 			body.setAttribute('d', ['M', hip - 12, a + 4,
 				'C', hip - 20, a - 14, hip - 2, a - 19, hip + 10, a - 16,
 				'C', hip + 23, arch, chest - 14, b - 17, chest - 3, b - 16,
@@ -290,6 +308,14 @@
 					{ x: (front ? 93 + bow * 43 : 48) + offset, y: 69, fold: 0 };
 				if (running) {
 					paw = step(phase + (front ? .5 : 0) + (far ? .075 : 0), front, true);
+				}
+				if (rub && rub.step) {
+					// 四肢を順に踏み替え、接地中は胴が進んだ分だけ足を引く。
+					var start = (front ? .43 : .52) + (far ? 0 : .14);
+					var swing = clamp((rub.t - start) / .33, 0, 1);
+					paw.x += rub.step * (ease(swing) - rub.slide);
+					paw.fold = Math.sin(Math.PI * swing);
+					paw.y -= paw.fold * 8;
 				}
 				paw.y -= tuck * (front ? 14 : 11);
 				paw.fold += tuck;
@@ -567,8 +593,39 @@
 	/* その場での過ごし方 */
 	function idle() {
 		stopIdle();
-		S.timer = setTimeout(act, links ? rnd(850, 2050) : rnd(1600, 3800));
+		S.timer = setTimeout(act, links ? rnd(550, 1350) : rnd(1600, 3800));
 	}
+	/* 頬から顎を二度こすり、そのまま肩、脇腹の順に沿わせて通り抜ける。 */
+	function nuzzle(letter) {
+		S.busy = true;
+		stopIdle();
+		pose('walk', 'is-rub');
+		var draw = sideView(), from = S.x, direction = dir();
+		var scale = inn.querySelector('svg').getBoundingClientRect().height / 72;
+		var space = direction > 0 ? vw() - 34 - from : from - 34;
+		if (S.ledge && S.ledge.fixed) { space = 0; }
+		var step = clamp(space / scale, 0, letter ? 53 : 29);
+		var level = letter ? clamp((letter.rect.bottom - letter.rect.top) / scale * .52, 16, 36) : 33;
+		var eye = inn.querySelector('.c-smile');
+		motion(letter ? 3440 : 2900, function (t) {
+			var lean = ease(t / .19) * (1 - ease((t - .61) / .26));
+			var cheek = ease((t - .15) / .14) * (1 - ease((t - .3) / .12)) +
+				ease((t - .39) / .16) * (1 - ease((t - .56) / .19));
+			var shoulder = ease((t - .49) / .2) * (1 - ease((t - .71) / .18));
+			var flank = ease((t - .65) / .15) * (1 - ease((t - .82) / .18));
+			var slide = ease((t - .43) / .56);
+			place(from + direction * step * slide, S.y);
+			eye.setAttribute('opacity', lean);
+			draw({ rub: { t: t, lean: lean, cheek: cheek, shoulder: shoulder, flank: flank,
+				step: step, slide: slide, level: level }, gaze: 14 * lean - 54 * cheek - 15 * shoulder });
+			if (letter) {
+				var push = .8 * cheek + .54 * shoulder + .35 * flank;
+				letter.glyph.style.transform = 'translate(' + direction * push * 4 + 'px,' +
+					(-3 * cheek) + 'px) rotate(' + direction * (push * 16 + 6 * slide) + 'deg)';
+			}
+		}, finishAction);
+	}
+
 	function during(p, cls, ms) {
 		S.busy = true;
 		stopIdle();
@@ -661,7 +718,7 @@
 			var stand = x - d * reach * scale;
 			var distance = Math.abs(stand + window.pageXOffset - S.x);
 			if (stand < Math.max(rect.left + 10, 29) || stand > Math.min(rect.right - 10, vw() - 29)) { return; }
-			if (distance > 118 || (best && distance >= best.distance)) { return; }
+			if (distance > 140 || (best && distance >= best.distance)) { return; }
 			best = { x: stand + window.pageXOffset, distance: distance, dir: d, reach: reach, height: height / scale };
 		}
 		if (l.bottom) {
@@ -685,6 +742,66 @@
 		return best;
 	}
 
+	/* 今の足場と近くの棚から、立ち上がると届く高さにある文字を探す。 */
+	var nextReach = 0;
+	function highTouch(l) {
+		var scale = (window.matchMedia && window.matchMedia('(max-width:760px)').matches ? 36 : 44) / 84;
+		var y = sy(), shelves = ledges().filter(function (s) {
+			return !s.fixed && s.y > y + 84 && s.y < y + vh() - 10 &&
+				Math.abs(s.y - S.y) < 330 && !s.el.closest('.mm-flow');
+		});
+		if (l && !l.fixed && !l.el.closest('.mm-flow')) { shelves.unshift(l); }
+		if (!shelves.length) { return false; }
+		var range = document.createRange(), best = null, cost = Infinity;
+		document.querySelectorAll(WORDS + ',.mm-head .mm-more,.mm-crumb,.mm-links__btns a').forEach(function (el) {
+			var box = el.getBoundingClientRect();
+			if (!box.width || box.right < 0 || box.left > vw() || box.top < 64 || box.bottom > vh() ||
+				Math.abs(box.bottom + y - S.y) > 390 || getComputedStyle(el).visibility !== 'visible') { return; }
+			var nearby = shelves.filter(function (s) {
+				return s.y - y >= box.top + 57 * scale && s.y - y <= box.bottom + 114 * scale &&
+					s.x1 + 26 >= box.left && s.x0 - 26 <= box.right;
+			});
+			if (!nearby.length) { return; }
+			Array.prototype.forEach.call(el.childNodes, function (node) {
+				if (node.nodeType !== 3 || !node.textContent.trim()) { return; }
+				range.selectNodeContents(node);
+				Array.prototype.forEach.call(range.getClientRects(), function (r) {
+					if (r.width < 5 || r.bottom > box.bottom + 1 || r.top < box.top - 1) { return; }
+					var py = r.top + r.height * .58;
+					nearby.forEach(function (s) {
+						var height = (s.y - y - py) / scale;
+						if (height < 58 || height > 114) { return; }
+						[1, -1].forEach(function (d) {
+							var dx = 39 * scale * d;
+							var px = clamp(S.x + dx, r.left + 3, r.right - 3);
+							var x = clamp(px - dx, s.x0, s.x1);
+							px = x + dx;
+							if (px < r.left || px > r.right || px < 12 || px > vw() - 12) { return; }
+							var score = Math.abs(x - S.x) + Math.abs(s.y - S.y) + (s === l ? 0 : 60) + Math.abs(height - 97) * .5;
+							if (score >= cost || score > 480) { return; }
+							var hit = document.elementFromPoint(px, py);
+							if (!hit || !el.contains(hit)) { return; }
+							cost = score;
+							best = { x: x, y: s.y, dir: d, reach: 39, height: height, shelf: s, text: el, px: px };
+						});
+					});
+				});
+			});
+		});
+		if (!best) { return false; }
+		function stand() {
+			S.ledge = best.shelf;
+			var hit = document.elementFromPoint(best.px, S.y - sy() - best.height * scale);
+			if (!inView() || !hit || (!best.text.contains(hit) && hit !== grip)) { finishAction(); return; }
+			reachUp(best);
+		}
+		stopIdle();
+		if (best.shelf !== l || Math.abs(best.x - S.x) > 108) { hop(best, stand); }
+		else if (Math.abs(best.x - S.x) > 2) { walkTo(best.x, stand); }
+		else { stand(); }
+		return true;
+	}
+
 	/* 後ろ脚で立ち、片方の前足だけもう少し高く伸ばす。 */
 	function reachUp(target) {
 		S.busy = true;
@@ -694,7 +811,8 @@
 		var near = inn.querySelector('.c-near'), far = inn.querySelector('.c-far');
 		motion(2450, function (t) {
 			var lift = ease((t - .08) / .29) * (1 - ease((t - .74) / .26));
-			var extra = ease((t - .47) / .12) * (1 - ease((t - .65) / .1));
+			var extra = ease((t - .38) / .10) * (1 - ease((t - .49) / .09)) +
+				ease((t - .57) / .09) * (1 - ease((t - .68) / .09));
 			var y = 35 - lift * 22 - extra * 4;
 			trunk.setAttribute('d', ['M13 70 C3 46 25', y + 4, 32, y - 10,
 				'L46', y - 9, 'C54', y + 21, 33, 45, 36, 71, 'Z'].join(' '));
@@ -778,20 +896,21 @@
 	}
 
 	/* お尻を沈めてから数歩で駆け抜け、前脚で止まって見上げる。 */
-	function dashTo(x, done) {
+	function dashTo(x, done, quick) {
 		stopIdle();
 		S.busy = true;
 		var from = S.x, distance = Math.abs(x - from);
 		face(x >= from ? 1 : -1);
 		pose('walk', 'is-run');
 		var draw = sideView(), cycle = runStride * inn.querySelector('svg').getBoundingClientRect().height / 72;
-		motion(180, function (t) {
-			draw({ low: .64 * ease(t), sway: 5 * t });
+		var crouch = quick ? .36 : .64;
+		motion(quick ? 55 : 180, function (t) {
+			draw({ low: mix(quick ? .22 : 0, crouch, ease(t)), sway: 5 * t });
 		}, function () {
 			motion(100 + distance / cycle * 265, function (t) {
 				/* 出だしと止まる直前だけ減速し、足運びは実際の移動量から求める。 */
 				var travel = (t < .12 ? t * t / .24 : t > .8 ? .84 - (1 - t) * (1 - t) / .4 : t - .06) / .84;
-				draw({ run: travel * distance / cycle, low: .64 * (1 - ease(t / .16)) + .45 * ease((t - .85) / .15) });
+				draw({ run: travel * distance / cycle, low: crouch * (1 - ease(t / .16)) + .45 * ease((t - .85) / .15) });
 				place(mix(from, x, travel), S.y);
 			}, function () {
 				motion(160, function (t) { draw({ low: .45 * (1 - ease(t)) }); }, function () {
@@ -799,6 +918,34 @@
 				});
 			});
 		});
+	}
+
+	/* 散歩の途中で急に走る。短い足場や、行き先が決まっている歩行はそのまま。 */
+	var nextRush = 0;
+	function walkThenRun(l) {
+		if (!l || l.fixed || S.x < l.x0 || S.x > l.x1) { return false; }
+		var left = S.x - l.x0, right = l.x1 - S.x;
+		if (Math.max(left, right) < 103) { return false; }
+		var d = left >= 103 && right >= 103 ? (Math.random() < .5 ? -1 : 1) : (left > right ? -1 : 1);
+		var room = d > 0 ? right : left;
+		var steps = rnd(22, Math.min(61, room - 75));
+		var end = S.x + d * rnd(steps + 74, Math.min(room, steps + 248));
+		var quick = Math.random() < .62;
+		nextRush = Date.now() + rnd(11500, 25500);
+		walkTo(S.x + d * steps, function () {
+			var now = ledgeOf(l.el, l.bottom);
+			if (!now || !inView() || Math.abs(now.y - S.y) > 5 || end < now.x0 || end > now.x1) {
+				finishAction();
+				return;
+			}
+			dashTo(end, function () {
+				var r = Math.random();
+				if (r < .32) { face(-d); during('sit', 'is-stare', rnd(970, 1850)); }
+				else if (r < .54) { during('walk', 'is-sniff', 1650); }
+				else { finishAction(); }
+			}, quick);
+		});
+		return true;
 	}
 
 	function dash(l, away) {
@@ -893,7 +1040,7 @@
 			if (!nesting || !inView()) { finishAction(); return; }
 			S.busy = false;
 			pose('curl');
-			S.naps.push(setTimeout(stretch, rnd(6700, 10200)));
+			S.naps.push(setTimeout(stretch, links && play.rounds ? rnd(9500, 14500) : rnd(6700, 10200)));
 		});
 	}
 
@@ -1020,13 +1167,53 @@
 	/* 日本語の濁点や異体字を分けない。パンくずは末尾の非リンク部分だけ。 */
 	var segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ?
 		new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
-	function wordEdge(el, side, count) {
+	/* links は未使用の文字だけを拾う。既に動いた字の中身、アイコン、リンクの子要素は読まない。 */
+	function remainingLetters(el, side, count, start, product) {
+		var chars = [], range = document.createRange();
+		if (/[¥￥]|[0-9０-９]\s*円/.test(el.textContent)) { return null; }
+		Array.prototype.forEach.call(el.childNodes, function (node) {
+			if (node.nodeType !== 3 || !node.textContent) { return; }
+			var text = node.textContent;
+			if (!segmenter && /[\u0300-\u036f\u3099\u309a\ufe00-\ufe0f\ud800-\udfff]/.test(text)) { return; }
+			var units = segmenter ? Array.from(segmenter.segment(text)) :
+				Array.from(text, function (segment, index) { return { segment: segment, index: index }; });
+			units.forEach(function (ch) {
+				if (/^[A-Za-zＡ-Ｚａ-ｚぁ-ゖァ-ヺー一-鿿々]/.test(ch.segment)) {
+					chars.push({ node: node, index: ch.index, glyphText: ch.segment });
+				}
+			});
+		});
+		if (side > 0) { chars.reverse(); }
+		// 途中に穴のあいた行でも、同じ行に残る字を両端や中央から選び直す。
+		var box = el.getBoundingClientRect(), row = [], best = [];
+		function consider() {
+			if (row.length > best.length) { best = row; }
+			row = [];
+		}
+		for (var i = 0; i < chars.length; i++) {
+			var ch = chars[i];
+			range.setStart(ch.node, ch.index);
+			range.setEnd(ch.node, ch.index + ch.glyphText.length);
+			var r = range.getBoundingClientRect();
+			if (!r.width || r.left < 3 || r.right > vw() - 3 || r.bottom < 81 ||
+				(product && (r.top < box.top - 1 || r.bottom > box.bottom + 1))) { continue; }
+			if (row.length && Math.abs(row[0].rect.bottom - r.bottom) > 2) { consider(); }
+			ch.rect = r;
+			row.push(ch);
+		}
+		consider();
+		if (best.length < (count === 5 ? 3 : count)) { return null; }
+		var offset = Math.floor(Math.max(0, best.length - count) * (start || 0));
+		return best.slice(offset, offset + count);
+	}
+
+	function wordEdge(el, side, count, start) {
 		var product = el && el.matches(PRODUCT);
 		if (!el || el.closest('button,form,[contenteditable],[aria-hidden="true"]') || (!product && el.closest('a'))) { return null; }
 		var crumb = el.matches('.mm-crumb');
-		if ((crumb || product || links) && el.querySelector('.mm-cat-letter')) { return null; }
+		if (links) { return remainingLetters(el, side, count, start, product); }
+		if ((crumb || product) && el.querySelector('.mm-cat-letter')) { return null; }
 		var node = crumb ? el.lastChild : el.childNodes.length === 1 ? el.firstChild : null;
-		if (links && el.matches('.mm-links__lead')) { node = side > 0 ? el.firstChild : el.lastChild; }
 		if (!node || node.nodeType !== 3) { return null; }
 
 		var text = node.textContent;
@@ -1062,7 +1249,15 @@
 	}
 	/* 元の文字が幅を確保する。見た目だけを動かし、再読込までその場に残す。 */
 	function splitWord(el, letters) {
-		var node = letters[0].node, text = node.textContent, ink = getComputedStyle(el).color;
+		var ink = getComputedStyle(el).color, groups = new Map();
+		letters.forEach(function (letter) {
+			if (!groups.has(letter.node)) { groups.set(letter.node, []); }
+			groups.get(letter.node).push(letter);
+		});
+		groups.forEach(function (group, node) { splitNode(node, group, ink); });
+	}
+	function splitNode(node, letters, ink) {
+		var text = node.textContent;
 		var fragment = document.createDocumentFragment(), start = 0;
 		letters.slice().sort(function (a, b) { return a.index - b.index; }).forEach(function (letter) {
 			var span = document.createElement('span'), glyph = document.createElement('span');
@@ -1119,11 +1314,29 @@
 		return true;
 	}
 
+	/* 文字を警戒。鼻先が文字に重ならないよう一歩引き、背を丸めてから手を出す。 */
+	function hissAtWord(side, done) {
+		var from = S.x, y = S.y;
+		var back = clamp(from + side * 11, 28, vw() - 28);
+		face(-side);
+		pose('sit', 'is-curious');
+		S.timer = setTimeout(function () {
+			pose('hiss', 'is-warning');
+			motion(1230, function (t) {
+				var recoil = ease(t / .16) * (1 - ease((t - .74) / .26));
+				place(mix(from, back, recoil), y);
+			}, function () {
+				if (inView()) { done(); } else { finishAction(); }
+			});
+		}, 510);
+	}
+
 	function letterPlay(el, letters, side, kind, zoom, strong) {
 		stopIdle();
 		S.busy = true;
 		splitWord(el, letters);
 		face(-side);
+		if (kind === 'rub') { nuzzle(letters[0]); return; }
 		if (kind === 'bat') {
 			if (strong && chaseLetter(el, letters, side)) { return; }
 			pawAt({ dir: -side, reach: 41, height: 22 }, function (t) {
@@ -1155,7 +1368,10 @@
 				ball.style.transform = 'translate(' + (-side * drop * 4) + 'px,' +
 					(-9 + 9 * drop * drop - 2 * bounce) + 'px) scale(' + ease(drop * 2.4) + ',' +
 					(ease(drop * 3) * (1 + .44 * Math.sin(Math.PI * drop) - .3 * bounce)) + ')';
-			}, finishAction);
+			}, function () {
+				if (links) { play.fur = true; }
+				finishAction();
+			});
 			return;
 		}
 
@@ -1169,7 +1385,10 @@
 				for (var i = 0; i < 4; i++) { eaten += ease((bite - i - .4) / .38) / 4; }
 				letters[0].glyph.style.transform = 'translateX(' + (side * eaten * 4) + 'px) scale(' + (1 - eaten) + ')';
 				letters[0].glyph.style.opacity = eaten >= 1 ? '0' : '1';
-			}, finishAction);
+			}, function () {
+				if (links) { play.meals++; }
+				finishAction();
+			});
 			return;
 		}
 		/* 小さな山を置き、後ろ足でかいた文字を放物線に沿って一つずつ重ねる。 */
@@ -1180,14 +1399,14 @@
 		S.mound = mound;
 		letters[0].glyph.parentNode.appendChild(mound);
 		var pile = [[-7, 1, -25], [6, 1, 31], [-2, -2, 9], [2, -6, -40], [0, -9, 18]];
-		motion(4700, function (t) {
-			var dig = clamp((t - .36) / .53, 0, 1) * 5;
+		motion(links ? 5500 : 4700, function (t) {
+			var dig = clamp((t - .36) / .53, 0, 1) * letters.length;
 			var squat = ease(t / .11) * (1 - ease((t - .2) / .1));
 			var advance = ease((t - .21) / .15);
 			place(from + side * 24 * advance, y);
 			draw({ low: .89 * squat, dig: dig, sway: 6 * Math.sin(tau * dig) });
 			mound.style.transform = 'translateX(' + (side * 13) + 'px) scale(' + ease((t - .14) / .08) + ')';
-			mound.style.opacity = 1 - ease((dig - 3.6) / 1.1);
+			mound.style.opacity = 1 - ease((dig - letters.length + 1.4) / 1.1);
 			for (var i = 0; i < letters.length; i++) {
 				var p = clamp((dig - i) / .95, 0, 1);
 				var dx = (letters[0].rect.left - letters[i].rect.left) / zoom + side * (13 + pile[i][0]);
@@ -1195,10 +1414,44 @@
 				letters[i].glyph.style.transform = 'translate(' + dx * p + 'px,' + dy + 'px) rotate(' +
 					(side * (360 + pile[i][2]) * p) + 'deg)';
 			}
-		}, function () { mound.remove(); S.mound = null; finishAction(); });
+		}, function () {
+			mound.remove();
+			S.mound = null;
+			if (links) { afterDigging(); } else { finishAction(); }
+		});
 	}
 
-	function visitWord(atTop) {
+	/* リンクスでは実際に飲み込んだ分だけを数える。初回は二口、その後は二〜三口。 */
+	var play = { turns: 0, meals: 0, full: 2, rounds: 0, last: null, lastKind: '', fur: false };
+	function linksAction(roll) {
+		if (!play.turns) { return 'bat'; }
+		if (play.meals >= play.full) { return 'bury'; }
+		if (!play.fur && play.meals && roll < .64) { return 'hairball'; }
+		if (!play.fur && play.rounds && !play.meals && roll < .23) { return 'hairball'; }
+		if (!play.rounds || play.lastKind === 'bat' || roll < .69) { return 'eat'; }
+		return 'bat';
+	}
+	function afterDigging() {
+		play.meals = 0;
+		play.fur = false;
+		play.full = Math.random() < .55 ? 2 : 3;
+		play.rounds++;
+		var lane = S.ledge && ledgeOf(S.ledge.el, true);
+		if (!inView()) { finishAction(); return; }
+		if (!lane || lane.x1 - lane.x0 < 80) { curlUp(); return; }
+		var end = S.x > (lane.x0 + lane.x1) / 2 ? lane.x0 : lane.x1;
+		var dest = clamp(end, S.x - 245, S.x + 245);
+		dashTo(dest, function () {
+			if (!inView()) { finishAction(); return; }
+			var current = ledgeOf(lane.el, true);
+			if (!current || Math.abs(current.y - S.y) > 6) { finishAction(); return; }
+			// 一度走り抜け、反対向きにもうひとっ走りしてから寝床を決める。
+			if (Math.random() < .32) { curlUp(); }
+			else { dashTo(mix(dest, (current.x0 + current.x1) / 2, rnd(.58, .96)), curlUp); }
+		});
+	}
+
+	function visitWord(atTop, fallback) {
 		var words = document.querySelectorAll(atTop ? '.mm-item .mm-crumb,.mm-item h1.mm-buy__name' : WORDS), best = null;
 		var bar = document.querySelector('.mm-buybar.is-on');
 		var bottom = bar ? Math.min(vh(), bar.getBoundingClientRect().top) : vh();
@@ -1207,6 +1460,10 @@
 		var hungry = Date.now() >= S.nextMeal;
 		var kind = roll < .38 && hungry ? 'eat' : roll < .82 ? 'bat' : roll < .93 ? 'bury' : 'hairball';
 		if (atTop) { kind = 'bat'; }
+		if (links) { kind = fallback || linksAction(roll); }
+		var opening = links && !play.turns;
+		if (!opening && !fallback && kind === 'bat' && Math.random() < .24) { kind = 'rub'; }
+		var start = links && !opening && kind !== 'bury' ? Math.random() * .88 : 0;
 		var count = kind === 'bat' ? 2 : kind === 'bury' ? 5 : 1;
 		var small = vw() <= 760;
 		var reach = kind === 'bat' ? 41 * (small ? 36 : 44) / 84 : (small ? 23 : 27);
@@ -1219,10 +1476,16 @@
 				product ? (links ? -60 : 180) : el.matches('.mm-desc > h2,.mm-desc__body h3,.mm-kw__label') ? 260 :
 				el.matches('.mm-en') ? -140 : 0;
 			(atTop && !product ? [1] : [1, -1]).forEach(function (d) {
-				var letters = wordEdge(el, d, count);
+				var letters = wordEdge(el, d, count, start);
 				if (!letters) { return; }
 				var r = letters[0].rect, x = r.left + r.width / 2 + d * reach;
 				var distance = Math.abs(S.x - x) * .45 + Math.abs(S.y - sy() - r.bottom) - priority;
+				if (links) {
+					// 同じ端に居続けず、反対側や別の見出しにも遊びに行く。
+					if (play.last === el) { distance += 170; }
+					if (opening && !product && (d > 0 ? rect.right - x : x - rect.left) >= 100) { distance -= 330; }
+					distance += rnd(0, 86);
+				}
 				/* 折返しで行の反対側や隣のリンクに重なる場合は使わない。 */
 				var hit = document.elementFromPoint(x, r.bottom - 12);
 				var link = hit && hit.closest('a,button,input,select,textarea,[role="button"]');
@@ -1240,7 +1503,13 @@
 				best = { el: el, x: x, y: r.bottom + sy() };
 			});
 		});
-		if (!best) { return false; }
+		if (!best) {
+			// 横一列に字が足りない時も、次の棚へ移るまで残りの一字で遊べる。
+			if (links && !fallback && (kind === 'bury' || kind === 'bat')) {
+				return visitWord(false, play.meals >= play.full && !play.fur ? 'hairball' : 'eat');
+			}
+			return false;
+		}
 		if (atTop) {
 			var home = markPos(top);
 			place(home.x, home.y);
@@ -1250,12 +1519,29 @@
 		}
 		hop(best, function () {
 			S.ledge = ledgeOf(best.el, true);
-			var letters = wordEdge(best.el, side, count);
+			var letters = wordEdge(best.el, side, count, start);
 			if (!letters || !inView()) { finishAction(); return; }
 			var r = letters[0].rect, x = r.left + r.width / 2 + side * reach;
 			if (Math.abs(x - S.x) > 4 || Math.abs(r.bottom + sy() - S.y) > 4) { finishAction(); return; }
-			nextWord = Date.now() + (links ? rnd(5500, 10500) : atTop ? rnd(5500, 9500) : rnd(17000, 31000));
-			letterPlay(best.el, letters, side, kind, 1, !atTop && kind === 'bat' && Math.random() < .48);
+			if (links) {
+				play.turns++;
+				play.last = best.el;
+				play.lastKind = kind;
+			}
+			nextWord = Date.now() + (links ? rnd(1900, 3500) : atTop ? rnd(5500, 9500) : rnd(17000, 31000));
+			var strong = !atTop && kind === 'bat' && (opening || Math.random() < .48);
+			function playHere() {
+				// 威嚇の間に棚がスクロールした場合は、最初に狙った場所を再確認する。
+				var current = wordEdge(best.el, side, count, start);
+				if (!current || !inView() || current[0].node !== letters[0].node ||
+					Math.abs(current[0].rect.left - r.left) > 4 || Math.abs(current[0].rect.bottom - r.bottom) > 4) {
+					finishAction();
+					return;
+				}
+				letterPlay(best.el, current, side, kind, 1, strong);
+			}
+			if (kind === 'bat' && (opening || Math.random() < .46)) { hissAtWord(side, playHere); }
+			else { letterPlay(best.el, letters, side, kind, 1, strong); }
 		});
 		return true;
 	}
@@ -1268,8 +1554,18 @@
 		var r = Math.random();
 		var l = S.ledge && ledgeOf(S.ledge.el, S.ledge.bottom);
 		if (!inView()) { check(); idle(); return; }
+		// 満腹時は砂かけを優先。背伸びが続かないよう、成功後は少し間を空ける。
+		if ((!links || (play.turns && play.meals < play.full)) && Date.now() >= nextReach &&
+			Math.random() < (links ? .32 : .44)) {
+			nextReach = Date.now() + 3800;
+			if (highTouch(l)) { nextReach = Date.now() + rnd(14000, 24000); return; }
+		}
+		if (Date.now() >= nextRush && (!links || (play.rounds && play.meals < play.full)) &&
+			Math.random() < .24 && walkThenRun(l)) { return; }
+		// 左端を触ると足が棚の外に来るので、リンクスでは次の文字を先に探す。
+		if (links && Date.now() >= nextWord && (!play.rounds || play.meals >= play.full || Math.random() < .83) && visitWord()) { return; }
 		if (S.ledge && (!l || S.x < l.x0 - 26 || S.x > l.x1 + 26)) { follow(); return; }
-		if (Date.now() >= nextWord && Math.random() < (links ? .75 : item ? .42 : .26) && visitWord()) { return; }
+		if (!links && Date.now() >= nextWord && Math.random() < (item ? .42 : .26) && visitWord()) { return; }
 		if (l && l.bed && r < .15) { curlUp(); return; }
 		if (Date.now() >= nextSlip && Math.random() < (links ? .32 : .12) && slip(l, Math.random() < .5)) {
 			nextSlip = Date.now() + rnd(21000, 38000);
@@ -1280,7 +1576,7 @@
 		if (r < .15 && crossShelf(l)) { return; }
 		if (r >= .15 && r < .19 && pounceOnLedge(l, null)) { return; }
 		if (r >= .15 && r < .25 && dash(l)) { return; }
-		if (r >= .25 && r < .42 && l && investigate(l)) { return; }
+		if (r >= .25 && r < .46 && l && investigate(l)) { return; }
 		if (r < .56 && l && l.x1 - l.x0 > 38 && !l.fixed) {
 			var x = rnd(l.x0, l.x1);
 			if (Math.abs(x - S.x) < 30) { x = (S.x - l.x0 > l.x1 - S.x) ? l.x0 : l.x1; }
@@ -1387,7 +1683,9 @@
 			pose('sit');
 			el.classList.add('is-away');
 			showBuddy(true);
-			S.timer = setTimeout(follow, 160);
+			S.timer = setTimeout(function () {
+				if (!links || play.turns || !visitWord()) { follow(); }
+			}, 160);
 		}, 620);
 	}
 
@@ -1500,7 +1798,7 @@
 		if (asleep()) { drowsy(0.22, 0.25); return; }
 		face(dx >= 0 ? 1 : -1);
 		if (r < .10) { startled(); }
-		else if (r < 0.26) { during('walk', 'is-rub', 2200); }
+		else if (r < 0.26) { nuzzle(); }
 		else if (r < 0.48) { during('sit', 'is-punch', 950); }
 		else if (r < 0.62) { during('hiss', '', 1100); }
 		else if (r < 0.82) {
@@ -1694,6 +1992,6 @@
 	}
 	if (links) {
 		// ロゴに少し顔を出してから、スクロール前でも自由に歩く。
-		S.timer = setTimeout(check, 1200);
+		S.timer = setTimeout(check, 800);
 	} else { check(); }
 })();
