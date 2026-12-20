@@ -241,3 +241,23 @@ add_action(
 	},
 	1
 );
+
+/* ---------- アクセス解析（GA4） ----------
+ * 測定ID（G-XXXXXXXXXX）を下に入れると全ページで計測が始まる。空のあいだは何も出さない。
+ * 管理者としてログインしている間は数えない。準備中の画面（coming-soon.php）には出ない。
+ * ほかのお店・LINE・SNS へのリンクを押した回数は「shop_click」という名前で送る（どのお店か・どのページからか・どの商品か）。 */
+if ( ! defined( 'MOINMOIN_GA4_ID' ) ) {
+	define( 'MOINMOIN_GA4_ID', '' );
+}
+function moinmoin_ga4_tag() {
+	if ( '' === MOINMOIN_GA4_ID || current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+	$id = MOINMOIN_GA4_ID;
+	echo '<script async src="https://www.googletagmanager.com/gtag/js?id=' . esc_attr( $id ) . '"></script>' . "\n";
+	echo "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','" . esc_js( $id ) . "');";
+	echo "document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.hostname||'',s='';";
+	echo "if(/amazon\\.|amzn\\./.test(h))s='amazon';else if(/rakuten\\./.test(h))s='rakuten';else if(/qoo10\\./.test(h))s='qoo10';else if(/line\\.me/.test(h))s='line';else if(/instagram\\./.test(h))s='instagram';else if(/tiktok\\./.test(h))s='tiktok';";
+	echo "if(!s)return;var c=a.closest('[data-code]');gtag('event','shop_click',{shop:s,link_url:a.href,page_path:location.pathname,item_code:c?c.getAttribute('data-code'):''});},true);</script>\n";
+}
+add_action( 'wp_head', 'moinmoin_ga4_tag', 3 );

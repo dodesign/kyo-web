@@ -920,3 +920,5 @@ body.mm-links-page .mm-links__foot .mm-footer__logo{color:var(--mm-ink)!importan
 .cart-page .send,.member-page .send{flex-direction:column-reverse;align-items:stretch}
 .cart-page .send input,.member-page .send input{width:100%;min-width:0}
 }
+#primary:has(>.cart-page),#primary:has(>.member-page){float:none!important;width:100%!important;max-width:none;margin:0 auto!important}/* shop-v2 */
+.customer_form td.name_td,.customer_form #furikana_row td{white-space:nowrap}
