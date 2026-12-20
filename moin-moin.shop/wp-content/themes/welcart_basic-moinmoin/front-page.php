@@ -8,23 +8,35 @@ get_header();
 <div id="primary" class="mm-front">
 
 	<?php $mm_slides = moinmoin_hero_slides(); ?>
-	<section class="mm-heroes" aria-roledescription="carousel">
+	<section class="mm-heroes" aria-label="お店のおすすめ" aria-roledescription="カルーセル">
 		<?php foreach ( $mm_slides as $mm_i => $mm_sl ) : ?>
-		<a class="mm-hero<?php echo 0 === $mm_i ? ' is-on' : ''; ?>" href="<?php echo esc_url( $mm_sl['url'] ); ?>">
+		<a class="mm-hero mm-hero--<?php echo esc_attr( $mm_sl['tone'] ); ?><?php echo 0 === $mm_i ? ' is-on' : ''; ?>" href="<?php echo esc_url( $mm_sl['url'] ); ?>">
 			<span class="mm-hero__text">
-				<span class="mm-en"><?php echo esc_html( $mm_sl['en'] ); ?></span>
+				<span class="mm-en">
+					<svg aria-hidden="true" width="23" height="22" viewBox="0 0 24 22" fill="currentColor">
+						<ellipse cx="4" cy="9" rx="2.2" ry="3" transform="rotate(-26 4 9)"/><ellipse cx="9" cy="5" rx="2.2" ry="3.2"/>
+						<ellipse cx="15" cy="5" rx="2.2" ry="3.2"/><ellipse cx="20" cy="9" rx="2.2" ry="3" transform="rotate(26 20 9)"/>
+						<path d="M12 10C8 10 2 18 7 20Q9 21 12 19.5Q15 21 17 20C22 18 16 10 12 10Z"/>
+					</svg>
+					<?php echo esc_html( $mm_sl['en'] ); ?>
+				</span>
 				<span class="mm-hero__title"><?php echo nl2br( esc_html( $mm_sl['title'] ) ); ?></span>
 				<span class="mm-hero__lead"><?php echo esc_html( $mm_sl['lead'] ); ?></span>
-				<span class="mm-btn"><?php echo esc_html( $mm_sl['btn'] ); ?></span>
+				<span class="mm-btn"><?php echo esc_html( $mm_sl['btn'] ); ?><span aria-hidden="true">→</span></span>
 			</span>
-			<span class="mm-hero__img"><img src="<?php echo esc_url( $mm_sl['img'] ); ?>" alt=""<?php echo $mm_i ? ' loading="lazy"' : ''; ?>></span>
+			<span class="mm-hero__img">
+				<img <?php echo $mm_i ? 'data-src' : 'fetchpriority="high" src'; ?>="<?php echo esc_url( $mm_sl['img'] ); ?>" alt="">
+			</span>
 		</a>
 		<?php endforeach; ?>
 		<?php if ( count( $mm_slides ) > 1 ) : ?>
-		<div class="mm-heroes__dots">
-			<?php foreach ( $mm_slides as $mm_i => $mm_sl ) : ?>
-				<button type="button" aria-label="<?php echo (int) $mm_i + 1; ?>枚目"<?php echo 0 === $mm_i ? ' class="is-on"' : ''; ?>></button>
-			<?php endforeach; ?>
+		<div class="mm-heroes__controls" hidden>
+			<div class="mm-heroes__dots">
+				<?php foreach ( $mm_slides as $mm_i => $mm_sl ) : ?>
+				<button type="button" aria-label="<?php echo (int) $mm_i + 1; ?>枚目　<?php echo esc_attr( str_replace( "\n", '', $mm_sl['title'] ) ); ?>" aria-current="<?php echo $mm_i ? 'false' : 'true'; ?>"></button>
+				<?php endforeach; ?>
+			</div>
+			<button class="mm-heroes__pause" type="button" aria-label="自動再生を止める"></button>
 		</div>
 		<?php endif; ?>
 	</section>

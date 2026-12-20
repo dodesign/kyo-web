@@ -72,49 +72,99 @@ function moinmoin_new_ids( $count = 16 ) {
 }
 
 /**
- * トップのスライド。写真は、その棚でいちばん売れている商品の写真を使う（撮り下ろしができたら img に画像の住所を入れる）。
+ * 写真・お話・行き先を商品コードで結ぶ。季節外、販売休止、写真なしは一枚ごと省く。
  */
 function moinmoin_hero_slides() {
+	global $wpdb;
 	$slides = array(
-		array( 'en' => 'Welcome', 'title' => "机の上に、\nちいさな楽しみを。", 'lead' => 'ドールハウスの手作りキットと、手紙まわりの雑貨のお店です。はじめての方はこちらから。', 'url' => home_url( '/first/' ), 'img' => get_stylesheet_directory_uri() . '/assets/hero.jpg', 'btn' => 'はじめての方へ' ),
-		array( 'en' => 'Christmas', 'title' => "クリスマスの、\nカードと包み。", 'lead' => '飛び出すカード、シール、ラッピング袋。贈る準備をまとめてどうぞ。', 'url' => home_url( '/?s=' . rawurlencode( 'クリスマス' ) ), 'word' => 'クリスマス', 'cat' => 'paper', 'btn' => 'クリスマスの商品を見る', 'until' => '12-25' ),
+		array(
+			'en'    => 'Welcome to moin moin',
+			'title' => "店先の白い猫、\n見つけた？",
+			'lead'  => 'ドールハウスと雑貨のお店へようこそ。看板猫と一緒に、どうぞごゆっくり。',
+			'btn'   => 'はじめての方へ',
+			'url'   => home_url( '/first/' ),
+			'img'   => get_stylesheet_directory_uri() . '/assets/hero.jpg',
+			'tone'  => 'peach',
+		),
 	);
-	$copy   = array(
-		'dollhouse' => "作りはじめたら、\n止まらない。",
-		'paper'     => "開いた瞬間、\nちょっと驚く。",
-		'gift'      => "贈る気持ちを、\nもうひと包み。",
-		'pet'       => "ちいさな家族の、\nちいさなおうち。",
-		'goods'     => "身につけるもの、\n部屋に置くもの。",
-	);
-	foreach ( moinmoin_nav_tree() as $slug => $n ) {
-		$slides[] = array( 'en' => moinmoin_shelves()[ $slug ]['en'], 'title' => $copy[ $slug ], 'lead' => $n['name'], 'url' => $n['url'], 'cat' => $slug, 'btn' => '商品を見る' );
+	$stories = array();
+	$today   = current_time( 'm-d' );
+	if ( $today >= '11-01' && $today <= '12-25' ) {
+		$stories['2512xme435'] = array(
+			'en' => 'Christmas', 'tone' => 'ice', 'title' => "封筒の中に、\n雪の森をひとつ。",
+			'lead' => 'カードを開くと、青いもみの木がずらり。森を駆けるトナカイも探してみて。',
+			'btn' => '雪の森のカードを見る',
+		);
 	}
-	$out = array();
-	foreach ( $slides as $s ) {
-		if ( ! empty( $s['until'] ) && current_time( 'm-d' ) > $s['until'] ) {
+	$stories += array(
+		'2602ra579' => array(
+			'en' => 'Gift Bags', 'tone' => 'rose', 'title' => "お届けものです。\n黒猫です。",
+			'lead' => 'ころんとした黒猫が、あちこちに。小さな贈りものを包む手提げ袋です。',
+			'btn' => '黒猫の紙袋を見る',
+		),
+		'2611dh505' => array(
+			'en' => 'Dollhouse', 'tone' => 'ice', 'title' => "青いお花屋さん、\n本日開店。",
+			'lead' => '看板の上までお花でいっぱい。街角の花屋さんを作るキットです。',
+			'btn' => '花屋さんのキットを見る',
+		),
+		'2410me349' => array(
+			'en' => 'Pop-up Card', 'tone' => 'rose', 'title' => "ひらくと、桜が\nハートに咲くよ。",
+			'lead' => '淡い花びらがふわっと立ち上がるカード。大切な人へ、小さなお花見を。',
+			'btn' => '桜のカードを見る',
+		),
+		'2506rh170' => array(
+			'en' => 'Small Pets', 'tone' => 'leaf', 'title' => "切り株の中から、\nこんにちは。",
+			'lead' => '赤いきのこの隣から、ひょっこり。ハムスターの小さな隠れ家です。',
+			'btn' => '切り株のおうちを見る',
+		),
+		'2602dh485' => array(
+			'en' => 'Dollhouse', 'tone' => 'peach', 'title' => "へい、お待ち！\n机の上の屋台です。",
+			'lead' => '赤い看板に、ずらりと並ぶ器。ラーメン屋台を作るキットです。',
+			'btn' => '屋台のキットを見る',
+		),
+		'2507scs38' => array(
+			'en' => 'Flower Socks', 'tone' => 'lemon', 'title' => "足もとに、\n小さなお花畑。",
+			'lead' => 'ぷっくり刺繍の小花を散りばめた靴下。今日はどの花を連れて歩こう？',
+			'btn' => '花刺繍の靴下を見る',
+		),
+		'2211ltrs30' => array(
+			'en' => 'Letter Set', 'tone' => 'leaf', 'title' => "お花を選ぶように、\n便箋を選ぶ。",
+			'lead' => '花柄のレターセットは、全部で６種類。あの人には、どの色が似合うかな。',
+			'btn' => 'レターセットを見る',
+		),
+		'2405dh419' => array(
+			'en' => 'Magic City', 'tone' => 'lilac', 'title' => "夜になったら、\n魔法のお店へ。",
+			'lead' => '大きな時計を目印に、灯る窓をのぞいて。猫も暮らす魔法の街のドールハウスです。',
+			'btn' => '魔法の街のキットを見る',
+		),
+	);
+
+	$keys = implode( ',', array_fill( 0, count( $stories ), '%s' ) );
+	$ids  = $wpdb->get_results(
+		$wpdb->prepare(
+			"SELECT i.itemCode, p.ID FROM {$wpdb->prefix}usces_item i
+			JOIN {$wpdb->posts} p ON p.ID = i.post_id
+			WHERE i.itemCode IN ($keys) AND p.post_status = 'publish' AND p.post_mime_type = 'item'
+			AND EXISTS ( SELECT 1 FROM {$wpdb->prefix}usces_skus s WHERE s.post_id = p.ID AND s.stock < 2 )",
+			array_keys( $stories )
+		),
+		OBJECT_K
+	);
+	foreach ( $stories as $code => $story ) {
+		if ( empty( $ids[ $code ] ) ) {
 			continue;
 		}
-		if ( empty( $s['img'] ) ) {
-			$q = array(
-				'posts_per_page' => 1,
-				'post_status'    => 'publish',
-				'no_found_rows'  => true,
-				'category_name'  => empty( $s['cat'] ) ? 'item' : $s['cat'],
-				'mm_stock_first' => 1,
-				'mm_sort'        => 'popular',
-			);
-			if ( ! empty( $s['word'] ) ) {
-				$q['s'] = $s['word'];
-			}
-			$p = get_posts( array_merge( $q, array( 'suppress_filters' => false ) ) );
-			if ( ! $p ) {
-				continue;
-			}
-			$s['img'] = usces_the_itemImageURL( 0, 'return', $p[0] );
+		$item = get_post( $ids[ $code ]->ID );
+		if ( ! $item ) {
+			continue;
 		}
-		$out[] = $s;
+		$story['img'] = usces_the_itemImageURL( 0, 'return', $item );
+		$story['url'] = get_permalink( $item );
+		if ( $story['img'] && $story['url'] ) {
+			$slides[] = $story;
+		}
 	}
-	return $out;
+	return $slides;
 }
 
 /* 商品コードから投稿の番号を引く */

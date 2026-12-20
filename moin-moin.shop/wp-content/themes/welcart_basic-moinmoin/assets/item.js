@@ -122,22 +122,69 @@
     }, { passive: true });
   }
 
-  /* トップのスライド */
-  var slides = document.querySelectorAll('.mm-heroes .mm-hero'), dots = document.querySelectorAll('.mm-heroes__dots button');
-  if (slides.length > 1) {
-    var cur = 0, timer = null, wrap = document.querySelector('.mm-heroes');
-    var to = function (n) {
-      cur = (n + slides.length) % slides.length;
-      for (var i = 0; i < slides.length; i++) { slides[i].classList.toggle('is-on', i === cur); if (dots[i]) dots[i].classList.toggle('is-on', i === cur); }
-    };
-    var play = function () { stop(); if (!still) timer = setInterval(function () { to(cur + 1); }, 5200); };
-    var stop = function () { if (timer) clearInterval(timer); timer = null; };
-    for (var d = 0; d < dots.length; d++) (function (k) { dots[k].addEventListener('click', function () { to(k); play(); }); })(d);
-    wrap.addEventListener('mouseenter', stop); wrap.addEventListener('mouseleave', play);
-    var hx = null;
-    wrap.addEventListener('touchstart', function (e) { hx = e.touches[0].clientX; stop(); }, { passive: true });
-    wrap.addEventListener('touchend', function (e) { var dx = e.changedTouches[0].clientX - hx; if (Math.abs(dx) > 40) to(cur + (dx < 0 ? 1 : -1)); play(); }, { passive: true });
-    play();
+  /* トップのスライド。次の写真の準備ができるまでは今の一枚を残す。 */
+  var wrap = document.querySelector('.mm-heroes');
+  if (wrap && wrap.querySelector('.mm-heroes__controls')) {
+    var slides = wrap.querySelectorAll('.mm-hero'), dots = wrap.querySelectorAll('.mm-heroes__dots button');
+    var pause = wrap.querySelector('.mm-heroes__pause'), cur = 0, target = 0, timer = null;
+    var paused = still, over = false, visible = true, hx = null, hy;
+    function stop() { clearTimeout(timer); }
+    function play() {
+      stop();
+      if (paused || over || hx !== null || !visible || document.hidden || wrap.querySelector('.mm-hero:focus')) return;
+      timer = setTimeout(function () { to(cur + 1); }, 6500);
+    }
+    function setPaused(value) {
+      paused = value;
+      pause.classList.toggle('is-paused', value);
+      pause.setAttribute('aria-label', value ? '自動再生を始める' : '自動再生を止める');
+      play();
+    }
+    function to(n) {
+      stop();
+      target = (n + slides.length) % slides.length;
+      var next = target, img = slides[next].querySelector('img');
+      function show() {
+        if (next !== target) return;
+        if (cur === next) { play(); return; }
+        slides[cur].classList.remove('is-on');
+        dots[cur].setAttribute('aria-current', 'false');
+        cur = next;
+        slides[cur].classList.add('is-on');
+        dots[cur].setAttribute('aria-current', 'true');
+        play();
+      }
+      if (next === cur || img.naturalWidth) { show(); return; }
+      img.onload = show;
+      img.onerror = function () {
+        if (target !== next) return;
+        if ((next + 1) % slides.length === cur) { target = cur; play(); }
+        else to(next + 1);
+      };
+      img.src = img.getAttribute('data-src') || img.src;
+    }
+    each('.mm-heroes__dots button', function (dot, i) {
+      dot.addEventListener('click', function () { to(i); });
+    }, wrap);
+    pause.addEventListener('click', function () { setPaused(!paused); });
+    wrap.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; stop(); } });
+    wrap.addEventListener('pointerleave', function () { over = false; play(); });
+    wrap.addEventListener('focusin', function (e) { if (e.target.matches('.mm-hero')) stop(); });
+    wrap.addEventListener('focusout', function () { setTimeout(play, 0); });
+    wrap.addEventListener('touchstart', function (e) { hx = e.touches[0].clientX; hy = e.touches[0].clientY; stop(); }, { passive: true });
+    wrap.addEventListener('touchend', function (e) {
+      var dx = e.changedTouches[0].clientX - hx, dy = e.changedTouches[0].clientY - hy;
+      hx = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) to(target + (dx < 0 ? 1 : -1));
+      else play();
+    }, { passive: true });
+    wrap.addEventListener('touchcancel', function () { hx = null; play(); }, { passive: true });
+    document.addEventListener('visibilitychange', play);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; play(); }).observe(wrap);
+    }
+    wrap.querySelector('.mm-heroes__controls').hidden = false;
+    setPaused(still);
   }
 
   /* ゆっくり流れる棚。指やマウスで触っている間は止まり、自分でも動かせる */
