@@ -44,6 +44,11 @@
 		?>
 		</nav>
 	<?php endif; ?>
+	<p class="mm-sns">
+		<?php foreach ( moinmoin_sns() as $mm_label => $mm_url ) : ?>
+			<a href="<?php echo esc_url( $mm_url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $mm_label ); ?>"><?php echo moinmoin_sns_icon( $mm_label ); // phpcs:ignore ?><span><?php echo esc_html( $mm_label ); ?></span></a>
+		<?php endforeach; ?>
+	</p>
 	<p class="mm-footer__logo"><a href="#masthead" class="mm-totop-link" aria-label="ページの上へ戻る"><span class="mm-mark"><img src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white-body.png' ); ?>" alt=""><img class="mk-e1" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-e2" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""><img class="mk-h" src="<?php echo esc_url( get_stylesheet_directory_uri() . '/assets/mark-white.png' ); ?>" alt=""></span>moin moin</a></p>
 	<p class="copyright"><?php usces_copyright(); ?></p>
 </footer>

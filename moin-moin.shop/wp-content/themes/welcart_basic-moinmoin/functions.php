@@ -100,6 +100,31 @@ function moinmoin_shops() {
 	);
 }
 
+/**
+ * SNS（名前 => 行き先）。リンクページとフッターに出す。
+ */
+function moinmoin_sns() {
+	return array(
+		'Instagram' => 'https://www.instagram.com/moinmoin.shop/',
+		'TikTok'    => 'https://www.tiktok.com/@moinmoin.shop',
+	);
+}
+
+function moinmoin_sns_icon( $name ) {
+	$icons = array(
+		'Instagram' => '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.2" cy="6.8" r="1.1" fill="currentColor"/></svg>',
+		'TikTok'    => '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13.8 3.5v10.8a3.7 3.7 0 1 1-3.700-3.700"/><path d="M13.8 3.5c.3 2.700 2 4.400 4.700 4.700"/></svg>',
+	);
+	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
+}
+
+/**
+ * 開店前かどうか（お客様から見て）。リンクページだけは開店前でも見せる。
+ */
+function moinmoin_before_open() {
+	return defined( 'MOINMOIN_COMING_SOON' ) && MOINMOIN_COMING_SOON;
+}
+
 function moinmoin_line_url() {
 	return 'https://page.line.me/moinmoin';
 }
@@ -126,7 +151,7 @@ define( 'MOINMOIN_COMING_SOON', true );
 add_action(
 	'template_redirect',
 	function () {
-		if ( ! MOINMOIN_COMING_SOON || current_user_can( 'edit_posts' ) ) {
+		if ( ! MOINMOIN_COMING_SOON || current_user_can( 'edit_posts' ) || is_page( 'links' ) ) {
 			return;
 		}
 		status_header( 503 );

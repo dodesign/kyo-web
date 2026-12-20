@@ -14,6 +14,12 @@
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class( 'mm-links-page' ); ?>>
+<?php
+$mm_before = moinmoin_before_open();
+if ( $mm_before ) {
+	$GLOBALS['mm_card_amazon'] = true;
+}
+?>
 <div class="mm-links">
 	<header>
 		<p class="mm-logo__name">moin moin</p>
@@ -21,12 +27,20 @@
 	</header>
 
 	<nav class="mm-links__btns">
+		<?php if ( ! $mm_before ) : ?>
 		<a href="<?php echo esc_url( home_url( '/' ) ); ?>">公式ショップ</a>
+		<?php endif; ?>
 		<?php foreach ( moinmoin_shops() as $mm_label => $mm_url ) : ?>
 			<a href="<?php echo esc_url( $mm_url ); ?>" target="_blank" rel="noopener"><?php echo esc_html( $mm_label ); ?></a>
 		<?php endforeach; ?>
 		<a href="<?php echo esc_url( moinmoin_line_url() ); ?>" target="_blank" rel="noopener">LINE でお知らせを受け取る</a>
 	</nav>
+
+	<p class="mm-sns mm-sns--links">
+		<?php foreach ( moinmoin_sns() as $mm_label => $mm_url ) : ?>
+			<a href="<?php echo esc_url( $mm_url ); ?>" target="_blank" rel="noopener" aria-label="<?php echo esc_attr( $mm_label ); ?>"><?php echo moinmoin_sns_icon( $mm_label ); // phpcs:ignore ?><span><?php echo esc_html( $mm_label ); ?></span></a>
+		<?php endforeach; ?>
+	</p>
 
 	<?php foreach ( moinmoin_shelves() as $mm_slug => $mm_s ) : ?>
 		<section>
@@ -36,6 +50,7 @@
 		</section>
 	<?php endforeach; ?>
 
+	<?php $GLOBALS['mm_card_amazon'] = false; ?>
 	<footer>
 		<p>運営：株式会社アポポ（moin moin）<br><a href="mailto:info@moin-moin.shop">info@moin-moin.shop</a></p>
 	</footer>

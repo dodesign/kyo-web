@@ -586,3 +586,12 @@ html,body{overflow-x:clip}
 .mm-dhg__entry b{font-family:var(--mm-min);font-weight:500;font-size:16px;letter-spacing:.08em}
 .mm-dhg__entry span{font-size:13px;color:var(--mm-sub)}
 @media (max-width:760px){.mm-hello h1{font-size:40px}.mm-story h2{font-size:20px}.mm-story p{font-size:14px}.mm-dhg__herotext{padding:28px 22px}.mm-dhg__herotext h1{font-size:26px}.mm-dhg__joys,.mm-dhg__picks{grid-template-columns:1fr}.mm-dhg__parts{padding:28px 20px}}
+
+/* SNS（フッター・リンクページ） sns-v1 */
+.mm-sns{display:flex;justify-content:center;gap:14px;margin:26px 0 6px;padding:0}
+.mm-sns a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:1px solid currentColor;border-radius:999px;color:#FBF1EF;text-decoration:none;font-size:13px;letter-spacing:.06em;opacity:.92;transition:background .2s,color .2s}
+.mm-sns a:hover{background:#FBF1EF;color:var(--mm-ink);opacity:1}
+.mm-sns svg{width:20px;height:20px;display:block}
+.mm-sns--links{margin:14px 0 0}
+.mm-sns--links a{color:var(--mm-ink);background:#fff;border-color:var(--mm-line,#e6d9d6)}
+.mm-sns--links a:hover{background:var(--mm-ink);color:#fff}

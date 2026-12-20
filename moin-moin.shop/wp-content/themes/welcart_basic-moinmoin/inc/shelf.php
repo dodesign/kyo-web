@@ -24,7 +24,16 @@ function moinmoin_card( $args = array() ) {
 	);
 	usces_the_item();
 	$soldout = ! usces_have_zaiko_anyone();
-	echo '<a class="mm-card' . ( $soldout ? ' is-soldout' : '' ) . '" href="' . esc_url( get_permalink() ) . '">';
+	$href  = get_permalink();
+	$blank = '';
+	if ( ! empty( $GLOBALS['mm_card_amazon'] ) ) {
+		// 開店前のリンクページ：行き先は Amazon の商品ページ（番号が無い商品は Amazon のお店）。
+		$mm_l  = moinmoin_other_shop_links( usces_the_itemCode( 'return' ) );
+		$mm_s  = moinmoin_shops();
+		$href  = isset( $mm_l['Amazonで買う'] ) ? $mm_l['Amazonで買う'] : $mm_s['Amazon店'];
+		$blank = ' target="_blank" rel="noopener"';
+	}
+	echo '<a class="mm-card' . ( $soldout ? ' is-soldout' : '' ) . '" href="' . esc_url( $href ) . '"' . $blank . '>';
 	echo '<span class="mm-card__img">';
 	usces_the_itemImage( 0, 480, 480 );
 	if ( $args['rank'] ) {
