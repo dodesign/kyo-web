@@ -1065,3 +1065,6 @@ a.mm-linecp,a.mm-linecp:hover,a.mm-linecp span,a.mm-linecp b{text-decoration:non
 .customer_form td.name_td+td.name_td{width:auto!important;padding-left:24px!important}
 .customer_form td.name_td input{width:150px!important;max-width:none;margin:0 0 0 8px!important}
 @media (max-width:760px){.customer_form td.name_td,.customer_form td.name_td+td.name_td{display:inline-block;width:auto!important;padding-left:0!important;margin-right:12px}.customer_form td.name_td input{width:110px!important}}
+/* form-v4 姓・名の欄の幅をそろえる */
+.customer_form #name_row td.name_td input,.customer_form #furikana_row td input{width:150px!important;max-width:none!important;margin:0 0 0 8px!important}
+@media (max-width:760px){.customer_form #name_row td.name_td input{width:110px!important}}
