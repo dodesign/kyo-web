@@ -433,6 +433,12 @@
 			}
 		}
 		if (right - left < 50) { return null; }
+		// PCの猫ベッドは左右の縁ではなく、中央のクッションに着地する。
+		if (el.classList.contains('mm-totop') && r.width >= 90) {
+			if (!el.classList.contains('is-on')) { return null; }
+			var center = (left + right) / 2 + window.pageXOffset;
+			return { el: el, bottom: false, fixed: true, bed: true, y: r.top + sy() + 8, x0: center - 4, x1: center + 4 };
+		}
 		var pad = Math.min(34, (right - left) * 0.35);
 		return { el: el, bottom: bottom, fixed: /mm-buybar|mm-totop/.test(el.className), y: (bottom ? r.bottom - 1 : r.top) + sy(), x0: left + window.pageXOffset + pad, x1: right + window.pageXOffset - pad };
 	}
@@ -467,6 +473,7 @@
 
 	/* 頂点の高さから重力一定の放物線を作る。前足を出してから腰が追いつく。 */
 	function hop(to, cb, mid) {
+		if (S.ledge && S.ledge.bed) { S.ledge = null; }
 		S.busy = true;
 		stopIdle();
 		var x = S.x, y = S.y, dx = to.x - x, dy = to.y - y;
@@ -1263,6 +1270,7 @@
 		if (!inView()) { check(); idle(); return; }
 		if (S.ledge && (!l || S.x < l.x0 - 26 || S.x > l.x1 + 26)) { follow(); return; }
 		if (Date.now() >= nextWord && Math.random() < (links ? .75 : item ? .42 : .26) && visitWord()) { return; }
+		if (l && l.bed && r < .15) { curlUp(); return; }
 		if (Date.now() >= nextSlip && Math.random() < (links ? .32 : .12) && slip(l, Math.random() < .5)) {
 			nextSlip = Date.now() + rnd(21000, 38000);
 			return;
@@ -1336,9 +1344,13 @@
 		}, done || finishAction);
 	}
 	function resync() {
-		if (S.busy || S.mode !== 'out' || !S.ledge) { return; }
+		if (!S.ledge || S.mode !== 'out' || (S.busy && !S.ledge.bed)) { return; }
 		var l = ledgeOf(S.ledge.el, S.ledge.bottom);
-		if (l && Math.abs(l.y - S.y) > 1) { place(clamp(S.x, l.x0, l.x1), l.y); }
+		if (!l) { return; }
+		if (l.bed || S.ledge.bed) { S.ledge = l; }
+		if (Math.abs(l.y - S.y) > 1 || (l.bed && (S.x < l.x0 || S.x > l.x1))) {
+			place(clamp(S.x, l.x0, l.x1), l.y);
+		}
 	}
 
 	/* ロゴマークへ出入りする */
@@ -1444,6 +1456,12 @@
 		var st = Date.now() < S.settleUntil ? null : station();
 		if (st && S.station !== st) { S.station = st; goStation(st); return; }
 		if (!st && S.station) { S.station = null; if (S.cls === 'is-tilt') { pose('sit'); } }
+		if (S.ledge && S.ledge.bed && !S.ledge.el.classList.contains('is-on')) {
+			S.ledge = null;
+			stopIdle();
+			follow();
+			return;
+		}
 		if (inView() || S.pending) { return; }
 		var slow = asleep();
 		S.pending = setTimeout(function () {
