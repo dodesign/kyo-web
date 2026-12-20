@@ -1438,16 +1438,23 @@
 		play.rounds++;
 		var lane = S.ledge && ledgeOf(S.ledge.el, true);
 		if (!inView()) { finishAction(); return; }
-		if (!lane || lane.x1 - lane.x0 < 80) { curlUp(); return; }
+		function rest() {
+			if (!inView()) { finishAction(); return; }
+			// 複数行の上段で遊んだら、下段の足場までひと跳びしてから丸くなる。
+			if (lane && Math.abs(lane.y - S.y) > 6) {
+				hop({ x: clamp(S.x, lane.x0, lane.x1), y: lane.y }, curlUp);
+			} else { curlUp(); }
+		}
+		if (!lane || lane.x1 - lane.x0 < 80) { rest(); return; }
 		var end = S.x > (lane.x0 + lane.x1) / 2 ? lane.x0 : lane.x1;
 		var dest = clamp(end, S.x - 245, S.x + 245);
 		dashTo(dest, function () {
 			if (!inView()) { finishAction(); return; }
 			var current = ledgeOf(lane.el, true);
-			if (!current || Math.abs(current.y - S.y) > 6) { finishAction(); return; }
+			if (!current || Math.abs(current.y - lane.y) > 6) { finishAction(); return; }
 			// 一度走り抜け、反対向きにもうひとっ走りしてから寝床を決める。
-			if (Math.random() < .32) { curlUp(); }
-			else { dashTo(mix(dest, (current.x0 + current.x1) / 2, rnd(.58, .96)), curlUp); }
+			if (Math.random() < .32) { rest(); }
+			else { dashTo(mix(dest, (current.x0 + current.x1) / 2, rnd(.58, .96)), rest); }
 		});
 	}
 
@@ -1482,7 +1489,7 @@
 				var distance = Math.abs(S.x - x) * .45 + Math.abs(S.y - sy() - r.bottom) - priority;
 				if (links) {
 					// 同じ端に居続けず、反対側や別の見出しにも遊びに行く。
-					if (play.last === el) { distance += 170; }
+					if (play.last === el) { distance += 640; }
 					if (opening && !product && (d > 0 ? rect.right - x : x - rect.left) >= 100) { distance -= 330; }
 					distance += rnd(0, 86);
 				}
@@ -1522,26 +1529,26 @@
 			var letters = wordEdge(best.el, side, count, start);
 			if (!letters || !inView()) { finishAction(); return; }
 			var r = letters[0].rect, x = r.left + r.width / 2 + side * reach;
-			if (Math.abs(x - S.x) > 4 || Math.abs(r.bottom + sy() - S.y) > 4) { finishAction(); return; }
-			if (links) {
-				play.turns++;
-				play.last = best.el;
-				play.lastKind = kind;
-			}
-			nextWord = Date.now() + (links ? rnd(1900, 3500) : atTop ? rnd(5500, 9500) : rnd(17000, 31000));
-			var strong = !atTop && kind === 'bat' && (opening || Math.random() < .48);
-			function playHere() {
-				// 威嚇の間に棚がスクロールした場合は、最初に狙った場所を再確認する。
-				var current = wordEdge(best.el, side, count, start);
+			var tolerance = links && !best.el.matches(PRODUCT) ? 12 : 4;
+			function playHere(warned) {
+				// 威嚇の間の折り返しや横スクロールを確認。スクロールバー程度のずれは足元で補正。
+				var current = warned ? wordEdge(best.el, side, count, start) : letters;
 				if (!current || !inView() || current[0].node !== letters[0].node ||
-					Math.abs(current[0].rect.left - r.left) > 4 || Math.abs(current[0].rect.bottom - r.bottom) > 4) {
-					finishAction();
-					return;
+					Math.abs(current[0].rect.left - r.left) > tolerance ||
+					Math.abs(current[0].rect.bottom - r.bottom) > 4) { finishAction(); return; }
+				if (links) {
+					place(current[0].rect.left + current[0].rect.width / 2 + side * reach, current[0].rect.bottom + sy());
+					play.turns++;
+					play.last = best.el;
+					play.lastKind = kind;
 				}
-				letterPlay(best.el, current, side, kind, 1, strong);
+				nextWord = Date.now() + (links ? rnd(1900, 3500) : atTop ? rnd(5500, 9500) : rnd(17000, 31000));
+				letterPlay(best.el, current, side, kind, 1, !atTop && kind === 'bat' && (opening || Math.random() < .48));
 			}
-			if (kind === 'bat' && (opening || Math.random() < .46)) { hissAtWord(side, playHere); }
-			else { letterPlay(best.el, letters, side, kind, 1, strong); }
+			if (Math.abs(x - S.x) > tolerance || Math.abs(r.bottom + sy() - S.y) > 4) { finishAction(); return; }
+			if (kind === 'bat' && (opening || Math.random() < .46)) {
+				hissAtWord(side, function () { playHere(true); });
+			} else { playHere(false); }
 		});
 		return true;
 	}
