@@ -317,6 +317,11 @@
 					paw.fold = Math.sin(Math.PI * swing);
 					paw.y -= paw.fold * 8;
 				}
+				if (o.shuffle) {
+					var strideTime = clamp((o.shuffle.t - (far ? 0 : .24)) / .76, 0, 1);
+					paw.x += o.shuffle.distance * (ease(strideTime) - ease(o.shuffle.t));
+					paw.y -= Math.sin(Math.PI * strideTime) * (front ? 7 : 5);
+				}
 				paw.y -= tuck * (front ? 14 : 11);
 				paw.fold += tuck;
 				if (front) {
@@ -340,11 +345,13 @@
 					paw.x -= 4 * kick + 10 * reach;
 					paw.y -= 19 * reach;
 					paw.fold += reach;
-					if (o.dig !== undefined) {
-						var stroke = clamp(o.dig - Math.floor(o.dig) - (far ? .12 : 0), 0, 1);
-						var rake = Math.sin(Math.PI * stroke);
-						paw.x -= rake * (far ? 9 : 23);
-						paw.y -= rake * (far ? 4 : 10);
+					if (o.rake && far === o.rake.far) {
+						// 字の手前に足を出し、地面を後ろへ蹴ってから持ち上げて戻す。
+						var t = o.rake.phase;
+						var plant = ease(t / .24), sweep = ease((t - .32) / .22), recover = ease((t - .55) / .33);
+						paw.x = mix(paw.x, 52 + 9 * (1 - ease((t - .22) / .10)) - 24 * sweep, plant * (1 - recover));
+						paw.y -= 6 * Math.sin(Math.PI * plant) + 13 * sweep * (1 - recover);
+						paw.fold = sweep * (1 - recover);
 					}
 				}
 				legs[i].setAttribute('d', leg(front ? chest : hip, front ? b : a, paw, front));
@@ -1167,6 +1174,26 @@
 	/* 日本語の濁点や異体字を分けない。パンくずは末尾の非リンク部分だけ。 */
 	var segmenter = typeof Intl !== 'undefined' && Intl.Segmenter ?
 		new Intl.Segmenter('ja', { granularity: 'grapheme' }) : null;
+	function letterCenter(letter) {
+		return letter.rect.left + letter.rect.width / 2;
+	}
+	// 左を向いて進める範囲で、右から左に並んだ隣り合う字だけを拾う。
+	function diggingRow(row) {
+		var best = [], group = [];
+		for (var i = 0; i < row.length; i++) {
+			var x = letterCenter(row[i]);
+			if (x < 48 || x > vw() - 39) { continue; }
+			if (group.length) {
+				var gap = letterCenter(group[group.length - 1]) - x;
+				if (gap <= 0 || gap > 24 || letterCenter(group[0]) - x > 58) { group = []; }
+			}
+			group.push(row[i]);
+			if (group.length > best.length) { best = group; }
+			if (group.length === 5) { break; }
+		}
+		return best;
+	}
+
 	/* links は未使用の文字だけを拾う。既に動いた字の中身、アイコン、リンクの子要素は読まない。 */
 	function remainingLetters(el, side, count, start, product) {
 		var chars = [], range = document.createRange();
@@ -1187,6 +1214,7 @@
 		// 途中に穴のあいた行でも、同じ行に残る字を両端や中央から選び直す。
 		var box = el.getBoundingClientRect(), row = [], best = [];
 		function consider() {
+			if (count === 5) { row = diggingRow(row); }
 			if (row.length > best.length) { best = row; }
 			row = [];
 		}
@@ -1244,6 +1272,10 @@
 			}
 			if (!rect.width || (letters.length && Math.abs(letters[0].rect.bottom - rect.bottom) > 2)) { break; }
 			letters.push({ node: node, index: ch.index, glyphText: glyph, rect: rect });
+		}
+		if (count === 5) {
+			var group = diggingRow(letters);
+			return group.length >= 3 ? group : null;
 		}
 		return letters.length === count ? letters : null;
 	}
@@ -1335,7 +1367,7 @@
 		stopIdle();
 		S.busy = true;
 		splitWord(el, letters);
-		face(-side);
+		face(kind === 'bury' ? -1 : -side);
 		if (kind === 'rub') { nuzzle(letters[0]); return; }
 		if (kind === 'bat') {
 			if (strong && chaseLetter(el, letters, side)) { return; }
@@ -1391,28 +1423,41 @@
 			});
 			return;
 		}
-		/* 小さな山を置き、後ろ足でかいた文字を放物線に沿って一つずつ重ねる。 */
-		face(side);
+		// 左向き。山はお尻の下に残し、猫が次の字まで歩いてから一字ずつ右へかく。
+		var scale = inn.querySelector('svg').getBoundingClientRect().height / 72;
+		var centers = letters.map(letterCenter), base = centers[0], moundX = 17;
 		var mound = document.createElement('span');
 		mound.setAttribute('aria-hidden', 'true');
 		mound.className = 'mm-cat-mound';
+		mound.style.marginLeft = '0';
 		S.mound = mound;
 		letters[0].glyph.parentNode.appendChild(mound);
-		var pile = [[-7, 1, -25], [6, 1, 31], [-2, -2, 9], [2, -6, -40], [0, -9, 18]];
-		motion(links ? 5500 : 4700, function (t) {
-			var dig = clamp((t - .36) / .53, 0, 1) * letters.length;
-			var squat = ease(t / .11) * (1 - ease((t - .2) / .1));
-			var advance = ease((t - .21) / .15);
-			place(from + side * 24 * advance, y);
-			draw({ low: .89 * squat, dig: dig, sway: 6 * Math.sin(tau * dig) });
-			mound.style.transform = 'translateX(' + (side * 13) + 'px) scale(' + ease((t - .14) / .08) + ')';
-			mound.style.opacity = 1 - ease((dig - letters.length + 1.4) / 1.1);
+		var pile = [[0, 4, -18], [4, 4, 35], [-4, 3, -31], [2, -1, -12], [-2, -3, 24]];
+		var beat = links ? 640 : 555, lead = links ? 1720 : 1410;
+		var duration = lead + beat * letters.length + 220;
+		motion(duration, function (t) {
+			var ms = t * duration, dig = clamp((ms - lead) / beat, 0, letters.length);
+			var index = Math.min(Math.floor(dig), letters.length - 1), phase = dig - index;
+			var squat = ease(ms / 490) * (1 - ease((ms - lead * .51) / 370));
+			// 横姿の中心は71、蹴り出す足先は52。左右反転した足先を字の中心に合わせる。
+			var stop = centers[index] + window.pageXOffset - 19 * scale;
+			var walking = ms < lead;
+			var step = walking ? clamp((ms - lead * .65) / (lead * .35), 0, 1) : clamp((phase - .60) / .40, 0, 1);
+			var distance = walking ? from - stop : centers[index] - centers[Math.min(index + 1, centers.length - 1)];
+			place((walking ? from : stop) - distance * ease(step), y);
+			var weight = Math.sin(Math.PI * clamp((phase - .10) / .53, 0, 1));
+			draw({ low: .89 * squat + .13 * weight, sway: 4 * weight,
+				rake: { far: index % 2 === 1, phase: phase },
+				shuffle: { t: step, distance: distance / scale } });
+			mound.style.transform = 'translateX(calc(-50% + ' + moundX + 'px)) scale(' + ease((ms - lead * .34) / 325) + ')';
+			mound.style.opacity = 1 - ease((dig - letters.length + 1.05) / .92);
 			for (var i = 0; i < letters.length; i++) {
-				var p = clamp((dig - i) / .95, 0, 1);
-				var dx = (letters[0].rect.left - letters[i].rect.left) / zoom + side * (13 + pile[i][0]);
-				var dy = pile[i][1] * p - 4 * p * (1 - p) * (21 + i * 3);
+				var p = clamp((dig - i - .32) / .64, 0, 1);
+				if (!p) { break; }
+				var dx = (base - centers[i]) / zoom + moundX + pile[i][0];
+				var dy = pile[i][1] * p - 4 * p * (1 - p) * (4 + dx * .115);
 				letters[i].glyph.style.transform = 'translate(' + dx * p + 'px,' + dy + 'px) rotate(' +
-					(side * (360 + pile[i][2]) * p) + 'deg)';
+					(((i % 2 ? -360 : 360) + pile[i][2]) * p) + 'deg)';
 			}
 		}, function () {
 			mound.remove();
@@ -1473,7 +1518,7 @@
 		var start = links && !opening && kind !== 'bury' ? Math.random() * .88 : 0;
 		var count = kind === 'bat' ? 2 : kind === 'bury' ? 5 : 1;
 		var small = vw() <= 760;
-		var reach = kind === 'bat' ? 41 * (small ? 36 : 44) / 84 : (small ? 23 : 27);
+		var reach = kind === 'bury' ? 2 : kind === 'bat' ? 41 * (small ? 36 : 44) / 84 : (small ? 23 : 27);
 		words.forEach(function (el) {
 			var rect = el.getBoundingClientRect();
 			var product = el.matches(PRODUCT);
@@ -1482,7 +1527,7 @@
 			var priority = links && el.matches('.mm-links h2,.mm-links__sub,.mm-links__lead') ? 480 :
 				product ? (links ? -60 : 180) : el.matches('.mm-desc > h2,.mm-desc__body h3,.mm-kw__label') ? 260 :
 				el.matches('.mm-en') ? -140 : 0;
-			(atTop && !product ? [1] : [1, -1]).forEach(function (d) {
+			(kind === 'bury' || (atTop && !product) ? [1] : [1, -1]).forEach(function (d) {
 				var letters = wordEdge(el, d, count, start);
 				if (!letters) { return; }
 				var r = letters[0].rect, x = r.left + r.width / 2 + d * reach;
@@ -1503,7 +1548,7 @@
 					// links の商品名へは、今いる棚から前足が届く時だけ。
 					if (links && (Math.abs(S.y - sy() - r.bottom) > 42 || Math.abs(x - S.x) > 76)) { return; }
 				}
-				var margin = kind === 'bury' ? 58 : links || product ? 34 : 58;
+				var margin = links || product || kind === 'bury' ? 34 : 58;
 				if (x < margin || x > vw() - margin || distance >= score) { return; }
 				score = distance;
 				side = d;
