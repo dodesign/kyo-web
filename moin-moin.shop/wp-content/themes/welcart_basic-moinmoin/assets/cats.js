@@ -242,7 +242,34 @@
 		var legs = spine.querySelectorAll('.c-leg');
 		var tail = spine.querySelector('.c-tail'), body = spine.querySelector('.c-body');
 		var head = spine.querySelector('.c-head');
+		// その場の半回転。顔を先に向け、肩、腰、しっぽが順に追いつく。
+		function turn(t) {
+			function axis(start, span) { return Math.cos(Math.PI * ease((t - start) / span)); }
+			var d = axis(.08, .81), side = Math.sqrt(1 - d * d);
+			var rear = 71 - 23 * axis(.16, .81), front = 71 + 21 * d;
+			var look = axis(0, .71), nx = front + 18 * look, ny = 21 - 6 * side;
+			var left = Math.min(rear, front), right = Math.max(rear, front);
+			var trail = axis(.23, .77), end = rear - 46 * trail;
+			var drop = 30 * side;
+			path(tail, ['M', rear, 31, 'C', rear - 30 * trail, 32, end + 16 * trail, 1 + drop,
+				end + 6 * trail, 5 + drop, 'Q', end, 6 + drop, end, 12 + drop]);
+			path(body, ['M', left, 18, 'Q', left - 15, 18, left - 14, 35,
+				'Q', left - 13, 54, left + 4, 47, 'Q', 71, 43, right, 48,
+				'Q', right + 14, 48, right + 13, 32, 'Q', right + 12, 15, right, 18,
+				'Q', 71, 21 - 8 * side, left, 18, 'Z']);
+			for (var i = 0; i < 4; i++) {
+				var fore = i % 2, far = i < 2, joint = fore ? front : rear;
+				var step = clamp((t - (fore ? 0 : .17) - (far ? .18 : 0)) / .65, 0, 1);
+				var lift = Math.sin(Math.PI * step * 2);
+				var x = 71 + ((fore ? 22 : -23) + (far ? -4 : 3)) * Math.cos(Math.PI * ease(step));
+				var paw = { x: x + (far ? -7 : 7) * side, y: 69 - 8 * Math.abs(lift), fold: Math.abs(lift) };
+				legs[i].setAttribute('d', leg(joint, 35, paw, fore, d));
+			}
+			head.setAttribute('transform', 'translate(' + nx + ' ' + ny + ') rotate(' +
+				(look * 5) + ') scale(' + (look < 0 ? -1 : 1) + ' 1)');
+		}
 		return function (o) {
+			if (o.turn !== undefined) { turn(o.turn); return; }
 			var running = o.run !== undefined, walking = o.phase !== undefined;
 			var phase = running ? o.run : o.phase || 0, beat = phase * tau;
 			var bow = o.bow || 0, low = o.low || 0, kick = o.kick || 0, reach = o.reach || 0;
@@ -504,8 +531,24 @@
 		return { ledge: l, x: clamp(x, 34, vw() - 34), y: l.y, all: all };
 	}
 
+	var catRail = null;
+	function holdRail(el) {
+		if (!links) { return; }
+		var rail = el && el.closest('.mm-shelf--scroll');
+		if (rail === catRail) { return; }
+		function hold(row, on) {
+			if (!row) { return; }
+			row.classList.toggle('has-cat', on);
+			row.dispatchEvent(new Event('mm-cat-change'));
+		}
+		hold(catRail, false);
+		catRail = rail;
+		hold(catRail, true);
+	}
 	/* 頂点の高さから重力一定の放物線を作る。前足を出してから腰が追いつく。 */
 	function hop(to, cb, mid) {
+		var landing = to.ledge || to.shelf;
+		holdRail(landing ? landing.el : to.el);
 		if (S.ledge && S.ledge.bed) { S.ledge = null; }
 		S.busy = true;
 		stopIdle();
@@ -565,9 +608,9 @@
 			function cost(l) { return Math.abs(l.y - (S.y + t.y) / 2) + Math.abs(clamp(halfway, l.x0, l.x1) - halfway); }
 			mids.sort(function (p, q) { return cost(p) - cost(q); });
 			var m = mids[0];
-			steps.push({ x: clamp(halfway + rnd(-22, 22), m.x0, m.x1), y: m.y });
+			steps.push({ x: clamp(halfway + rnd(-22, 22), m.x0, m.x1), y: m.y, ledge: m });
 		}
-		steps.push({ x: t.x, y: t.y });
+		steps.push({ x: t.x, y: t.y, ledge: t.ledge });
 		(function next() {
 			var s = steps.shift();
 			hop(s, function () {
@@ -1433,6 +1476,62 @@
 		S.mound = mound;
 		letters[0].glyph.parentNode.appendChild(mound);
 		var pile = [[0, 4, -18], [4, 4, 35], [-4, 3, -31], [2, -1, -12], [-2, -3, 24]];
+		// 手前に少し出た二文字を、匂いを確かめてからもう一度寄せる。
+		var loose = letters.length - 2;
+		function stack(i, p, push) {
+			var offset = i < loose ? pile[i][0] : mix(-(18 + 7 * (i - loose)) * scale / zoom, pile[i][0], push);
+			var dx = (base - centers[i]) / zoom + moundX + offset;
+			var dy = pile[i][1] * p - 4 * p * (1 - p) * (4 + dx * .115) - 16 * push * (1 - push);
+			var angle = ((i % 2 ? -360 : 360) + pile[i][2]) * p;
+			if (i >= loose) { angle += (i === loose ? -29 : 36) * (1 - push) * p; }
+			letters[i].glyph.style.transform = 'translate(' + dx * p + 'px,' + dy + 'px) rotate(' + angle + 'deg)';
+		}
+		function checkPile() {
+			var start = S.x, target = base + window.pageXOffset + moundX * zoom;
+			var nose = target - 48 * scale, distance = nose - start;
+			var approach = clamp(distance * 13, 280, 870);
+			var sniffAt = 440 + approach, turnAt = sniffAt + 1360, rakeAt = turnAt + 490;
+			var duration = rakeAt + 2 * 405 + 220;
+			motion(duration, function (t) {
+				var ms = t * duration;
+				if (ms < 440) {
+					draw({ turn: ms / 440 });
+				} else if (ms < sniffAt) {
+					face(1);
+					var walk = ease((ms - 440) / approach);
+					place(start + distance * walk, y);
+					draw({ phase: distance * walk / (stride * scale), gaze: walk * 14 });
+				} else if (ms < turnAt) {
+					face(1);
+					place(nose, y);
+					// いったん鼻を下ろし、間をあけて短く二度クンクン。
+					var time = ms - sniffAt;
+					var lean = ease(time / 345) * (1 - ease((time - 940) / 330));
+					var sniff = Math.sin(Math.PI * clamp((time - 325) / 250, 0, 1)) +
+						Math.sin(Math.PI * clamp((time - 655) / 270, 0, 1));
+					draw({ sniff: .80 * lean + .22 * sniff, low: .12 * lean,
+						gaze: 14 * (1 - lean) * (1 - ease(time / 340)) + 8 * sniff, sway: 5 * Math.sin(tau * time / 1360) });
+				} else if (ms < rakeAt) {
+					face(1);
+					var turn = (ms - turnAt) / 490;
+					place(mix(nose, target - 37 * scale, ease(turn)), y);
+					draw({ turn: turn });
+				} else {
+					face(-1);
+					var kicks = clamp((ms - rakeAt) / 405, 0, 2), second = kicks >= 1;
+					var phase = kicks - (second ? 1 : 0);
+					var step = clamp((kicks - .60) / .40, 0, 1);
+					place(target - (37 + 7 * ease(step)) * scale, y);
+					draw({ rake: { far: second, phase: phase }, shuffle: { t: step, distance: 7 },
+						low: .16 * Math.sin(Math.PI * phase), sway: 6 * Math.sin(Math.PI * phase) });
+					for (var i = 0; i < 2; i++) {
+						stack(loose + i, 1, ease((kicks - i - .32) / .48));
+					}
+				}
+			}, function () {
+				if (links) { afterDigging(); } else { finishAction(); }
+			});
+		}
 		var beat = links ? 640 : 555, lead = links ? 1720 : 1410;
 		var duration = lead + beat * letters.length + 220;
 		motion(duration, function (t) {
@@ -1454,15 +1553,12 @@
 			for (var i = 0; i < letters.length; i++) {
 				var p = clamp((dig - i - .32) / .64, 0, 1);
 				if (!p) { break; }
-				var dx = (base - centers[i]) / zoom + moundX + pile[i][0];
-				var dy = pile[i][1] * p - 4 * p * (1 - p) * (4 + dx * .115);
-				letters[i].glyph.style.transform = 'translate(' + dx * p + 'px,' + dy + 'px) rotate(' +
-					(((i % 2 ? -360 : 360) + pile[i][2]) * p) + 'deg)';
+				stack(i, p, 0);
 			}
 		}, function () {
 			mound.remove();
 			S.mound = null;
-			if (links) { afterDigging(); } else { finishAction(); }
+			checkPile();
 		});
 	}
 
@@ -1487,7 +1583,7 @@
 			if (!inView()) { finishAction(); return; }
 			// 複数行の上段で遊んだら、下段の足場までひと跳びしてから丸くなる。
 			if (lane && Math.abs(lane.y - S.y) > 6) {
-				hop({ x: clamp(S.x, lane.x0, lane.x1), y: lane.y }, curlUp);
+				hop({ x: clamp(S.x, lane.x0, lane.x1), y: lane.y, ledge: lane }, curlUp);
 			} else { curlUp(); }
 		}
 		if (!lane || lane.x1 - lane.x0 < 80) { rest(); return; }
@@ -1892,6 +1988,7 @@
 		stopIdle();
 		clearTimeout(S.pending);
 		S.pending = null;
+		holdRail(null);
 		S.station = S.ledge = null;
 		S.busy = true;
 		S.hovering = false;
@@ -1923,6 +2020,7 @@
 		S.settleUntil = Date.now() + 7600;
 		S.cool = Date.now() + 1600;
 		function landed() {
+			holdRail(to.ledge && to.ledge.el);
 			S.ledge = to.ledge;
 			if (!inView()) { finishAction(); return; }
 			if (Math.random() < .58) { knead(); }

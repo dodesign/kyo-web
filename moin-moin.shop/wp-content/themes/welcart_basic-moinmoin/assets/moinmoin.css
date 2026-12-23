@@ -792,6 +792,15 @@ a.mm-more:hover{text-decoration:none!important;color:var(--mm-mauve);border-bott
 .mm-links__btns a.is-line{background:#fff;color:var(--mm-ink);border:1px solid var(--mm-ink)}
 .mm-links__btns a.is-line:hover{background:var(--mm-ink);color:#fff}
 .mm-links .mm-shelf--scroll{align-items:flex-start}
+.mm-links .mm-rail{position:relative}
+.mm-links .mm-rail h2{padding-right:38px}
+.mm-links .mm-rail .mm-shelf--scroll{scroll-snap-type:none;scrollbar-width:none;overflow-anchor:none;scroll-behavior:auto}
+.mm-links .mm-rail .mm-shelf--scroll::-webkit-scrollbar{display:none}
+.mm-links .mm-rail-toggle{position:absolute;top:-3px;right:0;display:grid;place-items:center;width:34px;height:34px;min-width:0;padding:0;margin:0;border:1px solid var(--mm-line2);border-radius:50%;background:transparent;color:var(--mm-sub);cursor:pointer;box-shadow:none}
+.mm-links .mm-rail-toggle::before{content:"";box-sizing:border-box;width:8px;height:10px;border:solid currentColor;border-width:0 2px}
+.mm-links .mm-rail-toggle.is-paused::before{width:0;height:0;margin-left:2px;border:solid transparent;border-width:5px 0 5px 8px;border-left-color:currentColor}
+.mm-links .mm-rail-toggle:hover{background:#fff}
+.mm-links .mm-rail-toggle:focus-visible{outline:2px solid var(--mm-mauve);outline-offset:2px}
 .mm-lcard{flex:0 0 164px;width:164px;display:flex;flex-direction:column;gap:8px;scroll-snap-align:start}
 .mm-lcard__main{display:flex;flex-direction:column;gap:6px;text-decoration:none;color:var(--mm-ink)}
 .mm-lcard .mm-card__img{position:relative;display:block;background:#fff;aspect-ratio:1/1;overflow:hidden}

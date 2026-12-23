@@ -187,6 +187,87 @@
     setPaused(still);
   }
 
+  /* links の各棚。画面から完全に出たカードを末尾に戻し、リンクや猫が動かした文字をそのまま保つ。 */
+  each('.mm-links .mm-shelf--scroll', function (rail) {
+    if (rail.children.length < 4 || !rail.firstElementChild.matches('.mm-lcard')) return;
+    var section = rail.closest('section'), heading = section && section.querySelector('h2');
+    if (!heading) return;
+    var title = heading.textContent;
+    var button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'mm-rail-toggle';
+    section.classList.add('mm-rail');
+    section.insertBefore(button, rail);
+    if (rail.scrollLeft <= parseFloat(getComputedStyle(rail).paddingLeft)) rail.scrollLeft = 0;
+
+    var media = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var paused = media.matches, visible = !window.IntersectionObserver;
+    var over = false, touching = false, focused = false, waiting = 0;
+    var frame = 0, last = 0, pos = 0, step = 0, edge = 0;
+    function measure() {
+      step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+      // 戻るスワイプ用に、幅に余裕があれば一枚余分に左に残す。
+      edge = step * (rail.children.length > 5 ? 2 : 1) + parseFloat(getComputedStyle(rail).paddingLeft);
+      sync();
+    }
+    function tick(now) {
+      pos += last ? Math.min(50, now - last) * .028 : 0;
+      last = now;
+      while (pos >= edge) {
+        rail.appendChild(rail.firstElementChild);
+        pos -= step;
+      }
+      rail.scrollLeft = pos;
+      frame = requestAnimationFrame(tick);
+    }
+    function sync() {
+      var ready = !paused && !over && !touching && !focused && !waiting && !document.hidden &&
+        visible && step > 0 && !rail.classList.contains('has-cat');
+      if (!ready && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      } else if (ready && !frame) {
+        pos = rail.scrollLeft;
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
+    }
+    function later() {
+      clearTimeout(waiting);
+      waiting = setTimeout(function () { waiting = 0; sync(); }, 1400);
+      sync();
+    }
+    function setPaused(value) {
+      paused = value;
+      button.setAttribute('aria-label', title + (paused ? 'の自動スクロールを再生' : 'の自動スクロールを一時停止'));
+      button.classList.toggle('is-paused', paused);
+      sync();
+    }
+    button.addEventListener('click', function () { setPaused(!paused); });
+    rail.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') { over = true; sync(); } });
+    rail.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { over = false; sync(); } });
+    rail.addEventListener('focusin', function (e) { focused = e.target.matches(':focus-visible'); sync(); });
+    rail.addEventListener('focusout', function () { focused = false; sync(); });
+    rail.addEventListener('touchstart', function () { touching = true; sync(); }, { passive: true });
+    function release() { touching = false; later(); }
+    rail.addEventListener('touchend', release, { passive: true });
+    rail.addEventListener('touchcancel', release, { passive: true });
+    rail.addEventListener('wheel', later, { passive: true });
+    rail.addEventListener('scroll', function () { if (waiting && !touching) later(); }, { passive: true });
+    rail.addEventListener('mm-cat-change', sync);
+    document.addEventListener('visibilitychange', sync);
+    window.addEventListener('resize', measure);
+    if (media.addEventListener) media.addEventListener('change', function () { setPaused(media.matches); });
+    if (window.IntersectionObserver) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[0].isIntersecting;
+        sync();
+      }).observe(rail);
+    }
+    setPaused(paused);
+    measure();
+  });
+
   /* ゆっくり流れる棚。触っても止まらない（指で横に動かすことはできる） flow-v3 */
   each('.mm-flow', function (flow) {
     var track = flow.querySelector('.mm-shelf'); if (!track || track.children.length < 4) return;
