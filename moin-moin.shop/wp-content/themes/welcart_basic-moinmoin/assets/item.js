@@ -222,7 +222,7 @@
     }
     function sync() {
       var ready = !paused && !over && !touching && !focused && !waiting && !document.hidden &&
-        visible && step > 0 && !rail.classList.contains('has-cat');
+        visible && step > 0;
       if (!ready && frame) {
         cancelAnimationFrame(frame);
         frame = 0;
@@ -254,7 +254,6 @@
     rail.addEventListener('touchcancel', release, { passive: true });
     rail.addEventListener('wheel', later, { passive: true });
     rail.addEventListener('scroll', function () { if (waiting && !touching) later(); }, { passive: true });
-    rail.addEventListener('mm-cat-change', sync);
     document.addEventListener('visibilitychange', sync);
     window.addEventListener('resize', measure);
     if (media.addEventListener) media.addEventListener('change', function () { setPaused(media.matches); });

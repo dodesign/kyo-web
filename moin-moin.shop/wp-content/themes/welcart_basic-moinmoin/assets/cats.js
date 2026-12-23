@@ -531,24 +531,103 @@
 		return { ledge: l, x: clamp(x, 34, vw() - 34), y: l.y, all: all };
 	}
 
-	var catRail = null;
-	function holdRail(el) {
-		if (!links) { return; }
-		var rail = el && el.closest('.mm-shelf--scroll');
-		if (rail === catRail) { return; }
-		function hold(row, on) {
-			if (!row) { return; }
-			row.classList.toggle('has-cat', on);
-			row.dispatchEvent(new Event('mm-cat-change'));
+	// 動いている写真の同じ一点を、着地する前から追いかける。
+	var nextRide = 0;
+	function board(to, placed) {
+		if (!links || !to.ledge || !to.ledge.el.matches('.mm-card__img')) { return false; }
+		var photo = to.ledge.el, rail = photo.closest('.mm-rail .mm-shelf--scroll');
+		if (!rail) { return false; }
+		var offset = to.x - photo.getBoundingClientRect().left - window.pageXOffset;
+		var left, right, atEdge, detached = false, current = generation;
+		function track() {
+			var r = photo.getBoundingClientRect(), box = rail.getBoundingClientRect();
+			left = Math.max(0, box.left) + window.pageXOffset;
+			right = Math.min(vw(), box.right) + window.pageXOffset;
+			var x = r.left + window.pageXOffset + offset;
+			// 高速スワイプや並べ替えで写真が反対端に飛んでも、猫まで瞬間移動させない。
+			if (Math.abs(x - to.x) > 80) { detached = true; }
+			atEdge = x < left + 57 || x > right - 43 || detached;
+			to.x = clamp(detached ? to.x : x, left + 32, right - 32);
+			to.y = r.top + sy();
 		}
-		hold(catRail, false);
-		catRail = rail;
-		hold(catRail, true);
+		function exit() {
+			S.riding = false;
+			S.ledge = null;
+			nextRide = Date.now() + rnd(30000, 52000);
+			var section = rail.closest('section'), below = section.nextElementSibling;
+			var landing = below && below.querySelector('h2') || document.querySelector('.mm-links__foot');
+			var dest = landing && ledgeOf(landing, false);
+			if (!dest || dest.y <= S.y + 35 || dest.y > sy() + vh() - 8) {
+				dest = ledgeOf(section.querySelector('h2'), true);
+			}
+			if (!dest || dest.y < sy() + 56 || dest.y > sy() + vh() - 6) { follow(); return; }
+			var away = S.x < (left + right) / 2 ? 1 : -1;
+			var end = clamp(S.x + away * rnd(105, 168), dest.x0, dest.x1);
+			var draw;
+			// 先に耳がピクッと立ち、振り向いて後ろ足で踏み切る。
+			pose('sit', 'is-startle');
+			motion(420, function (t) {
+				track();
+				place(to.x, to.y);
+				if (t < .33 || dir() === away) { return; }
+				if (!draw) { pose('walk'); draw = sideView(); }
+				draw({ turn: (t - .33) / .67 });
+			}, function () {
+				hop({ x: end, y: dest.y, launch: to }, function () {
+					S.ledge = dest;
+					face(-away);
+					during('sit', 'is-curious', 1050);
+				});
+			});
+		}
+		function ride() {
+			S.ledge = to.ledge;
+			S.riding = true;
+			face(-1);
+			pose('sit', 'is-stare');
+			var lastMove = performance.now(), prev = to.x;
+			function frame(now) {
+				if (generation !== current) { return; }
+				track();
+				place(to.x, to.y);
+				if (Math.abs(to.x - prev) > 1) { lastMove = now; prev = to.x; }
+				if (!inView()) {
+					S.riding = false;
+					S.ledge = null;
+					finishAction();
+					return;
+				}
+				if (atEdge || !S.riding || now - lastMove > 3600) { exit(); return; }
+				requestAnimationFrame(frame);
+			}
+			requestAnimationFrame(frame);
+		}
+		to.track = track;
+		if (placed) { landHere(to, ride); } else { hop(to, ride); }
+		return true;
 	}
+
+	// 左端まで数秒の位置にある一枚を選ぶ。食後の砂かけは先に済ませる。
+	function catchRide() {
+		var best, cost = Infinity;
+		document.querySelectorAll('.mm-rail .mm-shelf--scroll').forEach(function (rail) {
+			var box = rail.getBoundingClientRect();
+			if (box.top < 120 || box.top > vh() - 28 || rail.closest('section').querySelector('.mm-rail-toggle.is-paused')) { return; }
+			var target = box.left + Math.min(box.width * .52, 207);
+			rail.querySelectorAll('.mm-card__img').forEach(function (photo) {
+				var l = ledgeOf(photo, false);
+				if (!l) { return; }
+				var x = clamp(target + window.pageXOffset, l.x0, l.x1);
+				if (x - window.pageXOffset < box.left + 122) { return; }
+				var score = Math.abs(l.y - S.y) + Math.abs(x - window.pageXOffset - target);
+				if (score < cost) { cost = score; best = { ledge: l, x: x, y: l.y }; }
+			});
+		});
+		return best && board(best);
+	}
+
 	/* 頂点の高さから重力一定の放物線を作る。前足を出してから腰が追いつく。 */
 	function hop(to, cb, mid) {
-		var landing = to.ledge || to.shelf;
-		holdRail(landing ? landing.el : to.el);
 		if (S.ledge && S.ledge.bed) { S.ledge = null; }
 		S.busy = true;
 		stopIdle();
@@ -566,7 +645,12 @@
 			var rad = angle * Math.PI / 180;
 			return scale * ((26 + 24 * reach) * Math.sin(rad) + (37 - 12 * reach) * Math.cos(rad) - 37);
 		}
-		motion(210, function (t) {
+		motion(to.launch ? 145 : 210, function (t) {
+			if (to.launch) {
+				to.launch.track();
+				x = to.launch.x;
+				place(x, y);
+			}
 			draw({ low: ease(t), sway: -5 * t });
 		}, function () {
 			pose('walk', 'is-air');
@@ -577,14 +661,16 @@
 				var angle = mix(-rise, dive, turn) * push * (1 - .68 * land);
 				var reach = turn * (1 - .62 * land);
 				draw({ low: 1 - push, kick: push * (1 - turn), reach: reach, angle: angle });
-				var height = t * (dy - (up + down) * (up + down) * (1 - t));
-				place(x + dx * t, y + height - toeOffset(angle, reach) * turn);
+				if (to.track) { to.track(); }
+				var height = t * (to.y - y - (up + down) * (up + down) * (1 - t));
+				place(mix(x, to.x, t), y + height - toeOffset(angle, reach) * turn);
 				if (mid && t >= .5) { mid(); mid = null; }
 			}, function () {
 				pose('walk', 'is-land');
 				motion(260, function (t) {
 					var settle = 1 - ease(t / .43);
 					var angle = dive * .32 * settle, reach = .38 * settle;
+					if (to.track) { to.track(); }
 					place(to.x, to.y - toeOffset(angle, reach));
 					draw({ low: .86 * Math.sin(Math.PI * Math.sqrt(t)), reach: reach, angle: angle });
 				}, cb);
@@ -613,6 +699,7 @@
 		steps.push({ x: t.x, y: t.y, ledge: t.ledge });
 		(function next() {
 			var s = steps.shift();
+			if (!steps.length && board(s)) { return; }
 			hop(s, function () {
 				if (steps.length) { S.timer = setTimeout(next, 140); return; }
 				S.ledge = t.ledge;
@@ -798,7 +885,7 @@
 		var scale = (window.matchMedia && window.matchMedia('(max-width:760px)').matches ? 36 : 44) / 84;
 		var y = sy(), shelves = ledges().filter(function (s) {
 			return !s.fixed && s.y > y + 84 && s.y < y + vh() - 10 &&
-				Math.abs(s.y - S.y) < 330 && !s.el.closest('.mm-flow');
+				Math.abs(s.y - S.y) < 330 && !s.el.closest('.mm-flow,.mm-rail .mm-shelf--scroll');
 		});
 		if (l && !l.fixed && !l.el.closest('.mm-flow')) { shelves.unshift(l); }
 		if (!shelves.length) { return false; }
@@ -896,6 +983,7 @@
 		if (!options.length) { return false; }
 		options.sort(function (p, q) { return Math.abs(p.x - S.x) - Math.abs(q.x - S.x); });
 		var dest = options.length >= 2 && Math.random() < .65 ? options[1] : options[0];
+		if (board(dest)) { return true; }
 		hop(dest, function () {
 			S.ledge = dest.ledge;
 			face(-dir());
@@ -1702,6 +1790,10 @@
 		var r = Math.random();
 		var l = S.ledge && ledgeOf(S.ledge.el, S.ledge.bottom);
 		if (!inView()) { check(); idle(); return; }
+		if (links && play.turns && play.meals < play.full && Date.now() >= nextRide) {
+			nextRide = Date.now() + 6500;
+			if (catchRide()) { return; }
+		}
 		// 満腹時は砂かけを優先。背伸びが続かないよう、成功後は少し間を空ける。
 		if ((!links || (play.turns && play.meals < play.full)) && Date.now() >= nextReach &&
 			Math.random() < (links ? .32 : .44)) {
@@ -1988,7 +2080,7 @@
 		stopIdle();
 		clearTimeout(S.pending);
 		S.pending = null;
-		holdRail(null);
+		S.riding = false;
 		S.station = S.ledge = null;
 		S.busy = true;
 		S.hovering = false;
@@ -2019,22 +2111,25 @@
 		S.freeAt = sy();
 		S.settleUntil = Date.now() + 7600;
 		S.cool = Date.now() + 1600;
+		var placed = Math.hypot(to.x - S.x, to.y - S.y) < 24;
+		if (board(to, placed)) { return; }
 		function landed() {
-			holdRail(to.ledge && to.ledge.el);
 			S.ledge = to.ledge;
 			if (!inView()) { finishAction(); return; }
 			if (Math.random() < .58) { knead(); }
 			else { loaf(); }
 		}
-		if (Math.hypot(to.x - S.x, to.y - S.y) < 24) {
-			var start = { x: S.x, y: S.y };
-			pose('walk', 'is-land');
-			var draw = sideView();
-			motion(320, function (t) {
-				place(mix(start.x, to.x, ease(t)), mix(start.y, to.y, ease(t)));
-				draw({ low: .7 * Math.sin(Math.PI * t) });
-			}, landed);
-		} else { hop(to, landed); }
+		if (placed) { landHere(to, landed); } else { hop(to, landed); }
+	}
+	function landHere(to, done) {
+		var start = { x: S.x, y: S.y };
+		pose('walk', 'is-land');
+		var draw = sideView();
+		motion(320, function (t) {
+			if (to.track) { to.track(); }
+			place(mix(start.x, to.x, ease(t)), mix(start.y, to.y, ease(t)));
+			draw({ low: .7 * Math.sin(Math.PI * t) });
+		}, done);
 	}
 	function carry(h) {
 		if (hand !== h || h.held) { return; }
@@ -2088,6 +2183,7 @@
 			putDown(x, y);
 		} else if (h.target === grip && e.type === 'pointerup' && S.mode === 'out') {
 			S.cool = Date.now() + 2400;
+			if (S.riding) { S.riding = false; }
 			if (!S.busy || S.hovering) {
 				if (S.hovering) { stopIdle(); S.busy = S.hovering = false; }
 				tap(e.pageX - S.x);
