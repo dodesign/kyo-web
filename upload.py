@@ -15,7 +15,7 @@ def put(ftp,p):
  with p.open('rb') as f:ftp.storbinary('STOR '+p.name,f,blocksize=65536)
  assert ftp.size(p.name)==p.stat().st_size
 with FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
- ftp.connect(os.environ['HOST'],21)
+ ftp.connect('ftp.lolipop.jp',21)
  ftp.login(os.environ['USERNAME'],os.environ['PASSWORD'])
  ftp.prot_p()
  ftp.cwd('/moin-moin')
@@ -28,7 +28,9 @@ with FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
   if not files:continue
   assert re.fullmatch('[0-9a-f]{24}',folder.name)
   cdnew(ftp,folder.name)
-  if not any(x.split('/')[-1]=='catalog.bin' for x in ftp.nlst()):
+  try: present=ftp.size('catalog.bin')
+  except error_perm:present=None
+  if present is None:
    for p in sorted(files,key=lambda x:x.name=='catalog.bin'):put(ftp,p)
    print('Preview ready:',len(files))
   ftp.cwd('..')
