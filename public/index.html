@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive,noimageindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data:; connect-src 'self'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>商品画像の確認 ｜ moin moin</title><link rel="stylesheet" href="viewer.css?v=1"><script defer src="viewer.js?v=1"></script></head>
+<body>
+<header><div><b>moin moin</b> <span>商品画像の確認</span><small id="stamp"></small></div></header>
+<main>
+<p id="loading" role="status">Slackの「画像確認」に届いた専用リンクから開いてください。</p>
+<section id="home" hidden>
+<div class="title"><h1>商品一覧</h1><span id="count"></span></div>
+<p id="note"></p>
+<div class="toolbar"><input id="search" type="search" placeholder="SKU・商品名・色で検索" aria-label="商品を検索"><select id="filter" aria-label="商品分類"><option value="">すべて</option></select></div>
+<div id="cards"></div></section>
+<section id="item" hidden><div class="toolbar"><button id="back">← 一覧</button><strong id="sku"></strong><button id="prev">前へ</button><button id="next">次へ</button></div>
+<h2 id="name"></h2><div id="tabs"><button id="all">商品画像</button><button id="extra">文字なし</button></div>
+<p id="state" role="status"></p><div id="frames"></div></section>
+</main>
+<dialog id="zoom"><button id="close" aria-label="閉じる">閉じる ×</button><img id="view" alt="拡大表示"><div><button id="left" aria-label="前の画像">←</button><span id="caption"></span><button id="right" aria-label="次の画像">→</button></div></dialog>
+</body></html>
