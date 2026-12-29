@@ -30,7 +30,7 @@ with FTP_TLS(context=ssl.create_default_context(),timeout=45) as ftp:
   cdnew(ftp,folder.name)
   try: present=ftp.size('catalog.bin')
   except error_perm:present=None
-  if present is None:
+  if present!=(folder/'catalog.bin').stat().st_size:
    for p in sorted(files,key=lambda x:x.name=='catalog.bin'):put(ftp,p)
    print('Preview ready:',len(files))
   ftp.cwd('..')

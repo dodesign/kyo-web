@@ -6,7 +6,7 @@ const m=location.hash.match(/^#([a-f0-9]{24})\.([a-f0-9]{64})$/)
 let key,products=[],visible=[],selected,files=[],frames=[],at=0,x=0,y=0,scroll=0,seq=0
 async function read(id){
  const route=m[1]+'/'+id
- const response=await fetch(route+'.bin',{credentials:'omit',referrerPolicy:'no-referrer'})
+ const response=await fetch(route+'.bin?v=complete',{credentials:'omit',referrerPolicy:'no-referrer'})
  if(!response.ok)throw Error()
  const buf=new Uint8Array(await response.arrayBuffer())
  const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.subarray(0,12),additionalData:new TextEncoder().encode(route)},key,buf.subarray(12))
