@@ -1,0 +1,24 @@
+name: Moin Moin preview
+on:
+  push:
+    branches: [image-review]
+permissions:
+  contents: read
+concurrency:
+  group: moin-image-review
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Publish sealed previews
+        env:
+          HOST: ${{ secrets.LOLIPOP_FTP_SERVER }}
+          USERNAME: ${{ secrets.LOLIPOP_FTP_USERNAME }}
+          PASSWORD: ${{ secrets.LOLIPOP_FTP_PASSWORD }}
+        run: python upload.py
+
